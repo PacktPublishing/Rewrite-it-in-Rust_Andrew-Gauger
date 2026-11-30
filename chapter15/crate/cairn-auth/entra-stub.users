@@ -1,0 +1,22 @@
+# The Entra stub's directory: who the development sign-in page lists.
+# One person per line: sign-in name | display name | flags (admin,
+# disabled). See src/stub.rs.
+#
+# Sign-in names follow V1's Users table and setup-entra.sh. A name with
+# no @ gets CAIRN_AUTH_STUB_DOMAIN (default cairnsystems.example), so set
+# that to the domain your sales_reps.entra_upn values use. Cairn lets a
+# person in only if a sales_reps row has their entra_upn and is active,
+# or they have `admin` here: link the reps with
+#
+#   sh dev-seed.sh cairnsystems.example
+#
+# (which links mtorres, dliu, pshah, bhartley), or Chapter 15's import.
+# Linda Ortiz is not a rep, so `admin` is what lets her in. Her name is a
+# placeholder (chapter7/interview-data/cast.md).
+pshah    | Priya Shah   | admin
+cmendes  | Carla Mendes
+sokafor  | Sam Okafor
+mtorres  | Maya Torres
+dliu     | Derek Liu
+lortiz   | Linda Ortiz  | admin
+bhartley | Ben Hartley  | disabled
