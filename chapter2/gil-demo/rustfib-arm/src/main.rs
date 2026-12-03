@@ -6,8 +6,7 @@ use std::time::Instant;
 const N: u32 = 300_000;
 
 fn fib(n: u32) -> BigUint {
-    let mut a = BigUint::from(0u32);
-    let mut b = BigUint::from(1u32);
+    let (mut a, mut b) = (BigUint::from(0u32), BigUint::from(1u32));
     for _ in 0..n {
         let next = &a + &b;
         a = b;
