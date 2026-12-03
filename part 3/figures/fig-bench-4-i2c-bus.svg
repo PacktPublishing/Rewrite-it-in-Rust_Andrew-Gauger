@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" font-family="Helvetica, Arial, sans-serif">
+<rect width="1000" height="470" fill="white"/>
+<text x="500.0" y="28" font-size="17" text-anchor="middle" fill="#222" font-weight="bold">One I2C bus, two sensors</text>
+<text x="500.0" y="48" font-size="12" text-anchor="middle" fill="#52514e">I2C1 on D14/D15. Each device answers to its own address; one pair of pull-ups serves the whole bus.</text>
+<polyline points="100,150 800,150" fill="none" stroke="#2b6fb3" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="100,190 800,190" fill="none" stroke="#d99a00" stroke-width="3" stroke-linejoin="round"/>
+<text x="92" y="155" font-size="13" text-anchor="end" fill="#2b6fb3" font-weight="bold">SDA</text>
+<text x="92" y="195" font-size="13" text-anchor="end" fill="#b07d00" font-weight="bold">SCL</text>
+<circle cx="150" cy="150" r="4.5" fill="#2b6fb3"/>
+<polyline points="150,92 150,103.0" fill="none" stroke="#c0392b" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="150,139.0 150,150" fill="none" stroke="#52514e" stroke-width="3" stroke-linejoin="round"/>
+<rect x="142" y="103.0" width="16" height="36" rx="2" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="164" y="126.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold">4.7 kΩ</text>
+<rect x="131" y="72" width="38" height="20" rx="4" fill="#c0392b" stroke="#c0392b" stroke-width="1.5"/>
+<text x="150" y="86" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">3V3</text>
+<circle cx="220" cy="190" r="4.5" fill="#d99a00"/>
+<polyline points="220,190 220,202" fill="none" stroke="#52514e" stroke-width="3" stroke-linejoin="round"/>
+<rect x="212" y="202" width="16" height="36" rx="2" fill="#fff" stroke="#222" stroke-width="2"/>
+<polyline points="220,238 220,250" fill="none" stroke="#c0392b" stroke-width="3" stroke-linejoin="round"/>
+<text x="234" y="225" font-size="12" text-anchor="start" fill="#222" font-weight="bold">4.7 kΩ</text>
+<rect x="201" y="250" width="38" height="20" rx="4" fill="#c0392b" stroke="#c0392b" stroke-width="1.5"/>
+<text x="220" y="264" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">3V3</text>
+<path d="M 340 150 L 340 183 A 7 7 0 0 1 340 197 L 340 270" fill="none" stroke="#2b6fb3" stroke-width="3"/>
+<circle cx="340" cy="150" r="4.5" fill="#2b6fb3"/>
+<path d="M 400 190 L 400 270" fill="none" stroke="#d99a00" stroke-width="3"/>
+<circle cx="400" cy="190" r="4.5" fill="#d99a00"/>
+<rect x="300" y="270" width="220" height="90" rx="6" fill="#eef3ee" stroke="#7c9a80" stroke-width="1.5"/>
+<text x="410.0" y="296" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">IIS2DLPC</text>
+<text x="410.0" y="315" font-size="11" text-anchor="middle" fill="#52514e">STEVAL-MKI191V1, pins 20 and 21</text>
+<text x="410.0" y="340" font-size="13" text-anchor="middle" fill="#222" font-weight="bold" font-family="Menlo, monospace">address 0x18</text>
+<text x="346" y="262" font-size="10" text-anchor="start" fill="#52514e">SDA</text>
+<text x="406" y="262" font-size="10" text-anchor="start" fill="#52514e">SCL</text>
+<polyline points="330,360 330,385" fill="none" stroke="#c0392b" stroke-width="3" stroke-linejoin="round"/>
+<rect x="311" y="385" width="38" height="20" rx="4" fill="#c0392b" stroke="#c0392b" stroke-width="1.5"/>
+<text x="330" y="399" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">3V3</text>
+<polyline points="490,360 490,385" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<rect x="471" y="385" width="38" height="20" rx="4" fill="#222" stroke="#222" stroke-width="1.5"/>
+<text x="490" y="399" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">GND</text>
+<path d="M 600 150 L 600 183 A 7 7 0 0 1 600 197 L 600 270" fill="none" stroke="#2b6fb3" stroke-width="3"/>
+<circle cx="600" cy="150" r="4.5" fill="#2b6fb3"/>
+<path d="M 660 190 L 660 270" fill="none" stroke="#d99a00" stroke-width="3"/>
+<circle cx="660" cy="190" r="4.5" fill="#d99a00"/>
+<rect x="560" y="270" width="170" height="90" rx="6" fill="#eef3ee" stroke="#7c9a80" stroke-width="1.5"/>
+<text x="645.0" y="296" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">SHT40</text>
+<text x="645.0" y="315" font-size="11" text-anchor="middle" fill="#52514e">breakout: VIN, GND, SCL, SDA</text>
+<text x="645.0" y="340" font-size="13" text-anchor="middle" fill="#222" font-weight="bold" font-family="Menlo, monospace">address 0x44</text>
+<text x="606" y="262" font-size="10" text-anchor="start" fill="#52514e">SDA</text>
+<text x="666" y="262" font-size="10" text-anchor="start" fill="#52514e">SCL</text>
+<polyline points="590,360 590,385" fill="none" stroke="#c0392b" stroke-width="3" stroke-linejoin="round"/>
+<rect x="571" y="385" width="38" height="20" rx="4" fill="#c0392b" stroke="#c0392b" stroke-width="1.5"/>
+<text x="590" y="399" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">3V3</text>
+<polyline points="700,360 700,385" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<rect x="681" y="385" width="38" height="20" rx="4" fill="#222" stroke="#222" stroke-width="1.5"/>
+<text x="700" y="399" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">GND</text>
+<rect x="800" y="100" width="170" height="240" rx="6" fill="#f4f4f2" stroke="#222" stroke-width="1.5"/>
+<text x="885" y="124" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">NUCLEO-F446RE</text>
+<circle cx="800" cy="150" r="4.5" fill="#2b6fb3"/>
+<text x="812" y="155" font-size="13" text-anchor="start" fill="#222" font-weight="bold">D14</text>
+<text x="852" y="155" font-size="11" text-anchor="start" fill="#52514e">PB9  CN5-9</text>
+<circle cx="800" cy="190" r="4.5" fill="#d99a00"/>
+<text x="812" y="195" font-size="13" text-anchor="start" fill="#222" font-weight="bold">D15</text>
+<text x="852" y="195" font-size="11" text-anchor="start" fill="#52514e">PB8  CN5-10</text>
+<polyline points="770,250 800,250" fill="none" stroke="#c0392b" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="800" cy="250" r="4.5" fill="#c0392b"/>
+<rect x="731" y="240" width="38" height="20" rx="4" fill="#c0392b" stroke="#c0392b" stroke-width="1.5"/>
+<text x="750" y="254" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">3V3</text>
+<text x="812" y="255" font-size="13" text-anchor="start" fill="#222" font-weight="bold">3V3</text>
+<text x="852" y="255" font-size="11" text-anchor="start" fill="#52514e">CN6-4</text>
+<polyline points="770,300 800,300" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="800" cy="300" r="4.5" fill="#222"/>
+<rect x="731" y="290" width="38" height="20" rx="4" fill="#222" stroke="#222" stroke-width="1.5"/>
+<text x="750" y="304" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">GND</text>
+<text x="812" y="305" font-size="13" text-anchor="start" fill="#222" font-weight="bold">GND</text>
+<text x="852" y="305" font-size="11" text-anchor="start" fill="#52514e">CN6-6</text>
+<text x="60" y="436" font-size="12" text-anchor="start" fill="#52514e">Breakouts often carry their own 10 kΩ pull-ups; in parallel with these 4.7 kΩ that is about 3.2 kΩ, still fine.</text>
+<text x="60" y="456" font-size="12" text-anchor="start" fill="#52514e">The IIS2DLPC's WHO_AM_I register also reads 0x44. That is a register value, not a bus address: no clash.</text>
+</svg>

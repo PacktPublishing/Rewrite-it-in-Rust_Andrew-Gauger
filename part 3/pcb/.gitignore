@@ -1,0 +1,8 @@
+__pycache__/
+*.kicad_prl
+*-backups/
+fp-info-cache
+_autosave-*
+route.log
+layout.svg
+render/routing.svg
