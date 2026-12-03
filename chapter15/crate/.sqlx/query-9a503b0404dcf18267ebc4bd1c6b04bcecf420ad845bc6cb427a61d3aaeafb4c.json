@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT current_user AS \"role!\",\n                      extract(epoch FROM localtimestamp) AS \"local!\",\n                      (SELECT display_name FROM users\n                        WHERE role_name = session_user) AS \"person?\",\n                      NOT has_table_privilege('orders', 'UPDATE')\n                          AS \"read_only!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "role!",
+        "type_info": "Name",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "local!",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "person?",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "read_only!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "9a503b0404dcf18267ebc4bd1c6b04bcecf420ad845bc6cb427a61d3aaeafb4c"
+}

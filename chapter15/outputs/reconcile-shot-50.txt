@@ -1,0 +1,20 @@
+$ cargo test -p cairn-app --test reconcile -- --nocapture
+10:23:40 201 MFR-200001 for SO-2026-1226
+10:23:40 201 MFR-200002 for SO-2026-1225
+10:23:40 201 MFR-200003 for SO-2026-1225  (2 orders for this PO)
+10:23:40 201 MFR-200004 for SO-2026-1227 (cf27377e-575f-4c7a-b0a4-5ca3b551695c)
+V2 SO-2026-1227: 201 Created "MFR-200004"
+10:23:40 409 SO-2026-1227 (cf27377e-575f-4c7a-b0a4-5ca3b551695c) is already MFR-200004, created nothing
+V2 SO-2026-1227: 409 Conflict "MFR-200004"
+Reconciliation: the manufacturer against V1 and V2
+manufacturer the Rust mock, 4 orders
+calls logged: V1 2, V2 2
+sales orders placed 3; reconcile 2; do not 1
+      1  held 2, logged 1
+manufacturer orders no system logged: 1
+
+SO-2026-1225 held MFR-200002, MFR-200003
+    logged V1 MFR-200003
+    2 orders for one sale; nobody logged MFR-200002
+
+1 sales order to explain.

@@ -1,0 +1,20 @@
+Category,SKU,ItemDescription,UnitsSold,Revenue,Cost,Margin
+Accessory,CS-MK01,Universal Mounting Kit,7330,139270,36650,102620
+Gateway,CS-GW800,"LoRaWAN Gateway, 8-Channel, Outdoor",319,207031,92510,114521
+Kit,CS-DEVKIT,"Developer Kit (sensor, gateway, SDK)",2,798,320,478
+Module,CS-NB420,NB-IoT / LTE-M Cellular Module,173,10207,3806,6401
+Sensor,CS-TH100,Temperature/Humidity Sensor (LoRaWAN),4219,351809.88000000006,145555.5,206254.38
+Sensor,CS-PR310,Pressure Transducer Node,2056,338274.2,145976,192298.2
+Sensor,CS-WL150,Ultrasonic Water Level Sensor,1373,248602.74,105721,142881.74
+Sensor,CS-EM600,"Energy / Current Monitor, 3-Phase",998,217227.11,91816,125411.11
+Sensor,CS-VB220,Vibration & Condition Monitoring Sensor,680,158528.34,66640,91888.34
+Sensor,CS-DR110,Door / Contact Sensor,2323,104582.17,39491,65091.17
+Sensor,CS-AQ500,Indoor Air Quality Sensor (CO2 / VOC / PM2.5),315,93299.96,37170,56129.96
+Sensor,CS-GPS700,GPS Asset Tracker (LTE-M),310,55480.95,22940,32540.95
+Sensor,CS-LK120,Water Leak Detection Sensor,811,53194.17,19464,33730.17
+Sensor,CS-SM210,Soil Moisture & Temperature Probe,322,48059.34,19642,28417.34
+Service,CS-CLD-12,Cairn Cloud Subscription - 12 months per device,23265,789900.84000000032,139590,650310.84
+Service,CS-CLD-36,Cairn Cloud Subscription - 36 months per device,2839,255955.2,42585,213370.2
+Service,CS-WTY-2,"Extended Warranty, 2 years per device",2794,39116,8382,30734
+Service,CS-SVC-INST,On-site Installation & Commissioning (per day),31,37200,18600,18600
+Service,CS-SVC-TRN,Operator Training (per session),9,8550,3600,4950

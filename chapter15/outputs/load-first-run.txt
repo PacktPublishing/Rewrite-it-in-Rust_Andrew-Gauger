@@ -1,0 +1,7 @@
+Loading CairnSystems_History.accdb (094414f119f69ac5)
+  fixed D01: 13 values
+  fixed D02: 43 values
+  read in 1.6 s
+Postgres refused the load; nothing loaded.
+  insert or update on table "quote_lines" violates foreign key constraint "fk_quote_lines_quote"
+  Key (quote_id)=(5071) is not present in table "quotes".

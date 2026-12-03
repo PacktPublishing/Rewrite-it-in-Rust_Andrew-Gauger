@@ -1,0 +1,6 @@
+$ mdb-json CairnSystems_History.accdb Orders | head -1
+{"OrderID":1,"OrderNumber":"SO-2026-0920","CustomerID":1,"ContactID":1,"RepID":1,"QuoteID":1,"CustomerPO":"NWD-44817","OrderDate":"08/25/26 00:00:00","RequiredDate":"09/15/26 00:00:00","ShipDate":"09/08/26 00:00:00","OrderStatus":"Invoiced","TaxRate":0,"ShippingCost":150.0000,"ShipVia":"UPS Ground","TrackingNumber":"1Z999AA10000000001"}
+
+$ mdb-export -D '%Y-%m-%d' -T '%Y-%m-%d %H:%M:%S' CairnSystems_History.accdb Orders | head -2
+OrderID,OrderNumber,CustomerID,ContactID,RepID,QuoteID,CustomerPO,OrderDate,RequiredDate,ShipDate,OrderStatus,TaxRate,ShippingCost,ShipVia,TrackingNumber,Notes
+1,"SO-2026-0920",1,1,1,1,"NWD-44817","2026-08-25 00:00:00","2026-09-15 00:00:00","2026-09-08 00:00:00","Invoiced",0,150.0000,"UPS Ground","1Z999AA10000000001",

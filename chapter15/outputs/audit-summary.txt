@@ -1,0 +1,40 @@
+        table        | action | rows  |         fixed         
+---------------------+--------+-------+-----------------------
+ company_info        | IMPORT |     1 | 
+ sales_reps          | IMPORT |    14 | ENTRA 10
+ customers           | IMPORT |   986 | D01 4, D03 15
+ contacts            | IMPORT |  1973 | D03 14
+ products            | IMPORT |    21 | 
+ quotes              | IMPORT | 19389 | D01 9, D02 12, D03 21
+ quote_lines         | IMPORT | 78470 | D04 162
+ orders              | IMPORT | 13531 | D02 31, D03 22
+ order_lines         | IMPORT | 49767 | 
+ payments            | IMPORT | 17374 | 
+ activities          | IMPORT | 68257 | 
+ phone_messages      | IMPORT |  4638 | 
+ rmas                | IMPORT |   772 | D05 16
+ manufacturer_orders | IMPORT |  9054 | 
+
+
+ entries |   db_role   | naming_a_row 
+---------+-------------+--------------
+      14 | cairn_owner |            0
+
+
+The orders row, with the first of its fixes:
+{
+    "rows": 13531,
+    "fixed": [
+        {
+            "id": 1154,
+            "now": "In Production",
+            "was": "Back Order",
+            "rule": "D02",
+            "column": "OrderStatus"
+        }
+    ],
+    "sha256": "094414f119f69ac5...",
+    "source": "CairnSystems_History.accdb",
+    "v1_table": "Orders",
+    "read_with": "mdbtools v1.0.1"
+}

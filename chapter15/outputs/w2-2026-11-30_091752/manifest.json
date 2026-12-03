@@ -1,0 +1,41 @@
+﻿[
+    {
+        "File":  "01-customer-duplicates.png",
+        "Name":  "customer-duplicates",
+        "Title":  "One customer, two records",
+        "Group":  "Extraction",
+        "Description":  "Customers 397 and 996 side by side: one phone, one email, one address, two spellings of the name, and the same discount typed into Notes two ways.",
+        "Ok":  true,
+        "DialogTitle":  null,
+        "DialogText":  "",
+        "DialogButtons":  "",
+        "Actions":  "",
+        "Note":  ""
+    },
+    {
+        "File":  "02-customer-duplicate-first.png",
+        "Name":  "customer-duplicate-first",
+        "Title":  "The first record",
+        "Group":  "Extraction",
+        "Description":  "Customer 397 on the Customers form.",
+        "Ok":  true,
+        "DialogTitle":  null,
+        "DialogText":  "",
+        "DialogButtons":  "",
+        "Actions":  "",
+        "Note":  ""
+    },
+    {
+        "File":  "03-customer-duplicate-second.png",
+        "Name":  "customer-duplicate-second",
+        "Title":  "The second record",
+        "Group":  "Extraction",
+        "Description":  "Customer 996, the same company entered again, with its own orders.",
+        "Ok":  true,
+        "DialogTitle":  null,
+        "DialogText":  "",
+        "DialogButtons":  "",
+        "Actions":  "",
+        "Note":  ""
+    }
+]

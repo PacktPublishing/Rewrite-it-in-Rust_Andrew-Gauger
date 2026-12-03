@@ -1,0 +1,21 @@
+D01 statuses saved with their quote marks           13  stripped
+    Customers 'Prospect' 4, Quotes 'Draft' 9
+D02 retired statuses                                43  mapped
+    Orders Back Order 31 to In Production, Quotes On Hold 12 to
+    Expired (retired-statuses.csv)
+D03 customers entered twice                         14  merged
+    57 rows moved to the record kept, 1 Notes kept on it
+    (merges.csv)
+D04 quote lines of deleted quotes                  162  not loaded
+    from 38 quotes, 5071 to 5803
+D05 returns with no order on file                   29  Unknown Order
+    16 point at orders that do not exist, 13 have none
+D06 V1 sign-ins                                     17  none loaded
+    still active for reps who left: rmalhotra, bhartley, tgrant;
+    belonging to no rep: admin, sales, temp. 10 active reps linked
+    (reps-entra.csv)
+P01 customers with a pricing code in Notes         155  reported
+    14 spellings: PL-B 32, dist 15% 25, [NET60 OK] 19, [DIST-15]
+    17, DIST15 16, net 60 ok - per Priya 16, KEY ACCT 6, [GOV] PO
+    required 5, [KEY-10] 5, [GOV] 4, key - 10% standing 4, GOV 3,
+    gov pricing 2, [KEY] 1

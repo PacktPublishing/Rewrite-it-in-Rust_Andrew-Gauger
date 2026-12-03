@@ -1,0 +1,24 @@
+Chapter 15 — Project Evaluation counts (2026-11-30)
+
+Crates in the workspace (part 2/crate/Cargo.toml): 9
+  cairn-core        2,455 lines
+  migration         1,845 lines
+  cairn-auth        2,279 lines
+  company-by-hand     241 lines
+  cairn-forms       3,647 lines
+  cairn-forms-derive  374 lines
+  cairn-app        21,106 lines
+  cairn-etl         4,134 lines
+  mock-manufacturer 712 lines
+  Total            36,793 lines
+
+Lines counted with `wc -l` on all *.rs files (src, tests, examples, bin)
+excluding target/.
+
+Test count: 290 (`cargo test --workspace -- --list | grep -c ": test$"`)
+
+Tags ch07-inventory through ch14-reports:
+  ch07-inventory  ch08-core  ch09-schema  ch10-forms  ch11-async
+  ch12-concurrency  ch13-orderform  ch14-reports
+
+Target tag (not yet created): ch15-cutover

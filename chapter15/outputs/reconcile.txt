@@ -1,0 +1,1003 @@
+   Compiling cairn-auth v0.1.0 (/Users/andy/Users/andy/rewrite-it-rust/part 2/crate/cairn-auth)
+   Compiling cairn-app v0.1.0 (/Users/andy/Users/andy/rewrite-it-rust/part 2/crate/cairn-app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 33.58s
+     Running `target/debug/reconcile /tmp/cairn-reconcile`
+Reconciliation: the manufacturer against V1 and V2
+manufacturer http://localhost:8765/orders, 8989 orders
+calls logged: V1 9054, V2 0
+sales orders placed 8743; reconcile 8496; do not 247
+    206  held 2, logged 1
+     40  held 2, logged 0
+      1  held 1, logged 0
+manufacturer orders no system logged: 287
+
+SO-2019-0309 held MFR-100125, MFR-100126
+    logged V1 MFR-100126
+    2 orders for one sale; nobody logged MFR-100125
+
+SO-2019-0336 held MFR-100151, MFR-100152
+    nothing logged
+    2 orders for one sale; nobody logged MFR-100151, MFR-100152
+
+SO-2019-0382 held MFR-100188, MFR-100189
+    logged V1 MFR-100189
+    2 orders for one sale; nobody logged MFR-100188
+
+SO-2019-0395 held MFR-100199, MFR-100200
+    logged V1 MFR-100200
+    2 orders for one sale; nobody logged MFR-100199
+
+SO-2019-0445 held MFR-100245, MFR-100246
+    logged V1 MFR-100246
+    2 orders for one sale; nobody logged MFR-100245
+
+SO-2019-0467 held MFR-100264, MFR-100265
+    logged V1 MFR-100265
+    2 orders for one sale; nobody logged MFR-100264
+
+SO-2019-0495 held MFR-100290, MFR-100291
+    logged V1 MFR-100291
+    2 orders for one sale; nobody logged MFR-100290
+
+SO-2019-0552 held MFR-100345, MFR-100346
+    logged V1 MFR-100346
+    2 orders for one sale; nobody logged MFR-100345
+
+SO-2019-0577 held MFR-100364, MFR-100365
+    logged V1 MFR-100365
+    2 orders for one sale; nobody logged MFR-100364
+
+SO-2019-0585 held MFR-100372, MFR-100373
+    logged V1 MFR-100373
+    2 orders for one sale; nobody logged MFR-100372
+
+SO-2019-0652 held MFR-100428, MFR-100429
+    nothing logged
+    2 orders for one sale; nobody logged MFR-100428, MFR-100429
+
+SO-2019-0665 held MFR-100440, MFR-100441
+    logged V1 MFR-100441
+    2 orders for one sale; nobody logged MFR-100440
+
+SO-2019-0682 held MFR-100456, MFR-100457
+    logged V1 MFR-100457
+    2 orders for one sale; nobody logged MFR-100456
+
+SO-2019-0695 held MFR-100470, MFR-100471
+    logged V1 MFR-100471
+    2 orders for one sale; nobody logged MFR-100470
+
+SO-2019-0706 held MFR-100480, MFR-100481
+    nothing logged
+    2 orders for one sale; nobody logged MFR-100480, MFR-100481
+
+SO-2019-0724 held MFR-100497, MFR-100498
+    logged V1 MFR-100498
+    2 orders for one sale; nobody logged MFR-100497
+
+SO-2019-0750 held MFR-100518, MFR-100519
+    nothing logged
+    2 orders for one sale; nobody logged MFR-100518, MFR-100519
+
+SO-2019-0789 held MFR-100553, MFR-100554
+    logged V1 MFR-100554
+    2 orders for one sale; nobody logged MFR-100553
+
+SO-2019-0871 held MFR-100621, MFR-100622
+    logged V1 MFR-100622
+    2 orders for one sale; nobody logged MFR-100621
+
+SO-2019-0880 held MFR-100630, MFR-100631
+    logged V1 MFR-100631
+    2 orders for one sale; nobody logged MFR-100630
+
+SO-2019-0927 held MFR-100672, MFR-100673
+    nothing logged
+    2 orders for one sale; nobody logged MFR-100672, MFR-100673
+
+SO-2019-0965 held MFR-100708, MFR-100709
+    logged V1 MFR-100709
+    2 orders for one sale; nobody logged MFR-100708
+
+SO-2019-0975 held MFR-100716, MFR-100717
+    logged V1 MFR-100717
+    2 orders for one sale; nobody logged MFR-100716
+
+SO-2020-0012 held MFR-100838, MFR-100839
+    logged V1 MFR-100839
+    2 orders for one sale; nobody logged MFR-100838
+
+SO-2020-0046 held MFR-100867, MFR-100868
+    logged V1 MFR-100868
+    2 orders for one sale; nobody logged MFR-100867
+
+SO-2020-0112 held MFR-100924, MFR-100925
+    logged V1 MFR-100925
+    2 orders for one sale; nobody logged MFR-100924
+
+SO-2020-0128 held MFR-100937, MFR-100938
+    nothing logged
+    2 orders for one sale; nobody logged MFR-100937, MFR-100938
+
+SO-2020-0223 held MFR-101020, MFR-101021
+    logged V1 MFR-101021
+    2 orders for one sale; nobody logged MFR-101020
+
+SO-2020-0239 held MFR-101033, MFR-101034
+    logged V1 MFR-101034
+    2 orders for one sale; nobody logged MFR-101033
+
+SO-2020-0265 held MFR-101057, MFR-101058
+    logged V1 MFR-101058
+    2 orders for one sale; nobody logged MFR-101057
+
+SO-2020-0296 held MFR-101084, MFR-101085
+    logged V1 MFR-101085
+    2 orders for one sale; nobody logged MFR-101084
+
+SO-2020-0298 held MFR-101087, MFR-101088
+    logged V1 MFR-101088
+    2 orders for one sale; nobody logged MFR-101087
+
+SO-2020-0314 held MFR-101103, MFR-101104
+    logged V1 MFR-101104
+    2 orders for one sale; nobody logged MFR-101103
+
+SO-2020-0342 held MFR-101127, MFR-101128
+    nothing logged
+    2 orders for one sale; nobody logged MFR-101127, MFR-101128
+
+SO-2020-0358 held MFR-101140, MFR-101141
+    logged V1 MFR-101141
+    2 orders for one sale; nobody logged MFR-101140
+
+SO-2020-0375 held MFR-101156, MFR-101157
+    logged V1 MFR-101157
+    2 orders for one sale; nobody logged MFR-101156
+
+SO-2020-0376 held MFR-101158, MFR-101159
+    logged V1 MFR-101159
+    2 orders for one sale; nobody logged MFR-101158
+
+SO-2020-0378 held MFR-101161, MFR-101162
+    logged V1 MFR-101162
+    2 orders for one sale; nobody logged MFR-101161
+
+SO-2020-0379 held MFR-101163, MFR-101164
+    logged V1 MFR-101164
+    2 orders for one sale; nobody logged MFR-101163
+
+SO-2020-0414 held MFR-101192, MFR-101193
+    logged V1 MFR-101193
+    2 orders for one sale; nobody logged MFR-101192
+
+SO-2020-0416 held MFR-101195, MFR-101196
+    logged V1 MFR-101196
+    2 orders for one sale; nobody logged MFR-101195
+
+SO-2020-0438 held MFR-101215, MFR-101216
+    logged V1 MFR-101216
+    2 orders for one sale; nobody logged MFR-101215
+
+SO-2020-0471 held MFR-101241, MFR-101242
+    logged V1 MFR-101242
+    2 orders for one sale; nobody logged MFR-101241
+
+SO-2020-0508 held MFR-101274, MFR-101275
+    logged V1 MFR-101275
+    2 orders for one sale; nobody logged MFR-101274
+
+SO-2020-0546 held MFR-101307, MFR-101308
+    logged V1 MFR-101308
+    2 orders for one sale; nobody logged MFR-101307
+
+SO-2020-0639 held MFR-101384, MFR-101385
+    logged V1 MFR-101385
+    2 orders for one sale; nobody logged MFR-101384
+
+SO-2020-0641 held MFR-101387, MFR-101388
+    logged V1 MFR-101388
+    2 orders for one sale; nobody logged MFR-101387
+
+SO-2020-0670 held MFR-101411, MFR-101412
+    logged V1 MFR-101412
+    2 orders for one sale; nobody logged MFR-101411
+
+SO-2020-0700 held MFR-101435, MFR-101436
+    logged V1 MFR-101436
+    2 orders for one sale; nobody logged MFR-101435
+
+SO-2020-0750 held MFR-101477, MFR-101478
+    logged V1 MFR-101478
+    2 orders for one sale; nobody logged MFR-101477
+
+SO-2020-0768 held MFR-101494, MFR-101495
+    logged V1 MFR-101495
+    2 orders for one sale; nobody logged MFR-101494
+
+SO-2020-0769 held MFR-101496, MFR-101497
+    logged V1 MFR-101497
+    2 orders for one sale; nobody logged MFR-101496
+
+SO-2020-0781 held MFR-101507, MFR-101508
+    logged V1 MFR-101508
+    2 orders for one sale; nobody logged MFR-101507
+
+SO-2020-0783 held MFR-101510, MFR-101511
+    nothing logged
+    2 orders for one sale; nobody logged MFR-101510, MFR-101511
+
+SO-2020-0886 held MFR-101595, MFR-101596
+    logged V1 MFR-101596
+    2 orders for one sale; nobody logged MFR-101595
+
+SO-2020-0922 held MFR-101628, MFR-101629
+    logged V1 MFR-101629
+    2 orders for one sale; nobody logged MFR-101628
+
+SO-2020-1002 held MFR-101698, MFR-101699
+    logged V1 MFR-101699
+    2 orders for one sale; nobody logged MFR-101698
+
+SO-2020-1015 held MFR-101711, MFR-101712
+    logged V1 MFR-101712
+    2 orders for one sale; nobody logged MFR-101711
+
+SO-2020-1033 held MFR-101726, MFR-101727
+    logged V1 MFR-101727
+    2 orders for one sale; nobody logged MFR-101726
+
+SO-2020-1058 held MFR-101748, MFR-101749
+    logged V1 MFR-101749
+    2 orders for one sale; nobody logged MFR-101748
+
+SO-2020-1060 held MFR-101751, MFR-101752
+    logged V1 MFR-101752
+    2 orders for one sale; nobody logged MFR-101751
+
+SO-2021-0040 held MFR-101834, MFR-101835
+    nothing logged
+    2 orders for one sale; nobody logged MFR-101834, MFR-101835
+
+SO-2021-0117 held MFR-101902, MFR-101903
+    logged V1 MFR-101903
+    2 orders for one sale; nobody logged MFR-101902
+
+SO-2021-0145 held MFR-101927, MFR-101928
+    logged V1 MFR-101928
+    2 orders for one sale; nobody logged MFR-101927
+
+SO-2021-0167 held MFR-101946, MFR-101947
+    nothing logged
+    2 orders for one sale; nobody logged MFR-101946, MFR-101947
+
+SO-2021-0180 held MFR-101957, MFR-101958
+    logged V1 MFR-101958
+    2 orders for one sale; nobody logged MFR-101957
+
+SO-2021-0254 held MFR-102022, MFR-102023
+    logged V1 MFR-102023
+    2 orders for one sale; nobody logged MFR-102022
+
+SO-2021-0280 held MFR-102043, MFR-102044
+    nothing logged
+    2 orders for one sale; nobody logged MFR-102043, MFR-102044
+
+SO-2021-0297 held MFR-102057, MFR-102058
+    logged V1 MFR-102058
+    2 orders for one sale; nobody logged MFR-102057
+
+SO-2021-0363 held MFR-102117, MFR-102118
+    logged V1 MFR-102118
+    2 orders for one sale; nobody logged MFR-102117
+
+SO-2021-0425 held MFR-102174, MFR-102175
+    logged V1 MFR-102175
+    2 orders for one sale; nobody logged MFR-102174
+
+SO-2021-0455 held MFR-102202, MFR-102203
+    logged V1 MFR-102203
+    2 orders for one sale; nobody logged MFR-102202
+
+SO-2021-0465 held MFR-102211, MFR-102212
+    nothing logged
+    2 orders for one sale; nobody logged MFR-102211, MFR-102212
+
+SO-2021-0579 held MFR-102314, MFR-102315
+    logged V1 MFR-102315
+    2 orders for one sale; nobody logged MFR-102314
+
+SO-2021-0641 held MFR-102362, MFR-102363
+    logged V1 MFR-102363
+    2 orders for one sale; nobody logged MFR-102362
+
+SO-2021-0729 held MFR-102436, MFR-102437
+    logged V1 MFR-102437
+    2 orders for one sale; nobody logged MFR-102436
+
+SO-2021-0764 held MFR-102467, MFR-102468
+    logged V1 MFR-102468
+    2 orders for one sale; nobody logged MFR-102467
+
+SO-2021-0896 held MFR-102578, MFR-102579
+    logged V1 MFR-102579
+    2 orders for one sale; nobody logged MFR-102578
+
+SO-2021-0912 held MFR-102590, MFR-102591
+    logged V1 MFR-102591
+    2 orders for one sale; nobody logged MFR-102590
+
+SO-2021-0915 held MFR-102594, MFR-102595
+    logged V1 MFR-102595
+    2 orders for one sale; nobody logged MFR-102594
+
+SO-2021-0920 held MFR-102598, MFR-102599
+    logged V1 MFR-102599
+    2 orders for one sale; nobody logged MFR-102598
+
+SO-2021-0977 held MFR-102652, MFR-102653
+    nothing logged
+    2 orders for one sale; nobody logged MFR-102652, MFR-102653
+
+SO-2021-0987 held MFR-102661, MFR-102662
+    logged V1 MFR-102662
+    2 orders for one sale; nobody logged MFR-102661
+
+SO-2021-0994 held MFR-102669, MFR-102670
+    nothing logged
+    2 orders for one sale; nobody logged MFR-102669, MFR-102670
+
+SO-2021-0995 held MFR-102671, MFR-102672
+    logged V1 MFR-102672
+    2 orders for one sale; nobody logged MFR-102671
+
+SO-2021-1021 held MFR-102694, MFR-102695
+    logged V1 MFR-102695
+    2 orders for one sale; nobody logged MFR-102694
+
+SO-2021-1029 held MFR-102702, MFR-102703
+    logged V1 MFR-102703
+    2 orders for one sale; nobody logged MFR-102702
+
+SO-2021-1086 held MFR-102754, MFR-102755
+    logged V1 MFR-102755
+    2 orders for one sale; nobody logged MFR-102754
+
+SO-2021-1147 held MFR-102802, MFR-102803
+    logged V1 MFR-102803
+    2 orders for one sale; nobody logged MFR-102802
+
+SO-2021-1226 held MFR-102875, MFR-102876
+    nothing logged
+    2 orders for one sale; nobody logged MFR-102875, MFR-102876
+
+SO-2021-1244 held MFR-102892, MFR-102893
+    logged V1 MFR-102893
+    2 orders for one sale; nobody logged MFR-102892
+
+SO-2021-1253 held MFR-102900, MFR-102901
+    logged V1 MFR-102901
+    2 orders for one sale; nobody logged MFR-102900
+
+SO-2021-1271 held MFR-102916, MFR-102917
+    logged V1 MFR-102917
+    2 orders for one sale; nobody logged MFR-102916
+
+SO-2021-1295 held MFR-102935, MFR-102936
+    logged V1 MFR-102936
+    2 orders for one sale; nobody logged MFR-102935
+
+SO-2021-1311 held MFR-102948, MFR-102949
+    logged V1 MFR-102949
+    2 orders for one sale; nobody logged MFR-102948
+
+SO-2022-0003 held MFR-102960, MFR-102961
+    logged V1 MFR-102961
+    2 orders for one sale; nobody logged MFR-102960
+
+SO-2022-0012 held MFR-102969, MFR-102970
+    logged V1 MFR-102970
+    2 orders for one sale; nobody logged MFR-102969
+
+SO-2022-0013 held MFR-102971, MFR-102972
+    nothing logged
+    2 orders for one sale; nobody logged MFR-102971, MFR-102972
+
+SO-2022-0014 held MFR-102973, MFR-102974
+    logged V1 MFR-102974
+    2 orders for one sale; nobody logged MFR-102973
+
+SO-2022-0025 held MFR-102983, MFR-102984
+    logged V1 MFR-102984
+    2 orders for one sale; nobody logged MFR-102983
+
+SO-2022-0094 held MFR-103043, MFR-103044
+    logged V1 MFR-103044
+    2 orders for one sale; nobody logged MFR-103043
+
+SO-2022-0124 held MFR-103071, MFR-103072
+    logged V1 MFR-103072
+    2 orders for one sale; nobody logged MFR-103071
+
+SO-2022-0203 held MFR-103138, MFR-103139
+    logged V1 MFR-103139
+    2 orders for one sale; nobody logged MFR-103138
+
+SO-2022-0228 held MFR-103160, MFR-103161
+    nothing logged
+    2 orders for one sale; nobody logged MFR-103160, MFR-103161
+
+SO-2022-0229 held MFR-103162, MFR-103163
+    logged V1 MFR-103163
+    2 orders for one sale; nobody logged MFR-103162
+
+SO-2022-0272 held MFR-103203, MFR-103204
+    logged V1 MFR-103204
+    2 orders for one sale; nobody logged MFR-103203
+
+SO-2022-0311 held MFR-103241, MFR-103242
+    logged V1 MFR-103242
+    2 orders for one sale; nobody logged MFR-103241
+
+SO-2022-0354 held MFR-103276, MFR-103277
+    nothing logged
+    2 orders for one sale; nobody logged MFR-103276, MFR-103277
+
+SO-2022-0393 held MFR-103314, MFR-103315
+    logged V1 MFR-103315
+    2 orders for one sale; nobody logged MFR-103314
+
+SO-2022-0416 held MFR-103335, MFR-103336
+    logged V1 MFR-103336
+    2 orders for one sale; nobody logged MFR-103335
+
+SO-2022-0468 held MFR-103374, MFR-103375
+    logged V1 MFR-103375
+    2 orders for one sale; nobody logged MFR-103374
+
+SO-2022-0476 held MFR-103381, MFR-103382
+    logged V1 MFR-103382
+    2 orders for one sale; nobody logged MFR-103381
+
+SO-2022-0483 held MFR-103388, MFR-103389
+    logged V1 MFR-103389
+    2 orders for one sale; nobody logged MFR-103388
+
+SO-2022-0506 held MFR-103409, MFR-103410
+    nothing logged
+    2 orders for one sale; nobody logged MFR-103409, MFR-103410
+
+SO-2022-0525 held MFR-103426, MFR-103427
+    logged V1 MFR-103427
+    2 orders for one sale; nobody logged MFR-103426
+
+SO-2022-0537 held MFR-103439, MFR-103440
+    logged V1 MFR-103440
+    2 orders for one sale; nobody logged MFR-103439
+
+SO-2022-0572 held MFR-103469, MFR-103470
+    logged V1 MFR-103470
+    2 orders for one sale; nobody logged MFR-103469
+
+SO-2022-0573 held MFR-103471, MFR-103472
+    nothing logged
+    2 orders for one sale; nobody logged MFR-103471, MFR-103472
+
+SO-2022-0621 held MFR-103515, MFR-103516
+    logged V1 MFR-103516
+    2 orders for one sale; nobody logged MFR-103515
+
+SO-2022-0640 held MFR-103533, MFR-103534
+    logged V1 MFR-103534
+    2 orders for one sale; nobody logged MFR-103533
+
+SO-2022-0679 held MFR-103569, MFR-103570
+    logged V1 MFR-103570
+    2 orders for one sale; nobody logged MFR-103569
+
+SO-2022-0702 held MFR-103589, MFR-103590
+    logged V1 MFR-103590
+    2 orders for one sale; nobody logged MFR-103589
+
+SO-2022-0738 held MFR-103621, MFR-103622
+    logged V1 MFR-103622
+    2 orders for one sale; nobody logged MFR-103621
+
+SO-2022-0781 held MFR-103659, MFR-103660
+    logged V1 MFR-103660
+    2 orders for one sale; nobody logged MFR-103659
+
+SO-2022-0839 held MFR-103709, MFR-103710
+    nothing logged
+    2 orders for one sale; nobody logged MFR-103709, MFR-103710
+
+SO-2022-0863 held MFR-103732, MFR-103733
+    logged V1 MFR-103733
+    2 orders for one sale; nobody logged MFR-103732
+
+SO-2022-0882 held MFR-103751, MFR-103752
+    logged V1 MFR-103752
+    2 orders for one sale; nobody logged MFR-103751
+
+SO-2022-1055 held MFR-103893, MFR-103894
+    logged V1 MFR-103894
+    2 orders for one sale; nobody logged MFR-103893
+
+SO-2022-1104 held MFR-103934, MFR-103935
+    logged V1 MFR-103935
+    2 orders for one sale; nobody logged MFR-103934
+
+SO-2022-1116 held MFR-103945, MFR-103946
+    nothing logged
+    2 orders for one sale; nobody logged MFR-103945, MFR-103946
+
+SO-2022-1124 held MFR-103953, MFR-103954
+    nothing logged
+    2 orders for one sale; nobody logged MFR-103953, MFR-103954
+
+SO-2022-1157 held MFR-103982, MFR-103983
+    logged V1 MFR-103983
+    2 orders for one sale; nobody logged MFR-103982
+
+SO-2022-1243 held MFR-104059, MFR-104060
+    logged V1 MFR-104060
+    2 orders for one sale; nobody logged MFR-104059
+
+SO-2022-1251 held MFR-104067, MFR-104068
+    logged V1 MFR-104068
+    2 orders for one sale; nobody logged MFR-104067
+
+SO-2022-1267 held MFR-104083, MFR-104084
+    logged V1 MFR-104084
+    2 orders for one sale; nobody logged MFR-104083
+
+SO-2022-1270 held MFR-104087, MFR-104088
+    nothing logged
+    2 orders for one sale; nobody logged MFR-104087, MFR-104088
+
+SO-2022-1315 held MFR-104121, MFR-104122
+    logged V1 MFR-104122
+    2 orders for one sale; nobody logged MFR-104121
+
+SO-2022-1347 held MFR-104148, MFR-104149
+    logged V1 MFR-104149
+    2 orders for one sale; nobody logged MFR-104148
+
+SO-2023-0036 held MFR-104199, MFR-104200
+    logged V1 MFR-104200
+    2 orders for one sale; nobody logged MFR-104199
+
+SO-2023-0134 held MFR-104276, MFR-104277
+    logged V1 MFR-104277
+    2 orders for one sale; nobody logged MFR-104276
+
+SO-2023-0177 held MFR-104311, MFR-104312
+    nothing logged
+    2 orders for one sale; nobody logged MFR-104311, MFR-104312
+
+SO-2023-0189 held MFR-104323, MFR-104324
+    logged V1 MFR-104324
+    2 orders for one sale; nobody logged MFR-104323
+
+SO-2023-0198 held MFR-104333, MFR-104334
+    nothing logged
+    2 orders for one sale; nobody logged MFR-104333, MFR-104334
+
+SO-2023-0256 held MFR-104380, MFR-104381
+    logged V1 MFR-104381
+    2 orders for one sale; nobody logged MFR-104380
+
+SO-2023-0272 held MFR-104395, MFR-104396
+    logged V1 MFR-104396
+    2 orders for one sale; nobody logged MFR-104395
+
+SO-2023-0391 held MFR-104489, MFR-104490
+    nothing logged
+    2 orders for one sale; nobody logged MFR-104489, MFR-104490
+
+SO-2023-0429 held MFR-104520, MFR-104521
+    logged V1 MFR-104521
+    2 orders for one sale; nobody logged MFR-104520
+
+SO-2023-0454 held MFR-104538, MFR-104539
+    logged V1 MFR-104539
+    2 orders for one sale; nobody logged MFR-104538
+
+SO-2023-0532 held MFR-104610, MFR-104611
+    logged V1 MFR-104611
+    2 orders for one sale; nobody logged MFR-104610
+
+SO-2023-0548 held MFR-104625, MFR-104626
+    logged V1 MFR-104626
+    2 orders for one sale; nobody logged MFR-104625
+
+SO-2023-0564 held MFR-104639, MFR-104640
+    logged V1 MFR-104640
+    2 orders for one sale; nobody logged MFR-104639
+
+SO-2023-0618 held MFR-104682, MFR-104683
+    logged V1 MFR-104683
+    2 orders for one sale; nobody logged MFR-104682
+
+SO-2023-0911 held MFR-104921, MFR-104922
+    logged V1 MFR-104922
+    2 orders for one sale; nobody logged MFR-104921
+
+SO-2023-0927 held MFR-104938, MFR-104939
+    logged V1 MFR-104939
+    2 orders for one sale; nobody logged MFR-104938
+
+SO-2023-0929 held MFR-104941, MFR-104942
+    logged V1 MFR-104942
+    2 orders for one sale; nobody logged MFR-104941
+
+SO-2023-0974 held MFR-104982, MFR-104983
+    logged V1 MFR-104983
+    2 orders for one sale; nobody logged MFR-104982
+
+SO-2023-0990 held MFR-104999, MFR-105000
+    logged V1 MFR-105000
+    2 orders for one sale; nobody logged MFR-104999
+
+SO-2023-0993 held MFR-105003, MFR-105004
+    logged V1 MFR-105004
+    2 orders for one sale; nobody logged MFR-105003
+
+SO-2023-1028 held MFR-105033, MFR-105034
+    logged V1 MFR-105034
+    2 orders for one sale; nobody logged MFR-105033
+
+SO-2023-1177 held MFR-105155, MFR-105156
+    logged V1 MFR-105156
+    2 orders for one sale; nobody logged MFR-105155
+
+SO-2023-1181 held MFR-105158, MFR-105159
+    logged V1 MFR-105159
+    2 orders for one sale; nobody logged MFR-105158
+
+SO-2023-1224 held MFR-105194, MFR-105195
+    logged V1 MFR-105195
+    2 orders for one sale; nobody logged MFR-105194
+
+SO-2023-1256 held MFR-105226, MFR-105227
+    logged V1 MFR-105227
+    2 orders for one sale; nobody logged MFR-105226
+
+SO-2023-1410 held MFR-105357, MFR-105358
+    logged V1 MFR-105358
+    2 orders for one sale; nobody logged MFR-105357
+
+SO-2024-0019 held MFR-105381, MFR-105382
+    nothing logged
+    2 orders for one sale; nobody logged MFR-105381, MFR-105382
+
+SO-2024-0026 held MFR-105385, MFR-105386
+    logged V1 MFR-105386
+    2 orders for one sale; nobody logged MFR-105385
+
+SO-2024-0046 held MFR-105402, MFR-105403
+    logged V1 MFR-105403
+    2 orders for one sale; nobody logged MFR-105402
+
+SO-2024-0056 held MFR-105413, MFR-105414
+    nothing logged
+    2 orders for one sale; nobody logged MFR-105413, MFR-105414
+
+SO-2024-0210 held MFR-105536, MFR-105537
+    logged V1 MFR-105537
+    2 orders for one sale; nobody logged MFR-105536
+
+SO-2024-0226 held MFR-105551, MFR-105552
+    logged V1 MFR-105552
+    2 orders for one sale; nobody logged MFR-105551
+
+SO-2024-0259 held MFR-105578, MFR-105579
+    nothing logged
+    2 orders for one sale; nobody logged MFR-105578, MFR-105579
+
+SO-2024-0265 held MFR-105583, MFR-105584
+    logged V1 MFR-105584
+    2 orders for one sale; nobody logged MFR-105583
+
+SO-2024-0318 held MFR-105630, MFR-105631
+    logged V1 MFR-105631
+    2 orders for one sale; nobody logged MFR-105630
+
+SO-2024-0319 held MFR-105632, MFR-105633
+    logged V1 MFR-105633
+    2 orders for one sale; nobody logged MFR-105632
+
+SO-2024-0421 held MFR-105717, MFR-105718
+    logged V1 MFR-105718
+    2 orders for one sale; nobody logged MFR-105717
+
+SO-2024-0467 held MFR-105755, MFR-105756
+    logged V1 MFR-105756
+    2 orders for one sale; nobody logged MFR-105755
+
+SO-2024-0520 held MFR-105801, MFR-105802
+    logged V1 MFR-105802
+    2 orders for one sale; nobody logged MFR-105801
+
+SO-2024-0538 held MFR-105819, MFR-105820
+    logged V1 MFR-105820
+    2 orders for one sale; nobody logged MFR-105819
+
+SO-2024-0574 held MFR-105853, MFR-105854
+    logged V1 MFR-105854
+    2 orders for one sale; nobody logged MFR-105853
+
+SO-2024-0612 held MFR-105887, MFR-105888
+    logged V1 MFR-105888
+    2 orders for one sale; nobody logged MFR-105887
+
+SO-2024-0623 held MFR-105899, MFR-105900
+    nothing logged
+    2 orders for one sale; nobody logged MFR-105899, MFR-105900
+
+SO-2024-0673 held MFR-105942, MFR-105943
+    logged V1 MFR-105943
+    2 orders for one sale; nobody logged MFR-105942
+
+SO-2024-0789 held MFR-106035, MFR-106036
+    logged V1 MFR-106036
+    2 orders for one sale; nobody logged MFR-106035
+
+SO-2024-0824 held MFR-106067, MFR-106068
+    logged V1 MFR-106068
+    2 orders for one sale; nobody logged MFR-106067
+
+SO-2024-0891 held MFR-106126, MFR-106127
+    logged V1 MFR-106127
+    2 orders for one sale; nobody logged MFR-106126
+
+SO-2024-0932 held MFR-106157, MFR-106158
+    nothing logged
+    2 orders for one sale; nobody logged MFR-106157, MFR-106158
+
+SO-2024-0999 held MFR-106208, MFR-106209
+    logged V1 MFR-106209
+    2 orders for one sale; nobody logged MFR-106208
+
+SO-2024-1008 held MFR-106215, MFR-106216
+    logged V1 MFR-106216
+    2 orders for one sale; nobody logged MFR-106215
+
+SO-2024-1062 held MFR-106261, MFR-106262
+    logged V1 MFR-106262
+    2 orders for one sale; nobody logged MFR-106261
+
+SO-2024-1114 held MFR-106306, MFR-106307
+    logged V1 MFR-106307
+    2 orders for one sale; nobody logged MFR-106306
+
+SO-2024-1155 held MFR-106345, MFR-106346
+    nothing logged
+    2 orders for one sale; nobody logged MFR-106345, MFR-106346
+
+SO-2024-1389 held MFR-106549, MFR-106550
+    logged V1 MFR-106550
+    2 orders for one sale; nobody logged MFR-106549
+
+SO-2024-1391 held MFR-106552, MFR-106553
+    logged V1 MFR-106553
+    2 orders for one sale; nobody logged MFR-106552
+
+SO-2024-1394 held MFR-106555, MFR-106556
+    logged V1 MFR-106556
+    2 orders for one sale; nobody logged MFR-106555
+
+SO-2024-1419 held MFR-106579, MFR-106580
+    logged V1 MFR-106580
+    2 orders for one sale; nobody logged MFR-106579
+
+SO-2024-1429 held MFR-106590, MFR-106591
+    logged V1 MFR-106591
+    2 orders for one sale; nobody logged MFR-106590
+
+SO-2025-0029 held MFR-106657, MFR-106658
+    logged V1 MFR-106658
+    2 orders for one sale; nobody logged MFR-106657
+
+SO-2025-0039 held MFR-106666, MFR-106667
+    logged V1 MFR-106667
+    2 orders for one sale; nobody logged MFR-106666
+
+SO-2025-0094 held MFR-106717, MFR-106718
+    logged V1 MFR-106718
+    2 orders for one sale; nobody logged MFR-106717
+
+SO-2025-0122 held MFR-106740, MFR-106741
+    logged V1 MFR-106741
+    2 orders for one sale; nobody logged MFR-106740
+
+SO-2025-0136 held MFR-106751, MFR-106752
+    nothing logged
+    2 orders for one sale; nobody logged MFR-106751, MFR-106752
+
+SO-2025-0244 held MFR-106843, MFR-106844
+    logged V1 MFR-106844
+    2 orders for one sale; nobody logged MFR-106843
+
+SO-2025-0376 held MFR-106956, MFR-106957
+    logged V1 MFR-106957
+    2 orders for one sale; nobody logged MFR-106956
+
+SO-2025-0428 held MFR-106997, MFR-106998
+    logged V1 MFR-106998
+    2 orders for one sale; nobody logged MFR-106997
+
+SO-2025-0468 held MFR-107030, MFR-107031
+    nothing logged
+    2 orders for one sale; nobody logged MFR-107030, MFR-107031
+
+SO-2025-0735 held MFR-107250, MFR-107251
+    logged V1 MFR-107251
+    2 orders for one sale; nobody logged MFR-107250
+
+SO-2025-0744 held MFR-107259, MFR-107260
+    logged V1 MFR-107260
+    2 orders for one sale; nobody logged MFR-107259
+
+SO-2025-0751 held MFR-107266, MFR-107267
+    logged V1 MFR-107267
+    2 orders for one sale; nobody logged MFR-107266
+
+SO-2025-0759 held MFR-107274, MFR-107275
+    logged V1 MFR-107275
+    2 orders for one sale; nobody logged MFR-107274
+
+SO-2025-0864 held MFR-107360, MFR-107361
+    logged V1 MFR-107361
+    2 orders for one sale; nobody logged MFR-107360
+
+SO-2025-0868 held MFR-107365, MFR-107366
+    logged V1 MFR-107366
+    2 orders for one sale; nobody logged MFR-107365
+
+SO-2025-0932 held MFR-107420, MFR-107421
+    logged V1 MFR-107421
+    2 orders for one sale; nobody logged MFR-107420
+
+SO-2025-0966 held MFR-107452, MFR-107453
+    logged V1 MFR-107453
+    2 orders for one sale; nobody logged MFR-107452
+
+SO-2025-1313 held MFR-107752, MFR-107753
+    logged V1 MFR-107753
+    2 orders for one sale; nobody logged MFR-107752
+
+SO-2026-0042 held MFR-107970, MFR-107971
+    nothing logged
+    2 orders for one sale; nobody logged MFR-107970, MFR-107971
+
+SO-2026-0078 held MFR-108003, MFR-108004
+    logged V1 MFR-108004
+    2 orders for one sale; nobody logged MFR-108003
+
+SO-2026-0094 held MFR-108019, MFR-108020
+    logged V1 MFR-108020
+    2 orders for one sale; nobody logged MFR-108019
+
+SO-2026-0162 held MFR-108080, MFR-108081
+    logged V1 MFR-108081
+    2 orders for one sale; nobody logged MFR-108080
+
+SO-2026-0210 held MFR-108124, MFR-108125
+    logged V1 MFR-108125
+    2 orders for one sale; nobody logged MFR-108124
+
+SO-2026-0237 held MFR-108148, MFR-108149
+    nothing logged
+    2 orders for one sale; nobody logged MFR-108148, MFR-108149
+
+SO-2026-0239 held MFR-108151, MFR-108152
+    logged V1 MFR-108152
+    2 orders for one sale; nobody logged MFR-108151
+
+SO-2026-0280 held MFR-108185, MFR-108186
+    logged V1 MFR-108186
+    2 orders for one sale; nobody logged MFR-108185
+
+SO-2026-0336 held MFR-108236, MFR-108237
+    logged V1 MFR-108237
+    2 orders for one sale; nobody logged MFR-108236
+
+SO-2026-0355 held MFR-108248, MFR-108249
+    logged V1 MFR-108249
+    2 orders for one sale; nobody logged MFR-108248
+
+SO-2026-0365 held MFR-108257, MFR-108258
+    logged V1 MFR-108258
+    2 orders for one sale; nobody logged MFR-108257
+
+SO-2026-0458 held MFR-108336, MFR-108337
+    logged V1 MFR-108337
+    2 orders for one sale; nobody logged MFR-108336
+
+SO-2026-0480 held MFR-108353, MFR-108354
+    logged V1 MFR-108354
+    2 orders for one sale; nobody logged MFR-108353
+
+SO-2026-0493 held MFR-108366, MFR-108367
+    logged V1 MFR-108367
+    2 orders for one sale; nobody logged MFR-108366
+
+SO-2026-0579 held MFR-108441, MFR-108442
+    logged V1 MFR-108442
+    2 orders for one sale; nobody logged MFR-108441
+
+SO-2026-0588 held MFR-108450, MFR-108451
+    logged V1 MFR-108451
+    2 orders for one sale; nobody logged MFR-108450
+
+SO-2026-0681 held MFR-108530, MFR-108531
+    logged V1 MFR-108531
+    2 orders for one sale; nobody logged MFR-108530
+
+SO-2026-0702 held MFR-108547, MFR-108548
+    logged V1 MFR-108548
+    2 orders for one sale; nobody logged MFR-108547
+
+SO-2026-0720 held MFR-108562, MFR-108563
+    logged V1 MFR-108563
+    2 orders for one sale; nobody logged MFR-108562
+
+SO-2026-0748 held MFR-108587, MFR-108588
+    nothing logged
+    2 orders for one sale; nobody logged MFR-108587, MFR-108588
+
+SO-2026-0776 held MFR-108613, MFR-108614
+    logged V1 MFR-108614
+    2 orders for one sale; nobody logged MFR-108613
+
+SO-2026-0799 held MFR-108634, MFR-108635
+    logged V1 MFR-108635
+    2 orders for one sale; nobody logged MFR-108634
+
+SO-2026-0824 held MFR-108657, MFR-108658
+    nothing logged
+    2 orders for one sale; nobody logged MFR-108657, MFR-108658
+
+SO-2026-0932 held MFR-108753, MFR-108754
+    logged V1 MFR-108754
+    2 orders for one sale; nobody logged MFR-108753
+
+SO-2026-0970 held MFR-108783, MFR-108784
+    logged V1 MFR-108784
+    2 orders for one sale; nobody logged MFR-108783
+
+SO-2026-1013 held MFR-108822, MFR-108823
+    logged V1 MFR-108823
+    2 orders for one sale; nobody logged MFR-108822
+
+SO-2026-1076 held MFR-108873, MFR-108874
+    logged V1 MFR-108874
+    2 orders for one sale; nobody logged MFR-108873
+
+SO-2026-1115 held MFR-108907, MFR-108908
+    logged V1 MFR-108908
+    2 orders for one sale; nobody logged MFR-108907
+
+SO-2026-1150 held MFR-108933, MFR-108934
+    logged V1 MFR-108934
+    2 orders for one sale; nobody logged MFR-108933
+
+SO-2026-1166 held MFR-108948, MFR-108949
+    logged V1 MFR-108949
+    2 orders for one sale; nobody logged MFR-108948
+
+SO-2026-1171 held MFR-108953, MFR-108954
+    logged V1 MFR-108954
+    2 orders for one sale; nobody logged MFR-108953
+
+SO-2026-1201 held MFR-108973, MFR-108974
+    nothing logged
+    2 orders for one sale; nobody logged MFR-108973, MFR-108974
+
+SO-2026-1225 held MFR-200001
+    nothing logged
+    nobody logged MFR-200001
+
+247 sales orders to explain.
+/tmp/cairn-reconcile/reconcile.pdf

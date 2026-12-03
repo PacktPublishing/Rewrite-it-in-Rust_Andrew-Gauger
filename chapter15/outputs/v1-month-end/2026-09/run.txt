@@ -1,0 +1,76 @@
+V1 month-end, September 2026
+  file     CairnSystems_History.accdb
+  sha256   094414f119f69ac56e385d5a068b10c773bbb4796f8473dc544c5a25c25d2bd8
+  access   16.0 build 20326
+  run      2026-11-30 09:16:18 -08:00
+  month    2026-09-01 to 2026-10-01, not inclusive
+
+qryMonthEnd_Orders             136 rows    2.43 s
+    OrderNumber (Text)
+    OrderDate (Date)
+    OrderStatus (Text)
+    CustomerName (Text)
+    RepName (Text)
+    Subtotal (Currency)
+    TaxAmount (Currency)
+    ShippingCost (Currency)
+    OrderTotal (Currency)
+    ProductCost (Currency)
+    GrossMargin (Currency)
+    AmountPaid (Currency)
+    BalanceDue (Currency)
+qryMonthEnd_SalesByRep          10 rows    0.51 s
+    RepID (Long)
+    RepName (Text)
+    OrderCount (Long)
+    NetSales (Currency)
+    GrossBilled (Currency)
+    GrossMargin (Currency)
+    CommissionRate (Double)
+    CommissionEarned (Double)
+qryMonthEnd_SalesByProduct      19 rows    0.12 s
+    Category (Text)
+    SKU (Text)
+    ItemDescription (Text)
+    UnitsSold (Double)
+    Revenue (Double)
+    Cost (Currency)
+    Margin (Currency)
+qryMonthEnd_CashReceived       147 rows    0.99 s
+    PaymentDate (Date)
+    OrderNumber (Text)
+    CustomerName (Text)
+    PaymentMethod (Text)
+    PaymentRef (Text)
+    Amount (Currency)
+qryMonthEnd_QuotePipeline        5 rows    0.22 s
+    QuoteStatus (Text)
+    Quotes (Long)
+    PipelineValue (Currency)
+qryCommissionDetail            136 rows    1.80 s
+    RepID (Long)
+    RepName (Text)
+    RepEmail (Text)
+    CommissionRate (Double)
+    OrderID (Long)
+    OrderNumber (Text)
+    OrderDate (Date)
+    OrderStatus (Text)
+    CustomerName (Text)
+    NetSales (Currency)
+    GrossMargin (Currency)
+    Commission (Currency)
+    AmountPaid (Currency)
+    BalanceDue (Currency)
+
+Commission by rep, from qryCommissionDetail.csv
+  Nadia Petrova            26 orders     37,637.46
+  Derek Liu                20 orders     37,175.32
+  Lena Brandt              26 orders     28,008.89
+  Carla Mendes             14 orders     25,701.07
+  Maya Torres              16 orders     15,574.84
+  Victor Huang             10 orders     13,330.97
+  Elise Moreau              7 orders      8,771.09
+  Sam Okafor                5 orders      7,535.23
+  Marcus Doyle              5 orders      5,105.19
+  Priya Shah                7 orders      4,440.42

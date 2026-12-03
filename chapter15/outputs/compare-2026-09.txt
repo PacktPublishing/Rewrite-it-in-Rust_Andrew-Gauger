@@ -1,0 +1,52 @@
+Shadow-mode comparison, September 2026
+V1  file CairnSystems_History.accdb
+    sha256 094414f119f69ac5...
+    access 16.0 build 20326
+    run 2026-11-30 09:16:18 -08:00
+    month 2026-09-01 to 2026-10-01, not inclusive
+V2  cairn_v1, loaded 2026-11-24 12:22, sha256 094414f119f69ac5...
+
+List                      V1    V2   same  differ  known
+Orders                   136   136    135       1      1
+Sales by Rep              10    10     10       0      0
+Sales by Product          19    19     19       0      0
+Cash Received            147   147    144       3      3
+Quote Pipeline             5     5      5       0      0
+Commission statement     136   136    136       0      0
+
+Orders: 1 line differs
+  SO-2026-0958
+      Customer: V1 Falcon Fabrication Inc., V2 Falcon Fabrication
+      (D03: customer 989 merged into 608)
+
+Cash Received: 3 lines differ
+  SO-2026-0704 9/8/2026 $1,803.88
+      Customer: V1 ALDER TRANSIT, V2 Alder Transit
+      (D03: customer 1000 merged into 365)
+  SO-2026-0795 9/28/2026 $7,175.00
+      Customer: V1 Timberline Properties Inc., V2 Timberline
+        Properties
+      (D03: customer 998 merged into 729)
+  SO-2026-0958 9/14/2026 $6,467.14
+      Customer: V1 Falcon Fabrication Inc., V2 Falcon Fabrication
+      (D03: customer 989 merged into 608)
+
+Commission by rep: V1's two figures and V2's
+                    statement    V2      by rep    V2
+  Nadia Petrova     37,637.46  same   37,637.45  same  D09
+  Derek Liu         37,175.32  same   37,175.32  same
+  Lena Brandt       28,008.89  same   28,008.89  same
+  Carla Mendes      25,701.07  same   25,701.06  same  D09
+  Maya Torres       15,574.84  same   15,574.84  same
+  Victor Huang      13,330.97  same   13,330.98  same  D09
+  Elise Moreau       8,771.09  same    8,771.09  same
+  Sam Okafor         7,535.23  same    7,535.23  same
+  Marcus Doyle       5,105.19  same    5,105.20  same  D09
+  Priya Shah         4,440.42  same    4,440.42  same
+
+D09: for 4 of 10 reps V1's two figures are a cent apart. Sales by Rep
+rounds the month's total once; the statement rounds each order, then
+adds. V2 prints both, and matches each.
+
+4 lines differ, and a decision explains each.
+exit 0

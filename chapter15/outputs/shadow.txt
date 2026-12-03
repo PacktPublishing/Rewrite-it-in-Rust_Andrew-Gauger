@@ -1,0 +1,27 @@
+$ cairn-etl shadow status
+cairn_v1:
+cairn_app reads 14 tables and writes none.
+Shadow mode is on: V2 is read-only.
+Access is the system of record.
+
+$ cairn-etl shadow off
+cairn_v1:
+  GRANT INSERT, UPDATE, DELETE ON company_info, sales_reps, customers,
+    contacts, products, quotes, quote_lines, orders, order_lines,
+    payments, activities, phone_messages, rmas, manufacturer_orders TO
+    cairn_app;
+cairn_app reads 14 tables and writes all of them.
+Shadow mode is off: V2 is the system of record.
+
+$ cairn-etl shadow on
+cairn_v1:
+  REVOKE INSERT, UPDATE, DELETE ON company_info, sales_reps,
+    customers, contacts, products, quotes, quote_lines, orders,
+    order_lines, payments, activities, phone_messages, rmas,
+    manufacturer_orders FROM cairn_app;
+cairn_app reads 14 tables and writes none.
+Shadow mode is on: V2 is read-only.
+Access is the system of record.
+
+Carla Mendes, signed in through cairn-auth, her own login:
+SQLSTATE 42501: permission denied for table orders

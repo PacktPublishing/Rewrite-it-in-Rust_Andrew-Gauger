@@ -1,0 +1,32 @@
+Checking database cairn_v1
+Rows: V1 by mdb-count, V2 by count(*)
+  table                    V1      V2
+  Activities           68,257  68,257  ok  
+  CompanyInfo               1       1  ok  
+  Contacts              1,973   1,973  ok  
+  Customers             1,000     986  ok  merged (D03)
+  ManufacturerOrders    9,054   9,054  ok  
+  OrderLines           49,767  49,767  ok  
+  Orders               13,531  13,531  ok  
+  Payments             17,374  17,374  ok  
+  PhoneMessages         4,638   4,638  ok  
+  Products                 21      21  ok  
+  QuoteLines           78,632  78,470  ok  not loaded (D04)
+  Quotes               19,389  19,389  ok  
+  RMAs                    772     772  ok  
+  SalesReps                14      14  ok  
+  Users                    17       0  ok  not loaded (D06)
+Orders not cancelled, and net sales, by year
+  year  orders  net sales from V1  in V2     published
+  2016     926     $17,999,458.31  same      926  $18.0M  ok
+  2017     990     $19,496,689.64  same      990  $19.5M  ok
+  2018     996     $20,940,736.56  same      996  $20.9M  ok
+  2019   1,082     $22,620,164.24  same    1,082  $22.6M  ok
+  2020   1,091     $24,204,759.35  same    1,091  $24.2M  ok
+  2021   1,297     $25,689,919.17  same    1,297  $25.7M  ok
+  2022   1,342     $27,566,716.03  same    1,342  $27.6M  ok
+  2023   1,388     $29,972,725.09  same    1,388  $30.0M  ok
+  2024   1,445     $32,191,903.29  same    1,445  $32.2M  ok
+  2025   1,505     $35,000,237.38  same    1,505  $35.0M  ok
+  2026   1,210     $27,997,520.76  same    1,210  $28.0M  ok
+Every check passed.

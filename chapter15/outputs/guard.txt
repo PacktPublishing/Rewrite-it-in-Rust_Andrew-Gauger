@@ -1,0 +1,32 @@
+$ cargo test -p cairn-app --test stub_sign_in v2_will_not \
+    -- --ignored --nocapture
+SO-2026-1202, V1's call held MFR-108975
+SO-2026-1202 not sent: V1 sent it on 2026-10-09 16:42: the
+    manufacturer holds MFR-108975
+manufacturer's ledger: 0 orders; SO-2026-1202's calls: 1 before, 1
+    after
+
+$ cargo test -p cairn-app --test stub_sign_in the_guard_on \
+    -- --ignored --nocapture
+SO-2026-1013: V1 sent it more than once, last on 2026-09-16 15:49: the
+    manufacturer holds MFR-108823, and V1 got no answer to 1 other
+    call
+SO-2026-1076: V1 sent it more than once, last on 2026-10-01 10:01: the
+    manufacturer holds MFR-108874, and V1 got no answer to 1 other
+    call
+SO-2026-1115: V1 sent it more than once, last on 2026-10-05 10:47: the
+    manufacturer holds MFR-108908, and V1 got no answer to 1 other
+    call
+SO-2026-1150: V1 sent it more than once, last on 2026-10-06 12:03: the
+    manufacturer holds MFR-108934, and V1 got no answer to 1 other
+    call
+SO-2026-1166: V1 sent it more than once, last on 2026-10-08 14:48: the
+    manufacturer holds MFR-108949, and V1 got no answer to 1 other
+    call
+SO-2026-1171: V1 sent it more than once, last on 2026-10-07 16:21: the
+    manufacturer holds MFR-108954, and V1 got no answer to 1 other
+    call
+SO-2026-1201: V1 sent it on 2026-10-09 08:44 and got no answer; ask
+    the manufacturer before sending again
+186 open or in production: 42 V2 may send; refused: 137 with one
+    number, 6 sent more than once, 1 with no answer

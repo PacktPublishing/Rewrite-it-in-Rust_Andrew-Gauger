@@ -1,0 +1,137 @@
+RepID,RepName,RepEmail,CommissionRate,OrderID,OrderNumber,OrderDate,OrderStatus,CustomerName,NetSales,GrossMargin,Commission,AmountPaid,BalanceDue
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13265,SO-2026-0957,2026-09-01 00:00:00,Invoiced,Meadowbrook Bottling,12960,9146,777.6,0.0000,14041.4
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13266,SO-2026-0958,2026-09-02 00:00:00,Closed,Falcon Fabrication Inc.,5929,3745,355.74,6467.14,0.0000
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13275,SO-2026-0967,2026-09-03 00:00:00,Invoiced,Mountain View Facilities,9584.64,8024.64,575.08,5247.59,5247.59
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13288,SO-2026-0980,2026-09-04 00:00:00,Shipped,Sage Fabrication,3385,2114,203.1,1872.79,1872.79
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13299,SO-2026-0992,2026-09-09 00:00:00,Invoiced,Lone Pine Water Authority,64167.56,38559.56,3850.05,0.0000,64449.56
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13323,SO-2026-1017,2026-09-15 00:00:00,Invoiced,Aspen Creamery,864,729,51.84,0.0000,864
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13325,SO-2026-1019,2026-09-16 00:00:00,In Production,Ironwood Fabrication,5809,3671,348.54,0.0000,6408.86
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13329,SO-2026-1023,2026-09-16 00:00:00,In Production,Falcon Realty Group,7749,4884,464.94,0.0000,7805
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13342,SO-2026-1036,2026-09-18 00:00:00,In Production,Pioneer Transit,10172,6640.5,610.32,5538.6,5538.59
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13370,SO-2026-1064,2026-09-25 00:00:00,In Production,Hawthorne Growers,3385,2230.5,203.1,1712,1712
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,4,SO-2026-1067,2026-09-28 00:00:00,Open,Harlow Manufacturing,1794,1082,107.64,0.0000,1967
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13378,SO-2026-1073,2026-09-29 00:00:00,In Production,Desert Sky Properties,2721,1839.5,163.26,1483.94,1483.94
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13379,SO-2026-1074,2026-09-29 00:00:00,In Production,Red Rock Facilities,72916.71,44007.71,4375,39260.08,39260.09
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13380,SO-2026-1075,2026-09-29 00:00:00,In Production,Trinity Facilities,42148.82,27359.82,2528.93,0.0000,42342.82
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13383,SO-2026-1078,2026-09-29 00:00:00,In Production,Ironwood Fabrication,8722,5543,523.32,0.0000,9610.59
+1,Maya Torres,maya.torres@cairnsystems.example,0.06,13390,SO-2026-1085,2026-09-30 00:00:00,In Production,Whitewater Health,7273,4890,436.38,0.0000,7327
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13259,SO-2026-0951,2026-09-01 00:00:00,Invoiced,Red Rock Farms,25015.7,16075.7,1500.94,13477.17,13477.17
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13276,SO-2026-0968,2026-09-03 00:00:00,Invoiced,Oakridge Logistics,32893.28,21197.28,1973.6,0.0000,33050.28
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13277,SO-2026-0969,2026-09-03 00:00:00,Invoiced,Shasta Water Authority,8689,5669,521.34,4374.5,4374.5
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13284,SO-2026-0976,2026-09-04 00:00:00,Invoiced,Hawthorne Water District,5027,3043,301.62,0.0000,5072
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13285,SO-2026-0977,2026-09-04 00:00:00,Shipped,Mesa Verde Properties,5761,3617,345.66,0.0000,5809
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13291,SO-2026-0983,2026-09-07 00:00:00,Invoiced,Coastal Metalworks,4423.68,3655.68,265.42,0.0000,4423.68
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13292,SO-2026-0984,2026-09-07 00:00:00,Shipped,Granite Water District,26155.34,15503.34,1569.32,13142.67,13142.67
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13295,SO-2026-0987,2026-09-08 00:00:00,Closed,Canyon Transit,3904,2544,234.24,4267.08,0.0000
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,2,SO-2026-0991,2026-09-09 00:00:00,Shipped,Bluepine Cold Storage,14373,8763,862.38,7000,8633.77
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13302,SO-2026-0995,2026-09-10 00:00:00,Invoiced,Falcon Campus Services,18900.98,11396.98,1134.06,9500.99,9500.99
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13312,SO-2026-1005,2026-09-11 00:00:00,Invoiced,Granite Water District,61596.05,38186.05,3695.76,0.0000,61867.05
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13315,SO-2026-1008,2026-09-11 00:00:00,Invoiced,Mesa Verde Properties,12526.2,8086.2,751.57,0.0000,12601.2
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13336,SO-2026-1030,2026-09-17 00:00:00,Invoiced,Granite Water District,135902.6,81502.6,8154.16,68235.8,68235.8
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13343,SO-2026-1037,2026-09-18 00:00:00,Invoiced,Cascade Machine Works,10920.96,9024.96,655.26,5460.48,5460.48
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13344,SO-2026-1038,2026-09-18 00:00:00,Shipped,Redwood Brewing Co.,35391.91,23013.41,2123.51,0.0000,35558.91
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13361,SO-2026-1055,2026-09-23 00:00:00,Invoiced,Cascade Machine Works,9400.32,7870.32,564.02,0.0000,9400.32
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13365,SO-2026-1059,2026-09-24 00:00:00,Shipped,Granite Water District,128281.12,78009.12,7696.87,0.0000,128819.12
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13366,SO-2026-1060,2026-09-24 00:00:00,Shipped,Cascade Machine Works,41692.65,25064.65,2501.56,0.0000,41884.65
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13387,SO-2026-1082,2026-09-30 00:00:00,Shipped,Granite Water District,34444.8,28204.8,2066.69,17222.4,17222.4
+2,Derek Liu,derek.liu@cairnsystems.example,0.06,13392,SO-2026-1087,2026-09-30 00:00:00,Shipped,Oakridge Facilities,4289,3019,257.34,2369.23,2369.23
+3,Priya Shah,priya.shah@cairnsystems.example,0.04,13304,SO-2026-0997,2026-09-10 00:00:00,Shipped,Prairie Industries,1819,1119,72.76,0.0000,1851
+3,Priya Shah,priya.shah@cairnsystems.example,0.04,13313,SO-2026-1006,2026-09-11 00:00:00,Invoiced,Foothill Cold Storage,20029.63,13761.63,801.19,0.0000,21586.78
+3,Priya Shah,priya.shah@cairnsystems.example,0.04,3,SO-2026-1013,2026-09-15 00:00:00,In Production,Granite Peak Facilities,5689,3454,227.56,3109.17,3109.17
+3,Priya Shah,priya.shah@cairnsystems.example,0.04,13341,SO-2026-1035,2026-09-18 00:00:00,Invoiced,Riverbend Bakery,864,729,34.56,0.0000,864
+3,Priya Shah,priya.shah@cairnsystems.example,0.04,13350,SO-2026-1044,2026-09-22 00:00:00,Shipped,Saddleback Industries,3511,2213,140.44,0.0000,3839.66
+3,Priya Shah,priya.shah@cairnsystems.example,0.04,13352,SO-2026-1046,2026-09-22 00:00:00,In Production,Oak Creek Property Management,9049,5786.5,361.96,0.0000,9766.05
+3,Priya Shah,priya.shah@cairnsystems.example,0.04,13385,SO-2026-1080,2026-09-29 00:00:00,Shipped,Red Rock Fulfillment,70048.8,57358.8,2801.95,38351.72,38351.72
+4,Sam Okafor,sam.okafor@cairnsystems.example,0.03,13255,SO-2026-0947,2026-09-01 00:00:00,Invoiced,Eastside Bakery,70680.4,46252.4,2120.41,0.0000,70988.4
+4,Sam Okafor,sam.okafor@cairnsystems.example,0.03,13256,SO-2026-0948,2026-09-01 00:00:00,Invoiced,Tahoe Fabrication,45175.68,36991.68,1355.27,0.0000,49467.37
+4,Sam Okafor,sam.okafor@cairnsystems.example,0.03,13278,SO-2026-0970,2026-09-03 00:00:00,Invoiced,Tahoe Fabrication,48227.17,28999.17,1446.82,26513.38,26513.37
+4,Sam Okafor,sam.okafor@cairnsystems.example,0.03,13333,SO-2026-1027,2026-09-17 00:00:00,Invoiced,Stonebridge Machine Works,69949.44,58069.44,2098.48,0.0000,75720.27
+4,Sam Okafor,sam.okafor@cairnsystems.example,0.03,13349,SO-2026-1043,2026-09-22 00:00:00,In Production,Stonebridge Machine Works,17141.6,10861.6,514.25,0.0000,18649.78
+7,Carla Mendes,carla.mendes@cairnsystems.example,0.065,13261,SO-2026-0953,2026-09-01 00:00:00,Invoiced,Vista Cold Storage,45527.04,38117.04,2959.26,0.0000,49283.02
+7,Carla Mendes,carla.mendes@cairnsystems.example,0.065,13267,SO-2026-0959,2026-09-02 00:00:00,Invoiced,Canyon Dairy,50938.56,41710.56,3311.01,0.0000,55395.68
+7,Carla Mendes,carla.mendes@cairnsystems.example,0.065,13281,SO-2026-0973,2026-09-03 00:00:00,Invoiced,Lakeside Orchards,43221.6,35391.6,2809.4,21610.8,21610.8
+7,Carla Mendes,carla.mendes@cairnsystems.example,0.065,13296,SO-2026-0988,2026-09-08 00:00:00,Invoiced,Birchwood Bottling,1728,1458,112.32,0.0000,1728
+7,Carla Mendes,carla.mendes@cairnsystems.example,0.065,13306,SO-2026-0999,2026-09-10 00:00:00,Invoiced,Harbor Fulfillment,8353,5864,542.95,4550.06,4550.06
+7,Carla Mendes,carla.mendes@cairnsystems.example,0.065,13310,SO-2026-1003,2026-09-10 00:00:00,Invoiced,Vista Cold Storage,74680.44,51766.44,4854.23,40582.79,40582.79
+7,Carla Mendes,carla.mendes@cairnsystems.example,0.065,13316,SO-2026-1009,2026-09-14 00:00:00,Shipped,Rocky Point Senior Living,41528.65,26546.15,2699.36,0.0000,41719.65
+7,Carla Mendes,carla.mendes@cairnsystems.example,0.065,13322,SO-2026-1016,2026-09-15 00:00:00,In Production,Alder Distribution,11638,7887,756.47,6407.8,6407.81
+7,Carla Mendes,carla.mendes@cairnsystems.example,0.065,13327,SO-2026-1021,2026-09-16 00:00:00,Shipped,Yosemite Facilities,2521,1727,163.86,0.0000,2556
+7,Carla Mendes,carla.mendes@cairnsystems.example,0.065,13353,SO-2026-1047,2026-09-22 00:00:00,Invoiced,Quail Run Orchards,64032,53157,4162.08,0.0000,64032
+7,Carla Mendes,carla.mendes@cairnsystems.example,0.065,13357,SO-2026-1051,2026-09-23 00:00:00,In Production,Maple Bakery,11179,7199,726.64,0.0000,12115.37
+7,Carla Mendes,carla.mendes@cairnsystems.example,0.065,13359,SO-2026-1053,2026-09-23 00:00:00,Shipped,Rocky Point Logistics,12098,8105.5,786.37,0.0000,13048.1
+7,Carla Mendes,carla.mendes@cairnsystems.example,0.065,13376,SO-2026-1071,2026-09-28 00:00:00,In Production,Tahoe Manufacturing,24828.66,15594.66,1613.86,13655.69,13655.69
+7,Carla Mendes,carla.mendes@cairnsystems.example,0.065,13377,SO-2026-1072,2026-09-29 00:00:00,In Production,Vista Facilities,3127,1934,203.26,1582.5,1582.5
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13258,SO-2026-0950,2026-09-01 00:00:00,Invoiced,Oak Creek Distribution,9074,6124.5,589.81,4567.5,4567.5
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13264,SO-2026-0956,2026-09-01 00:00:00,Invoiced,Cedar Transit,26325.33,15534.33,1711.15,0.0000,26455.33
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13269,SO-2026-0961,2026-09-02 00:00:00,Invoiced,Prairie Creamery,39581.16,24661.16,2572.78,0.0000,39764.16
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13271,SO-2026-0963,2026-09-02 00:00:00,Closed,Whitewater Brewing Co.,4599,3096.5,298.94,4642,0.0000
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13272,SO-2026-0964,2026-09-02 00:00:00,Invoiced,Sunrise Creamery,75448.24,48780.24,4904.14,40999.86,40999.86
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13273,SO-2026-0965,2026-09-03 00:00:00,Invoiced,Fairview Manufacturing,41840.64,35030.64,2719.64,0.0000,41840.64
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13274,SO-2026-0966,2026-09-03 00:00:00,Invoiced,Skyline Properties,21006.23,13575.73,1365.4,10557.62,10557.61
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13280,SO-2026-0972,2026-09-03 00:00:00,Invoiced,Meadowbrook Manufacturing,8864,5536,576.16,4462,4462
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13282,SO-2026-0974,2026-09-03 00:00:00,Invoiced,Canyon Campus Services,8437,5309,548.4,0.0000,8496
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13289,SO-2026-0981,2026-09-04 00:00:00,Invoiced,Skyline Properties,18386.15,12596.15,1195.1,9242.58,9242.57
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13293,SO-2026-0985,2026-09-07 00:00:00,Invoiced,Foothill Property Management,4596.48,3798.48,298.77,0.0000,4975.69
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13303,SO-2026-0996,2026-09-10 00:00:00,In Production,Granite Peak Facilities,11809,7154,767.58,0.0000,12855.24
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13307,SO-2026-1000,2026-09-10 00:00:00,Invoiced,Falcon Properties,3547,2459,230.56,0.0000,3860.89
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13326,SO-2026-1020,2026-09-16 00:00:00,Shipped,Skyline Properties,22662.28,14000.28,1473.05,0.0000,22778.28
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13331,SO-2026-1025,2026-09-16 00:00:00,In Production,Stonebridge Dairy,4549,2919,295.68,0.0000,4592
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13340,SO-2026-1034,2026-09-18 00:00:00,Invoiced,Fairview Manufacturing,53323.2,43663.2,3466.01,26661.6,26661.6
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13345,SO-2026-1039,2026-09-18 00:00:00,In Production,Meadowbrook Property Management,21063,13167,1369.1,0.0000,21172
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13347,SO-2026-1041,2026-09-22 00:00:00,Invoiced,Vista Realty Group,4665.6,3855.6,303.26,0.0000,4665.6
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13355,SO-2026-1049,2026-09-22 00:00:00,In Production,Alder Health,13441.05,8186.55,873.67,0.0000,13520.05
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13360,SO-2026-1054,2026-09-23 00:00:00,Shipped,Meadowbrook Manufacturing,37919.85,22190.85,2464.79,0.0000,38096.85
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13368,SO-2026-1062,2026-09-24 00:00:00,In Production,Alder Health,3361,2145.5,218.46,1699.5,1699.5
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13369,SO-2026-1063,2026-09-25 00:00:00,In Production,Summit Bottling,17066,11278,1109.29,0.0000,18780.27
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13371,SO-2026-1065,2026-09-25 00:00:00,In Production,Granite Peak Facilities,23508.6,14772.6,1528.06,12783.53,12783.53
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13375,SO-2026-1070,2026-09-28 00:00:00,In Production,Fairview Manufacturing,52362.31,31754.31,3403.55,0.0000,52596.31
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13386,SO-2026-1081,2026-09-29 00:00:00,In Production,Cedar Transit,21845.62,12871.62,1419.97,10978.81,10978.81
+9,Nadia Petrova,nadia.petrova@cairnsystems.example,0.065,13389,SO-2026-1084,2026-09-30 00:00:00,In Production,Granite Peak Facilities,29756,18643,1934.14,16177.44,16177.43
+11,Victor Huang,victor.huang@cairnsystems.example,0.06,13260,SO-2026-0952,2026-09-01 00:00:00,Invoiced,Tule Cold Storage,12262.1,7854.1,735.73,6612.55,6612.55
+11,Victor Huang,victor.huang@cairnsystems.example,0.06,13290,SO-2026-0982,2026-09-07 00:00:00,Invoiced,Pinecrest Irrigation District,71963.08,44349.08,4317.78,36138.04,36138.04
+11,Victor Huang,victor.huang@cairnsystems.example,0.06,13309,SO-2026-1002,2026-09-10 00:00:00,In Production,Copper Logistics,13840.31,8823.31,830.42,6960.16,6960.15
+11,Victor Huang,victor.huang@cairnsystems.example,0.06,13317,SO-2026-1010,2026-09-14 00:00:00,Shipped,Copper Logistics,32866.36,22574.36,1971.98,0.0000,33022.36
+11,Victor Huang,victor.huang@cairnsystems.example,0.06,13321,SO-2026-1015,2026-09-15 00:00:00,Invoiced,Copper Logistics,50806.08,41602.08,3048.36,0.0000,50806.08
+11,Victor Huang,victor.huang@cairnsystems.example,0.06,13346,SO-2026-1040,2026-09-21 00:00:00,Shipped,Clearwater Fulfillment,24886.08,15998.08,1493.16,0.0000,25011.08
+11,Victor Huang,victor.huang@cairnsystems.example,0.06,13356,SO-2026-1050,2026-09-22 00:00:00,In Production,Lakeview Cold Storage,3825,2565.5,229.5,0.0000,3865
+11,Victor Huang,victor.huang@cairnsystems.example,0.06,13358,SO-2026-1052,2026-09-23 00:00:00,In Production,Lakeview Cold Storage,2944,2033,176.64,0.0000,2981
+11,Victor Huang,victor.huang@cairnsystems.example,0.06,13367,SO-2026-1061,2026-09-24 00:00:00,In Production,Mission Freight Lines,5941,3715.5,356.46,0.0000,5990
+11,Victor Huang,victor.huang@cairnsystems.example,0.06,13382,SO-2026-1077,2026-09-29 00:00:00,In Production,Sunset Logistics,2849,1957,170.94,1545.78,1545.77
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13257,SO-2026-0949,2026-09-01 00:00:00,Shipped,Riverbend Fulfillment,35977.65,24807.65,2158.66,19647.34,19647.35
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13270,SO-2026-0962,2026-09-02 00:00:00,Invoiced,Canyon Industries,56538.03,32737.03,3392.28,30868.06,30868.05
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13279,SO-2026-0971,2026-09-03 00:00:00,Invoiced,Shasta Creamery,12541.56,7255.56,752.49,6825.62,6825.62
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13283,SO-2026-0975,2026-09-04 00:00:00,Closed,Foothill Farms,20990,13531,1259.4,22830.68,0.0000
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13287,SO-2026-0979,2026-09-04 00:00:00,Invoiced,Canyon Orchards,38480.23,24645.23,2308.81,19329.62,19329.61
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13297,SO-2026-0989,2026-09-08 00:00:00,Invoiced,Rocky Point Facilities,4189,2609,251.34,0.0000,4597.54
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13298,SO-2026-0990,2026-09-08 00:00:00,In Production,Evergreen Fabrication,2769,1695,166.14,0.0000,2805
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13301,SO-2026-0994,2026-09-09 00:00:00,Shipped,Desert Sky Facilities,11234,7514.5,674.04,0.0000,11304
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13305,SO-2026-0998,2026-09-10 00:00:00,Shipped,Pioneer Machine Works,4617,2967,277.02,0.0000,4660
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13308,SO-2026-1001,2026-09-10 00:00:00,In Production,Granite Irrigation District,12079,7829,724.74,0.0000,12152
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13311,SO-2026-1004,2026-09-10 00:00:00,In Production,Desert Sky Facilities,11249,7039,674.94,0.0000,11319
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13318,SO-2026-1011,2026-09-14 00:00:00,In Production,Rocky Point Fabrication,21242,13264,1274.52,0.0000,23210.68
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13320,SO-2026-1014,2026-09-15 00:00:00,Shipped,Redwood Plastics,7645,4891,458.7,0.0000,7701
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13330,SO-2026-1024,2026-09-16 00:00:00,Invoiced,Evergreen Trucking,19956,12971,1197.36,0.0000,20061
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13332,SO-2026-1026,2026-09-16 00:00:00,Closed,Quail Run Plastics,3784,2350,227.04,3824,0.0000
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13335,SO-2026-1029,2026-09-17 00:00:00,In Production,Heritage Creamery,32692.28,21414.28,1961.54,17854.42,17854.43
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13338,SO-2026-1032,2026-09-17 00:00:00,In Production,Rocky Point Orchards,3829,2319,229.74,0.0000,4184.89
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13339,SO-2026-1033,2026-09-18 00:00:00,Shipped,Quail Run Fleet Services,7957,5237,477.42,0.0000,8769.92
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13348,SO-2026-1042,2026-09-22 00:00:00,In Production,Canyon Orchards,41058.23,26189.73,2463.49,0.0000,41247.23
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13354,SO-2026-1048,2026-09-22 00:00:00,Shipped,Redwood Bakery,33556.96,20967.96,2013.42,18451.94,18451.93
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13362,SO-2026-1056,2026-09-23 00:00:00,In Production,Summit Logistics,18973.62,12316.62,1138.42,10367.41,10367.4
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13363,SO-2026-1057,2026-09-24 00:00:00,In Production,Golden State Medical Center,3085,1937,185.1,0.0000,3345.66
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13372,SO-2026-1066,2026-09-25 00:00:00,Shipped,Canyon Orchards,28199.07,18294.57,1691.94,0.0000,28337.07
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13373,SO-2026-1068,2026-09-28 00:00:00,In Production,Sunset Transit,10434,6580,626.04,5250.5,5250.5
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13381,SO-2026-1076,2026-09-29 00:00:00,In Production,Shasta Trucking,14648.98,9485.98,878.94,0.0000,15795.03
+12,Lena Brandt,lena.brandt@cairnsystems.example,0.06,13388,SO-2026-1083,2026-09-30 00:00:00,Shipped,Redwood Realty Group,9089.28,7511.28,545.36,0.0000,9884.59
+13,Marcus Doyle,marcus.doyle@cairnsystems.example,0.055,13294,SO-2026-0986,2026-09-07 00:00:00,Invoiced,Meadowbrook Properties,17202,10854,946.11,0.0000,18715.16
+13,Marcus Doyle,marcus.doyle@cairnsystems.example,0.055,13314,SO-2026-1007,2026-09-11 00:00:00,Invoiced,Sage Medical Center,11623,7334,639.26,6297.39,6297.39
+13,Marcus Doyle,marcus.doyle@cairnsystems.example,0.055,13328,SO-2026-1022,2026-09-16 00:00:00,Shipped,Ironwood Bottling,25970.61,16091.61,1428.38,0.0000,28566.82
+13,Marcus Doyle,marcus.doyle@cairnsystems.example,0.055,13351,SO-2026-1045,2026-09-22 00:00:00,Invoiced,Sage Medical Center,10506.24,8682.24,577.84,0.0000,11320.47
+13,Marcus Doyle,marcus.doyle@cairnsystems.example,0.055,13384,SO-2026-1079,2026-09-29 00:00:00,In Production,Prairie Ranch,27520.03,17338.03,1513.6,0.0000,27655.03
+14,Elise Moreau,elise.moreau@cairnsystems.example,0.055,13262,SO-2026-0954,2026-09-01 00:00:00,Invoiced,Mission Plastics,14757.12,12195.12,811.64,0.0000,14757.12
+14,Elise Moreau,elise.moreau@cairnsystems.example,0.055,13286,SO-2026-0978,2026-09-04 00:00:00,Invoiced,Willow Creek Bakery,70208.89,42261.89,3861.49,0.0000,70514.89
+14,Elise Moreau,elise.moreau@cairnsystems.example,0.055,13300,SO-2026-0993,2026-09-09 00:00:00,Invoiced,Mission Plastics,12165.12,10185.12,669.08,6082.56,6082.56
+14,Elise Moreau,elise.moreau@cairnsystems.example,0.055,13319,SO-2026-1012,2026-09-14 00:00:00,In Production,Mission Plastics,40361.61,24580.61,2219.89,20273.8,20273.81
+14,Elise Moreau,elise.moreau@cairnsystems.example,0.055,13334,SO-2026-1028,2026-09-17 00:00:00,Invoiced,Sierra Distribution,11320.65,7018.65,622.64,0.0000,11390.65
+14,Elise Moreau,elise.moreau@cairnsystems.example,0.055,13364,SO-2026-1058,2026-09-24 00:00:00,In Production,Frontier Property Management,8242,5702,453.31,0.0000,9082.99
+14,Elise Moreau,elise.moreau@cairnsystems.example,0.055,13391,SO-2026-1086,2026-09-30 00:00:00,Shipped,Frontier Property Management,2419,1484,133.04,0.0000,2683.8

@@ -1,0 +1,52 @@
+Checking database cairn
+Rows: V1 by mdb-count, V2 by count(*)
+  table                    V1      V2
+  Activities           68,257  68,257  ok  
+  CompanyInfo               1       1  ok  
+  Contacts              1,973   1,984  no  
+  Customers             1,000   1,000  no  merged (D03)
+  ManufacturerOrders    9,054       0  no  
+  OrderLines           49,767  54,256  no  
+  Orders               13,531  13,531  ok  
+  Payments             17,374  15,728  no  
+  PhoneMessages         4,638   4,638  ok  
+  Products                 21      21  ok  
+  QuoteLines           78,632  77,613  no  not loaded (D04)
+  Quotes               19,389  19,427  no  
+  RMAs                    772   2,192  no  
+  SalesReps                14      14  ok  
+  Users                    17       0  ok  not loaded (D06)
+Orders not cancelled, and net sales, by year
+  year  orders  net sales from V1  in V2     published
+  2016     926     $17,999,458.31  differs   926  $18.0M  ok
+  2017     990     $19,496,689.64  differs   990  $19.5M  ok
+  2018     996     $20,940,736.56  differs   996  $20.9M  ok
+  2019   1,082     $22,620,164.24  differs 1,082  $22.6M  ok
+  2020   1,091     $24,204,759.35  differs 1,091  $24.2M  ok
+  2021   1,297     $25,689,919.17  differs 1,297  $25.7M  ok
+  2022   1,342     $27,566,716.03  differs 1,342  $27.6M  ok
+  2023   1,388     $29,972,725.09  differs 1,388  $30.0M  ok
+  2024   1,445     $32,191,903.29  differs 1,445  $32.2M  ok
+  2025   1,505     $35,000,237.38  differs 1,505  $35.0M  ok
+  2026   1,210     $27,997,520.76  differs 1,210  $28.0M  ok
+19 mismatches:
+  Contacts: 1,973 in V1, 1,984 in V2, 1,973 expected
+  Customers: 1,000 in V1, 1,000 in V2, 986 expected
+  ManufacturerOrders: 9,054 in V1, 0 in V2, 9,054 expected
+  OrderLines: 49,767 in V1, 54,256 in V2, 49,767 expected
+  Payments: 17,374 in V1, 15,728 in V2, 17,374 expected
+  QuoteLines: 78,632 in V1, 77,613 in V2, 78,470 expected
+  Quotes: 19,389 in V1, 19,427 in V2, 19,389 expected
+  RMAs: 772 in V1, 2,192 in V2, 772 expected
+  2016: V1 926 orders, $17,999,458.31; V2 160, $7,425,853.20
+  2017: V1 990 orders, $19,496,689.64; V2 1,118, $49,111,071.25
+  2018: V1 996 orders, $20,940,736.56; V2 1,098, $47,112,028.28
+  2019: V1 1,082 orders, $22,620,164.24; V2 1,057, $46,402,532.32
+  2020: V1 1,091 orders, $24,204,759.35; V2 1,042, $45,277,394.64
+  2021: V1 1,297 orders, $25,689,919.17; V2 1,015, $45,514,875.51
+  2022: V1 1,342 orders, $27,566,716.03; V2 1,069, $46,440,171.27
+  2023: V1 1,388 orders, $29,972,725.09; V2 1,045, $47,731,691.36
+  2024: V1 1,445 orders, $32,191,903.29; V2 1,117, $48,927,730.63
+  2025: V1 1,505 orders, $35,000,237.38; V2 1,051, $47,151,904.65
+  2026: V1 1,210 orders, $27,997,520.76; V2 854, $37,488,210.18
+exit 1

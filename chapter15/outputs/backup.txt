@@ -1,0 +1,7 @@
+pg_dump of cairn_v1:
+0.23 real         0.04 user         0.04 sys
+
+Timed restore of cairn_v1 (from /tmp/cairn_v1_backup.sql):
+0.57 real         0.02 user         0.03 sys
+
+Restore verified: 13,531 orders, 9,054 manufacturer_orders restored.

@@ -1,0 +1,31 @@
+Reading CairnSystems_History.accdb with mdbtools v1.0.1
+  Activities           68,257 rows
+  CompanyInfo               1 rows
+  Contacts              1,973 rows
+  Customers               996 rows, 4 refused
+  ManufacturerOrders    9,054 rows
+  OrderLines           49,767 rows
+  Orders               13,500 rows, 31 refused
+  Payments             17,374 rows
+  PhoneMessages         4,638 rows
+  Products                 21 rows
+  QuoteLines           78,632 rows
+  Quotes               19,368 rows, 21 refused
+  RMAs                    772 rows
+  SalesReps                14 rows
+  Users                    17 rows
+264,384 rows read, 56 refused, in 1.5 s
+
+Customers.CustomerStatus = "'Prospect'"
+    not a status V1 offers: "'Prospect'"
+    4 rows, first 877, 910, 943
+Orders.OrderStatus = "Back Order"
+    not a status V1 offers: "Back Order"
+    31 rows, first 1154, 1187, 1220
+Quotes.QuoteStatus = "'Draft'"
+    not a status V1 offers: "'Draft'"
+    9 rows, first 18590, 18623, 18920
+Quotes.QuoteStatus = "On Hold"
+    not a status V1 offers: "On Hold"
+    12 rows, first 3640, 3673, 3693
+exit 1

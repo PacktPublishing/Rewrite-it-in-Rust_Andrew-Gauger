@@ -1,0 +1,17 @@
+ id |      rep      | active |           entra_upn           
+----+---------------+--------+-------------------------------
+  1 | Maya Torres   | t      | mtorres@cairnsystems.example
+  2 | Derek Liu     | t      | dliu@cairnsystems.example
+  3 | Priya Shah    | t      | pshah@cairnsystems.example
+  4 | Sam Okafor    | t      | sokafor@cairnsystems.example
+  5 | Raj Malhotra  | f      | 
+  6 | Ben Hartley   | f      | 
+  7 | Carla Mendes  | t      | cmendes@cairnsystems.example
+  8 | Owen Fitch    | f      | 
+  9 | Nadia Petrova | t      | npetrova@cairnsystems.example
+ 10 | Tessa Grant   | f      | 
+ 11 | Victor Huang  | t      | vhuang@cairnsystems.example
+ 12 | Lena Brandt   | t      | lbrandt@cairnsystems.example
+ 13 | Marcus Doyle  | t      | mdoyle@cairnsystems.example
+ 14 | Elise Moreau  | t      | emoreau@cairnsystems.example
+

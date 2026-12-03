@@ -1,0 +1,7 @@
+cairn_v1:
+  GRANT INSERT, UPDATE, DELETE ON company_info, sales_reps, customers,
+    contacts, products, quotes, quote_lines, orders, order_lines,
+    payments, activities, phone_messages, rmas, manufacturer_orders TO
+    cairn_app;
+cairn_app reads 14 tables and writes all of them.
+Shadow mode is off: V2 is the system of record.
