@@ -3,10 +3,13 @@
 //! first, as Access does, and stays put if it can't.
 
 use super::{buttons, nav_bar, save_key, Move, Screen};
+use crate::conflict::{Settle, Settling};
 use crate::context::{AppContext, Command, Saved, Target};
 use crate::data::Snapshot;
 use crate::screens::sheet::SheetOf;
-use cairn_forms::{find_box, widgets, FormEvents, RecordForm};
+use cairn_forms::{
+    find_box, three_way, widgets, FormEvents, RecordForm,
+};
 use egui::Ui;
 
 /// A V1 form over one table.
@@ -171,6 +174,26 @@ impl<T: Table> Screen for RecordScreen<T> {
 
     fn try_save(&mut self, ui: &mut Ui) -> Option<Saved> {
         self.form.try_save(ui).map(Table::saved)
+    }
+
+    fn not_saved(&mut self) {
+        self.form.refused_save();
+        self.pending = None;
+    }
+
+    fn settle(
+        &mut self,
+        _mine: &Saved,
+        theirs: &Snapshot,
+    ) -> Option<Box<dyn Settle>> {
+        let key = self.form.draft.key()?;
+        let other =
+            T::rows(theirs).iter().find(|r| r.key() == Some(key))?;
+        self.form.refused_save();
+        self.pending = None;
+        let merge =
+            three_way(self.form.as_read(), &self.form.draft, other);
+        Some(Box::new(Settling::new(T::TITLE, merge, T::saved)))
     }
 
     fn saved(&mut self, key: i32, ctx: &AppContext) {

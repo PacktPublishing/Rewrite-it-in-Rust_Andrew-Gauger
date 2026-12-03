@@ -10,6 +10,9 @@ use cairn_forms::{Form, FormEvents};
 #[form(context = AppContext)]
 pub struct CustomerDraft {
     pub id: Option<CustomerId>,
+    /// The row's version as it was read, 0 for a new one. Not a form
+    /// field: the save sends it back to be checked (Chapter 12).
+    pub version: i32,
     #[field(label = "Company", required)]
     pub company_name: String,
     #[field(label = "Industry")]
@@ -71,6 +74,7 @@ impl CustomerDraft {
     pub fn blank(ctx: &AppContext) -> Self {
         CustomerDraft {
             id: None,
+            version: 0,
             company_name: String::new(),
             industry: String::new(),
             status: CustomerStatus::Prospect,
@@ -101,6 +105,8 @@ impl CustomerDraft {
 #[form(context = AppContext)]
 pub struct ContactDraft {
     pub id: Option<ContactId>,
+    /// The row's version as read, 0 for a new one. Not a form field.
+    pub version: i32,
     pub customer: Option<CustomerId>,
     #[field(label = "First Name", required, width = 100)]
     pub first_name: String,
@@ -126,6 +132,7 @@ impl ContactDraft {
     pub fn blank(customer: Option<CustomerId>) -> Self {
         ContactDraft {
             id: None,
+            version: 0,
             customer,
             first_name: String::new(),
             last_name: String::new(),
@@ -143,5 +150,21 @@ impl ContactDraft {
             "" => self.first_name.clone(),
             last => format!("{} {last}", self.first_name),
         }
+    }
+}
+
+impl cairn_forms::Keyed for ContactDraft {
+    fn key(&self) -> Option<i32> {
+        self.id.map(|k| k.0)
+    }
+    fn version(&self) -> i32 {
+        self.version
+    }
+    fn set_version(&mut self, v: i32) {
+        self.version = v;
+    }
+    fn forget(&mut self) {
+        self.id = None;
+        self.version = 0;
     }
 }

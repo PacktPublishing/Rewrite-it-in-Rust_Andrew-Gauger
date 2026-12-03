@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Shadow-mode comparison, {{month}}</title>
+<link rel="stylesheet" href="report.css"></head>
+<body>
+<div class="letterhead">
+  <div><img src="logo.svg"><h1>V1 against V2</h1></div>
+  <div class="co"><b>{{company.name}}</b><br>Shadow-mode comparison
+    <br>{{month}}</div>
+</div>
+<table class="meta">
+  <tr><td class="k">V1</td><td>{{#each v1}}{{this}}<br>{{/each}}</td></tr>
+  <tr><td class="k">V2</td><td>{{v2}}</td></tr>
+</table>
+
+<table class="rows">
+  <thead><tr><th>List</th><th class="r">V1 lines</th>
+    <th class="r">V2 lines</th><th class="r">Same</th>
+    <th class="r">Differ</th><th class="r">Explained</th></tr></thead>
+  <tbody>
+  {{#each lists}}
+  <tr><td>{{title}}</td><td class="r">{{v1}}</td><td class="r">{{v2}}</td>
+    <td class="r">{{same}}</td>
+    <td class="r">{{#if differ}}<b>{{differ}}</b>{{else}}0{{/if}}</td>
+    <td class="r">{{known}}</td></tr>
+  {{/each}}
+  </tbody>
+</table>
+
+{{#each lists}}{{#if differ}}
+<div class="group">
+  <h2>{{title}}: what differs</h2>
+  <table class="rows">
+    <thead><tr><th>Line</th><th>Difference</th><th>Explained by</th></tr></thead>
+    <tbody>
+    {{#each diffs}}<tr><td>{{key}}</td><td>{{what}}</td>
+      <td>{{#if why}}{{why}}{{else}}<b>nothing yet</b>{{/if}}</td></tr>{{/each}}
+    </tbody>
+  </table>
+</div>
+{{/if}}{{/each}}
+
+<div class="group">
+  <h2>Commission by rep</h2>
+  <table class="rows">
+    <thead><tr><th>Rep</th><th class="r">V1 statement</th>
+      <th class="r">V2</th><th class="r">V1 Sales by Rep</th>
+      <th class="r">V2</th><th></th></tr></thead>
+    <tbody>
+    {{#each reps}}
+    <tr><td>{{rep}}</td>
+      <td class="r">{{v1_statement}}</td>
+      <td class="r">{{#if statement_same}}same{{else}}<b>{{v2_statement}}</b>{{/if}}</td>
+      <td class="r">{{v1_by_rep}}</td>
+      <td class="r">{{#if by_rep_same}}same{{else}}<b>{{v2_by_rep}}</b>{{/if}}</td>
+      <td>{{#if d09}}D09{{/if}}</td></tr>
+    {{/each}}
+    </tbody>
+  </table>
+  <p class="notes">D09: for {{d09}} of {{rep_count}} reps, V1's two
+    commission figures are a cent apart. Sales by Rep rounds the month's
+    total once; the statement rounds each order, then adds. V2 prints
+    both, and matches each.</p>
+</div>
+
+<p class="big">{{#if unexplained}}{{unexplained}} lines differ, unexplained{{else}}Every difference is explained{{/if}}</p>
+</body></html>

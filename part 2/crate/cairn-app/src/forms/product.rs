@@ -12,6 +12,9 @@ use rust_decimal::Decimal;
 #[form(context = AppContext)]
 pub struct ProductDraft {
     pub id: Option<ProductId>,
+    /// The row's version as it was read, 0 for a new one. Not a form
+    /// field: the save sends it back to be checked (Chapter 12).
+    pub version: i32,
     #[field(label = "SKU", required, width = 120)]
     pub sku: String,
     #[field(label = "Product Name", required, width = 260)]
@@ -55,6 +58,7 @@ impl Table for ProductDraft {
     fn blank(_: &AppContext) -> Self {
         ProductDraft {
             id: None,
+            version: 0,
             sku: String::new(),
             name: String::new(),
             category: String::new(),

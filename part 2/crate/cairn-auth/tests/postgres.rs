@@ -4,11 +4,17 @@
 //!   cargo test -p cairn-auth
 //!
 //! Each test makes its own identity (a random Entra object ID) and its
-//! own rows, and removes its role afterwards, so the tests can share the
-//! development database and run in parallel.
+//! own rows, held by a `Fixture`. When the fixture drops, even when the
+//! test panics, it deletes those rows, the users row, the role, and the
+//! audit entries they made, and gives back the document numbers it took,
+//! so the tests can share the development database, run in parallel,
+//! and leave it as they found it.
 
+use cairn_auth::desktop::{session_expired, Expired};
 use cairn_auth::session::{self, Credential, Identity};
-use sqlx::postgres::{PgConnectOptions, PgPool, PgPoolOptions};
+use sqlx::postgres::{
+    PgConnectOptions, PgDatabaseError, PgPool, PgPoolOptions,
+};
 use sqlx::{Connection, PgConnection};
 use std::path::PathBuf;
 use std::time::Duration;
@@ -57,10 +63,91 @@ fn someone() -> Identity {
     }
 }
 
-async fn forget(su: &PgPool, who: &Identity) {
-    let role = session::role_name(&who.oid);
+/// One test's identity and the rows it made. Dropping it cleans up.
+struct Fixture {
+    who: Identity,
+    customers: Vec<i32>,
+    products: Vec<i32>,
+    reps: Vec<i32>,
+}
+
+impl Fixture {
+    fn new() -> Self {
+        Fixture {
+            who: someone(),
+            customers: vec![],
+            products: vec![],
+            reps: vec![],
+        }
+    }
+
+    /// A customer and a product of the test's own.
+    async fn customer_and_product(
+        &mut self,
+        su: &PgPool,
+    ) -> (i32, i32) {
+        let customer: i32 = sqlx::query_scalar(
+            "INSERT INTO customers (company_name) VALUES ('Test Co')
+             RETURNING id",
+        )
+        .fetch_one(su)
+        .await
+        .unwrap();
+        self.customers.push(customer);
+        let product: i32 = sqlx::query_scalar(
+            "INSERT INTO products (sku, product_name)
+             VALUES ('T-' || left(md5(random()::text), 12),
+                     'Test sensor')
+             RETURNING id",
+        )
+        .fetch_one(su)
+        .await
+        .unwrap();
+        self.products.push(product);
+        (customer, product)
+    }
+
+    /// A sales rep of the test's own.
+    async fn rep(&mut self, su: &PgPool) -> i32 {
+        let rep: i32 = sqlx::query_scalar(
+            "INSERT INTO sales_reps (first_name, last_name)
+             VALUES ('T', 'R') RETURNING id",
+        )
+        .fetch_one(su)
+        .await
+        .unwrap();
+        self.reps.push(rep);
+        rep
+    }
+}
+
+impl Drop for Fixture {
+    /// The test's runtime may be unwinding, so the cleanup gets a
+    /// thread and a runtime of its own.
+    fn drop(&mut self) {
+        let oid = self.who.oid;
+        let customers = std::mem::take(&mut self.customers);
+        let products = std::mem::take(&mut self.products);
+        let reps = std::mem::take(&mut self.reps);
+        let done = std::thread::spawn(move || {
+            tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap()
+                .block_on(clean_up(oid, customers, products, reps))
+        })
+        .join();
+        if done.is_err() && !std::thread::panicking() {
+            panic!("test cleanup failed for {oid}");
+        }
+    }
+}
+
+/// The users row and the login role.
+async fn forget(su: &PgPool, oid: &Uuid) {
+    let role = session::role_name(oid);
     sqlx::query("DELETE FROM users WHERE entra_oid = $1")
-        .bind(who.oid)
+        .bind(oid)
         .execute(su)
         .await
         .unwrap();
@@ -72,6 +159,101 @@ async fn forget(su: &PgPool, who: &Identity) {
     .unwrap();
 }
 
+/// Everything one fixture made. `audit_log` grants no one DELETE, so
+/// this runs as the superuser, and only here.
+async fn clean_up(
+    oid: Uuid,
+    customers: Vec<i32>,
+    products: Vec<i32>,
+    reps: Vec<i32>,
+) {
+    let su = superuser().await;
+    let role = session::role_name(&oid);
+    let mut tx = su.begin().await.unwrap();
+    // The highest number this test took, per counter.
+    let taken: Vec<(String, i32, i32)> = sqlx::query_as(
+        "SELECT split_part(n, '-', 1), split_part(n, '-', 2)::int,
+                max(split_part(n, '-', 3)::int)
+         FROM (SELECT quote_number AS n FROM quotes
+               WHERE customer_id = ANY($1)
+               UNION ALL
+               SELECT rma_number FROM rmas
+               WHERE customer_id = ANY($1)) t
+         GROUP BY 1, 2",
+    )
+    .bind(&customers)
+    .fetch_all(&mut *tx)
+    .await
+    .unwrap();
+    let rmas: Vec<i32> = sqlx::query_scalar(
+        "DELETE FROM rmas WHERE customer_id = ANY($1) RETURNING id",
+    )
+    .bind(&customers)
+    .fetch_all(&mut *tx)
+    .await
+    .unwrap();
+    let quotes: Vec<i32> = sqlx::query_scalar(
+        "DELETE FROM quotes WHERE customer_id = ANY($1) RETURNING id",
+    )
+    .bind(&customers)
+    .fetch_all(&mut *tx)
+    .await
+    .unwrap();
+    for (table, ids) in [
+        ("customers", &customers),
+        ("products", &products),
+        ("sales_reps", &reps),
+    ] {
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DELETE FROM {table} WHERE id = ANY($1)"
+        )))
+        .bind(ids)
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+    }
+    // Give the numbers back, unless someone has taken a later one.
+    for (prefix, year, last) in taken {
+        sqlx::query(
+            "UPDATE document_counters c SET last_number = coalesce(
+                 (SELECT max(split_part(n, '-', 3)::int)
+                  FROM (SELECT quote_number AS n FROM quotes
+                        UNION ALL SELECT order_number FROM orders
+                        UNION ALL SELECT rma_number FROM rmas) d
+                  WHERE n LIKE c.prefix || '-' || c.year || '-%'), 0)
+             WHERE prefix = $1 AND year = $2 AND last_number = $3",
+        )
+        .bind(prefix)
+        .bind(year)
+        .bind(last)
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+    }
+    // Last, so the entries the deletes above wrote go too.
+    sqlx::query(
+        "DELETE FROM audit_log
+         WHERE db_role = $1 OR entra_oid = $2
+            OR (table_name = 'customers' AND row_id = ANY($3))
+            OR (table_name = 'products' AND row_id = ANY($4))
+            OR (table_name = 'sales_reps' AND row_id = ANY($5))
+            OR (table_name = 'quotes' AND row_id = ANY($6))
+            OR (table_name = 'rmas' AND row_id = ANY($7))",
+    )
+    .bind(&role)
+    .bind(oid)
+    .bind(&customers)
+    .bind(&products)
+    .bind(&reps)
+    .bind(&quotes)
+    .bind(&rmas)
+    .execute(&mut *tx)
+    .await
+    .unwrap();
+    tx.commit().await.unwrap();
+    forget(&su, &oid).await;
+}
+
 fn sqlstate(e: &sqlx::Error) -> String {
     e.as_database_error()
         .and_then(|d| d.code())
@@ -79,28 +261,10 @@ fn sqlstate(e: &sqlx::Error) -> String {
         .unwrap_or_default()
 }
 
-/// A customer and a product of the test's own, made by the superuser.
-async fn customer_and_product(su: &PgPool) -> (i32, i32) {
-    let customer: i32 = sqlx::query_scalar(
-        "INSERT INTO customers (company_name) VALUES ('Test Co') RETURNING id",
-    )
-    .fetch_one(su)
-    .await
-    .unwrap();
-    let product: i32 = sqlx::query_scalar(
-        "INSERT INTO products (sku, product_name)
-         VALUES ('T-' || left(md5(random()::text), 12), 'Test sensor') RETURNING id",
-    )
-    .fetch_one(su)
-    .await
-    .unwrap();
-    (customer, product)
-}
-
 #[tokio::test]
 async fn a_credential_logs_in_as_the_reps_own_role() {
-    let (su, auth, who) =
-        (superuser().await, cairn_auth().await, someone());
+    let (auth, fx) = (cairn_auth().await, Fixture::new());
+    let who = fx.who.clone();
     let c = session::issue(&auth, &who, 60.0).await.unwrap();
     let mut conn = login(&c).await.unwrap();
     let user: String =
@@ -111,13 +275,13 @@ async fn a_credential_logs_in_as_the_reps_own_role() {
     assert_eq!(user, session::role_name(&who.oid));
     assert!(user.starts_with("rep_") && user.len() == 36);
     conn.close().await.unwrap();
-    forget(&su, &who).await;
 }
 
 #[tokio::test]
 async fn signing_in_again_resets_the_password_and_reuses_the_role() {
-    let (su, auth, who) =
-        (superuser().await, cairn_auth().await, someone());
+    let (su, auth, fx) =
+        (superuser().await, cairn_auth().await, Fixture::new());
+    let who = fx.who.clone();
     let first = session::issue(&auth, &who, 60.0).await.unwrap();
     let second = session::issue(&auth, &who, 60.0).await.unwrap();
     assert_eq!(first.user, second.user);
@@ -133,14 +297,13 @@ async fn signing_in_again_resets_the_password_and_reuses_the_role() {
     .await
     .unwrap();
     assert_eq!((roles, rows), (1, 1));
-    forget(&su, &who).await;
 }
 
 #[tokio::test]
 async fn an_expired_login_is_refused_and_an_open_connection_loses_access(
 ) {
-    let (su, auth, who) =
-        (superuser().await, cairn_auth().await, someone());
+    let (auth, fx) = (cairn_auth().await, Fixture::new());
+    let who = fx.who.clone();
     let c = session::issue(&auth, &who, 2.0).await.unwrap();
     let mut open = login(&c).await.unwrap();
     sqlx::query("SELECT count(*) FROM quotes")
@@ -162,13 +325,12 @@ async fn an_expired_login_is_refused_and_an_open_connection_loses_access(
     assert_eq!(sqlstate(&e), "28000", "{e}");
     assert!(e.to_string().contains("has expired"), "{e}");
     open.close().await.unwrap();
-    forget(&su, &who).await;
 }
 
 #[tokio::test]
 async fn sign_out_ends_access_on_open_connections_at_once() {
-    let (su, auth, who) =
-        (superuser().await, cairn_auth().await, someone());
+    let (auth, fx) = (cairn_auth().await, Fixture::new());
+    let who = fx.who.clone();
     let c = session::issue(&auth, &who, 60.0).await.unwrap();
     let mut conn = login(&c).await.unwrap();
     sqlx::query("SELECT cairn_sign_out()")
@@ -181,14 +343,14 @@ async fn sign_out_ends_access_on_open_connections_at_once() {
         .unwrap_err();
     assert_eq!(sqlstate(&e), "28000", "{e}");
     conn.close().await.unwrap();
-    forget(&su, &who).await;
 }
 
 #[tokio::test]
 async fn every_change_is_audited_with_the_name_as_it_was() {
-    let (su, auth, who) =
-        (superuser().await, cairn_auth().await, someone());
-    let (customer, _) = customer_and_product(&su).await;
+    let (su, auth, mut fx) =
+        (superuser().await, cairn_auth().await, Fixture::new());
+    let who = fx.who.clone();
+    let (customer, _) = fx.customer_and_product(&su).await;
     let c = session::issue(&auth, &who, 60.0).await.unwrap();
     let mut conn = login(&c).await.unwrap();
     sqlx::query("UPDATE customers SET customer_status = 'Active' WHERE id = $1")
@@ -197,7 +359,7 @@ async fn every_change_is_audited_with_the_name_as_it_was() {
         .await
         .unwrap();
     conn.close().await.unwrap();
-    forget(&su, &who).await; // the users row is gone; the audit row isn't
+    forget(&su, &who.oid).await; // the users row is gone; the audit row isn't
 
     let (db_role, oid, name, old, new): (String, Uuid, String, String, String) =
         sqlx::query_as(
@@ -218,8 +380,8 @@ async fn every_change_is_audited_with_the_name_as_it_was() {
 
 #[tokio::test]
 async fn a_rep_can_read_the_audit_trail_but_not_change_it() {
-    let (su, auth, who) =
-        (superuser().await, cairn_auth().await, someone());
+    let (auth, fx) = (cairn_auth().await, Fixture::new());
+    let who = fx.who.clone();
     let c = session::issue(&auth, &who, 60.0).await.unwrap();
     let mut conn = login(&c).await.unwrap();
     sqlx::query("SELECT count(*) FROM audit_log")
@@ -238,14 +400,14 @@ async fn a_rep_can_read_the_audit_trail_but_not_change_it() {
         assert_eq!(sqlstate(&e), "42501", "{sql}: {e}"); // permission denied
     }
     conn.close().await.unwrap();
-    forget(&su, &who).await;
 }
 
 #[tokio::test]
 async fn a_return_naming_a_missing_order_is_refused() {
-    let (su, auth, who) =
-        (superuser().await, cairn_auth().await, someone());
-    let (customer, product) = customer_and_product(&su).await;
+    let (su, auth, mut fx) =
+        (superuser().await, cairn_auth().await, Fixture::new());
+    let who = fx.who.clone();
+    let (customer, product) = fx.customer_and_product(&su).await;
     let c = session::issue(&auth, &who, 60.0).await.unwrap();
     let mut conn = login(&c).await.unwrap();
     let insert =
@@ -288,22 +450,16 @@ async fn a_return_naming_a_missing_order_is_refused() {
     .unwrap();
     assert!(number.starts_with("RMA-20"), "{number}");
     conn.close().await.unwrap();
-    forget(&su, &who).await;
 }
 
 #[tokio::test]
 async fn two_quotes_started_at_the_same_moment_get_different_numbers()
 {
-    let (su, auth, who) =
-        (superuser().await, cairn_auth().await, someone());
-    let (customer, _) = customer_and_product(&su).await;
-    let rep: i32 = sqlx::query_scalar(
-        "INSERT INTO sales_reps (first_name, last_name) VALUES ('T', 'R')
-         RETURNING id",
-    )
-    .fetch_one(&su)
-    .await
-    .unwrap();
+    let (su, auth, mut fx) =
+        (superuser().await, cairn_auth().await, Fixture::new());
+    let who = fx.who.clone();
+    let (customer, _) = fx.customer_and_product(&su).await;
+    let rep = fx.rep(&su).await;
     let c = session::issue(&auth, &who, 60.0).await.unwrap();
     let insert = |c: &Credential| {
         let c = Credential {
@@ -328,5 +484,96 @@ async fn two_quotes_started_at_the_same_moment_get_different_numbers()
     let (a, b) = tokio::join!(insert(&c), insert(&c));
     assert_ne!(a, b);
     assert!(a.starts_with("Q-20") && b.starts_with("Q-20"));
-    forget(&su, &who).await;
+}
+
+/// The refusal as the app sees it, for `--nocapture` runs: Display,
+/// SQLSTATE, and Postgres's hint, verbatim.
+fn show(path: &str, e: &sqlx::Error) {
+    let hint = e
+        .as_database_error()
+        .and_then(|d| d.try_downcast_ref::<PgDatabaseError>())
+        .and_then(|d| d.hint());
+    println!(
+        "{path}:\n  Display:  {e}\n  SQLSTATE: {}\n  hint:     {}\n  \
+         session_expired: {:?}",
+        sqlstate(e),
+        hint.unwrap_or("(none)"),
+        session_expired(e)
+    );
+}
+
+#[tokio::test]
+async fn a_new_connection_after_valid_until_is_an_expired_session() {
+    let (auth, fx) = (cairn_auth().await, Fixture::new());
+    let who = fx.who.clone();
+    let c = session::issue(&auth, &who, 2.0).await.unwrap();
+    login(&c).await.unwrap().close().await.unwrap();
+    tokio::time::sleep(Duration::from_secs(3)).await;
+    let e = login(&c).await.unwrap_err();
+    show("A new connection after VALID UNTIL", &e);
+    assert_eq!(sqlstate(&e), "28P01", "{e}");
+    assert_eq!(session_expired(&e), Some(Expired::NewConnection));
+}
+
+#[tokio::test]
+async fn an_open_connection_after_expires_at_is_an_expired_session() {
+    let (auth, fx) = (cairn_auth().await, Fixture::new());
+    let who = fx.who.clone();
+    let c = session::issue(&auth, &who, 2.0).await.unwrap();
+    let mut open = login(&c).await.unwrap();
+    sqlx::query("SELECT count(*) FROM quotes")
+        .execute(&mut open)
+        .await
+        .unwrap();
+    tokio::time::sleep(Duration::from_secs(3)).await;
+    let e = sqlx::query("SELECT count(*) FROM quotes")
+        .execute(&mut open)
+        .await
+        .unwrap_err();
+    show("An open connection after users.expires_at", &e);
+    assert_eq!(sqlstate(&e), "28000", "{e}");
+    assert_eq!(session_expired(&e), Some(Expired::OpenConnection));
+    let hint = e
+        .as_database_error()
+        .and_then(|d| d.try_downcast_ref::<PgDatabaseError>())
+        .and_then(|d| d.hint());
+    assert_eq!(hint, Some("Sign in again."));
+    open.close().await.unwrap();
+}
+
+#[tokio::test]
+async fn other_refusals_are_not_an_expired_session() {
+    let (auth, fx) = (cairn_auth().await, Fixture::new());
+    let who = fx.who.clone();
+    let c = session::issue(&auth, &who, 60.0).await.unwrap();
+    let mut conn = login(&c).await.unwrap();
+    let e = sqlx::query("DELETE FROM audit_log")
+        .execute(&mut conn)
+        .await
+        .unwrap_err();
+    assert_eq!(sqlstate(&e), "42501", "{e}");
+    assert_eq!(session_expired(&e), None);
+    conn.close().await.unwrap();
+}
+
+/// A 28000 while connecting is a refusal no new password fixes (here a
+/// role made `NOLOGIN`, as offboarding does; a missing `pg_hba.conf`
+/// entry is the same code), so it isn't an expired session.
+#[tokio::test]
+async fn a_28000_while_connecting_is_not_an_expired_session() {
+    let (auth, fx) = (cairn_auth().await, Fixture::new());
+    let who = fx.who.clone();
+    let c = session::issue(&auth, &who, 60.0).await.unwrap();
+    let su = superuser().await;
+    sqlx::query(sqlx::AssertSqlSafe(format!(
+        "ALTER ROLE {} NOLOGIN",
+        c.user
+    )))
+    .execute(&su)
+    .await
+    .unwrap();
+    let e = login(&c).await.unwrap_err();
+    show("A role made NOLOGIN, connecting", &e);
+    assert_eq!(sqlstate(&e), "28000", "{e}");
+    assert_eq!(session_expired(&e), None);
 }

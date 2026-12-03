@@ -62,6 +62,25 @@ impl<L: FormEvents> Datasheet<L> {
         self.rows.iter().map(|r| &r.draft)
     }
 
+    /// The saved rows the rep has edited: not the new ones, not the
+    /// ones nobody touched. A save checks only these against the
+    /// version in the table.
+    pub fn edited(&self) -> impl Iterator<Item = &L> {
+        self.rows
+            .iter()
+            .filter(|r| !r.is_new() && r.edited())
+            .map(|r| &r.draft)
+    }
+
+    /// The saved rows as the rep read them (the deleted ones are in
+    /// `deleted`).
+    pub fn originals(&self) -> impl Iterator<Item = &L> {
+        self.rows
+            .iter()
+            .filter(|r| !r.is_new())
+            .map(|r| r.as_read())
+    }
+
     pub fn is_dirty(&self) -> bool {
         !self.deleted.is_empty()
             || self.rows.iter().any(|r| r.is_dirty())
@@ -171,7 +190,9 @@ impl<L: FormEvents> Datasheet<L> {
         if let Some(r) = delete {
             let row = self.rows.remove(r);
             if !row.is_new() {
-                self.deleted.push(row.draft);
+                // The row as it was read: that's what a conflict with
+                // another rep's change compares against.
+                self.deleted.push(row.as_read().clone());
             }
             if let Some(next) = self.rows.get_mut(r) {
                 next.focus_first();

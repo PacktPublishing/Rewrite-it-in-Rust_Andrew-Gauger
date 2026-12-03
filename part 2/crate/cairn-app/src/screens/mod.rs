@@ -6,7 +6,7 @@ pub mod document;
 pub mod record;
 pub mod sheet;
 
-use crate::context::{AppContext, Command, Saved};
+use crate::context::{AppContext, Command, Saved, Target};
 use cairn_core::Date;
 use egui::{Key, KeyboardShortcut, Modifiers, Ui};
 
@@ -23,6 +23,35 @@ pub trait Screen {
 
     /// The save went through, and the record's key is `key`.
     fn saved(&mut self, key: i32, ctx: &AppContext);
+
+    /// The save went through: say where the form goes next. The
+    /// default is `saved`, then nowhere. A form that offers Save &
+    /// Close or Save & New (Chapter 13) overrides it.
+    fn after_save(
+        &mut self,
+        key: i32,
+        ctx: &AppContext,
+    ) -> Option<Target> {
+        self.saved(key, ctx);
+        None
+    }
+
+    /// The save failed and the list went back. The form keeps what the
+    /// rep typed, and is unsaved again.
+    fn not_saved(&mut self) {}
+
+    /// The save was refused: another rep saved first. `mine` is what
+    /// was sent, `theirs` the records as Postgres has them now. The
+    /// three-way comparison of the record, if this screen has one (a
+    /// record that is gone has nothing to compare). The form is
+    /// unsaved again.
+    fn settle(
+        &mut self,
+        _mine: &Saved,
+        _theirs: &crate::data::Snapshot,
+    ) -> Option<Box<dyn crate::conflict::Settle>> {
+        None
+    }
 }
 
 /// A move in Access's navigation bar.
@@ -124,8 +153,7 @@ pub struct Buttons {
 
 pub fn buttons(ui: &mut Ui, has_sheet: bool) -> Buttons {
     ui.horizontal(|ui| Buttons {
-        save: ui
-            .button("Save")
+        save: save_button(ui, "Save")
             .on_hover_text("Shift+Enter, as in Access")
             .clicked(),
         undo: ui.button("Undo").on_hover_text("Esc twice").clicked(),
@@ -145,6 +173,16 @@ pub fn later(ui: &mut Ui, caption: &str, chapter: u8) {
         .on_disabled_hover_text(format!("Chapter {chapter}"));
 }
 
+/// A Print button. It prints what Postgres holds, so it is enabled
+/// only for a record that is saved and has no unsaved edit.
+pub fn print_button(ui: &mut Ui, caption: &str, ready: bool) -> bool {
+    ui.add_enabled(ready, egui::Button::new(caption))
+        .on_disabled_hover_text(
+            "Save first: a report prints the saved record",
+        )
+        .clicked()
+}
+
 /// `10/31/2026`
 pub fn date_text(d: Date) -> String {
     format!("{}/{}/{}", d.month(), d.day(), d.year())
@@ -161,3 +199,30 @@ pub fn thousands(n: usize) -> String {
     }
     out
 }
+
+const READ_ONLY: &str = "cairn-read-only";
+
+/// Set once a frame from the snapshot, so every Save button can ask
+/// without the screen passing the context down.
+pub fn set_read_only(ctx: &egui::Context, read_only: bool) {
+    ctx.data_mut(|d| {
+        d.insert_temp(egui::Id::unique(READ_ONLY), read_only)
+    });
+}
+
+/// Whether this login can only read (shadow mode).
+pub fn read_only(ui: &Ui) -> bool {
+    ui.ctx()
+        .data(|d| d.get_temp::<bool>(egui::Id::unique(READ_ONLY)))
+        .unwrap_or(false)
+}
+
+/// A button that writes: disabled in shadow mode, with the reason.
+pub fn save_button(ui: &mut Ui, text: &str) -> egui::Response {
+    ui.add_enabled(!read_only(ui), egui::Button::new(text))
+        .on_disabled_hover_text(SHADOW)
+}
+
+/// What a disabled Save says, and the status line after a refused one.
+pub const SHADOW: &str =
+    "Shadow mode: read-only. Access is still the system of record.";

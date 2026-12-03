@@ -3,10 +3,13 @@
 
 use crate::data::Snapshot;
 use crate::forms::*;
+use cairn_core::manufacturer::{
+    ManufacturerOrder, ShipTo, SourceLine,
+};
 use cairn_core::{
-    totals, CompanyInfo, ContactId, CustomerId, CustomerRow,
-    CustomerStatus, Date, OrderId, OrderStatus, ProductId, QuoteId,
-    QuoteStatus, RepId, Totals,
+    totals, Category, CompanyInfo, ContactId, CustomerId,
+    CustomerRow, CustomerStatus, Date, OrderId, OrderStatus,
+    ProductId, QuoteId, QuoteStatus, RepId, Totals,
 };
 use cairn_forms::{DateTime, FormContext, LookupList, LookupRow};
 use rust_decimal::Decimal;
@@ -36,7 +39,31 @@ pub enum Target {
     NewMessage,
 }
 
-/// A record to save, with its subform rows.
+/// A subform row the rep deleted, with the version the rep saw. The
+/// delete is conditional on it, like an update.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Gone {
+    pub id: i32,
+    pub version: i32,
+}
+
+/// What the rep changed in a record, so a save checks and writes only
+/// that. A header nobody edited is not updated, and a line nobody
+/// edited keeps whatever another rep did to it. The ids are of saved
+/// rows; new rows are always written. `None` on a save means every row
+/// counts as changed.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Touched {
+    pub header: bool,
+    pub contacts: Vec<i32>,
+    pub activities: Vec<i32>,
+    pub lines: Vec<i32>,
+    pub payments: Vec<i32>,
+}
+
+/// A record to save, with its subform rows, and the rows its subforms
+/// deleted.
+#[derive(Debug, Clone)]
 pub enum Saved {
     Company(CompanyDraft),
     Rep(RepDraft),
@@ -45,26 +72,94 @@ pub enum Saved {
     Message(MessageDraft),
     Rma(RmaDraft),
     Customer {
-        customer: CustomerDraft,
+        customer: Box<CustomerDraft>,
         contacts: Vec<ContactDraft>,
         activities: Vec<ActivityLine>,
+        removed_contacts: Vec<Gone>,
+        removed_activities: Vec<Gone>,
+        touched: Option<Touched>,
     },
     Quote {
         quote: QuoteDraft,
         lines: Vec<QuoteLineDraft>,
+        removed_lines: Vec<Gone>,
+        touched: Option<Touched>,
     },
     Order {
         order: OrderDraft,
         lines: Vec<OrderLineDraft>,
         payments: Vec<PaymentDraft>,
+        removed_lines: Vec<Gone>,
+        removed_payments: Vec<Gone>,
+        touched: Option<Touched>,
     },
 }
 
 /// Work a form asks the app to do. Handlers and buttons return these
-/// instead of doing it; Chapter 11 sends the saves to workers.
+/// instead of doing it; the app turns them into requests for the
+/// workers.
 pub enum Command {
     Open(Target),
     Save(Box<Saved>),
+    /// The saved order's hardware, to the manufacturer.
+    SendToManufacturer(OrderId),
+    /// A report to make as a PDF (Chapter 14).
+    Print(crate::reports::Report),
+}
+
+impl Saved {
+    /// This save, sent after `first` was stored at `version`: it carries
+    /// the versions Postgres gave, the record's and each subform row
+    /// `first` wrote, not the ones the rep read.
+    pub fn rebase(&mut self, first: &Saved, version: i32) {
+        use cairn_forms::Keyed;
+        fn rows<R: Keyed>(mine: &mut [R], first: &[R]) {
+            for r in mine {
+                let Some(k) = r.key() else { continue };
+                if let Some(f) =
+                    first.iter().find(|f| f.key() == Some(k))
+                {
+                    r.set_version(f.version());
+                }
+            }
+        }
+        crate::save::put_version(self, version);
+        match (self, first) {
+            (
+                Saved::Customer {
+                    contacts,
+                    activities,
+                    ..
+                },
+                Saved::Customer {
+                    contacts: fc,
+                    activities: fa,
+                    ..
+                },
+            ) => {
+                rows(contacts, fc);
+                rows(activities, fa);
+            }
+            (
+                Saved::Quote { lines, .. },
+                Saved::Quote { lines: fl, .. },
+            ) => rows(lines, fl),
+            (
+                Saved::Order {
+                    lines, payments, ..
+                },
+                Saved::Order {
+                    lines: fl,
+                    payments: fp,
+                    ..
+                },
+            ) => {
+                rows(lines, fl);
+                rows(payments, fp);
+            }
+            _ => {}
+        }
+    }
 }
 
 impl Command {
@@ -123,6 +218,7 @@ fn row(key: impl ToString, text: &str, detail: &str) -> LookupRow {
         key: key.to_string(),
         text: text.to_string(),
         detail: detail.to_string(),
+        ..LookupRow::default()
     }
 }
 
@@ -184,6 +280,7 @@ impl AppContext {
 
     /// Rebuild the lookups and totals after the snapshot changes.
     pub fn rebuild(&mut self) {
+        self.today = self.now().date;
         self.company = CompanyInfo {
             default_tax_rate: self.data.company.default_tax_rate,
         };
@@ -231,7 +328,15 @@ impl AppContext {
                 } else {
                     format!("{} (retired)", p.name)
                 };
-                row(key(p.id, |i| i.0), &p.sku, &detail)
+                LookupRow {
+                    // The rest of the record is searched too (Chapter
+                    // 13), so a rep can type what they remember.
+                    keywords: format!(
+                        "{} {} {}",
+                        p.category, p.firmware, p.description
+                    ),
+                    ..row(key(p.id, |i| i.0), &p.sku, &detail)
+                }
             })
             .collect();
         let quote_numbers = d
@@ -449,9 +554,12 @@ impl AppContext {
         })
     }
 
-    /// V1's `Now()`, to the minute (UTC until Chapter 11 brings the
-    /// server's clock).
+    /// V1's `Now()`, to the minute, on the server's clock once the
+    /// snapshot has brought it (UTC from this machine's clock before).
     pub fn now(&self) -> DateTime {
+        if let Some(clock) = self.data.clock {
+            return clock.now();
+        }
         let secs = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
@@ -461,12 +569,69 @@ impl AppContext {
         }
     }
 
-    /// Save into the snapshot, and return the record's key. New quotes,
-    /// orders and RMAs are numbered as Postgres's `next_document_number`
-    /// does (Chapter 9). Chapter 11 sends the save to Postgres instead.
+    /// Save into the snapshot and rebuild. Returns the record's key.
     pub fn apply(&mut self, saved: Saved) -> i32 {
-        let d = &mut self.data;
-        let k = match saved {
+        let k = self.data.apply(saved);
+        self.rebuild();
+        k
+    }
+
+    /// The custom order for sales order `id`, as saved: the one
+    /// already in doubt if there is one, so a second press sends the
+    /// same correlation ID; otherwise a new one, from the order's lines
+    /// and the customer's ship-to address.
+    pub fn manufacturer_order(
+        &self,
+        id: OrderId,
+    ) -> Result<ManufacturerOrder, String> {
+        if let Some(order) = self.data.unconfirmed.get(&id) {
+            return Ok(order.retry());
+        }
+        let o = self.order(id).ok_or("the order isn't saved yet")?;
+        let c = o
+            .customer
+            .and_then(|c| self.customer(c))
+            .ok_or("the order has no customer")?;
+        let ship = !c.ship_address.is_empty();
+        let pick =
+            |s: &str, b: &str| if ship { s } else { b }.to_string();
+        let ship_to = ShipTo {
+            name: c.company_name.clone(),
+            address: pick(&c.ship_address, &c.bill_address),
+            city: pick(&c.ship_city, &c.bill_city),
+            state: pick(&c.ship_state, &c.bill_state),
+            zip: pick(&c.ship_zip, &c.bill_zip),
+        };
+        let mut lines = Vec::new();
+        for l in self.data.order_lines.get(&id).into_iter().flatten()
+        {
+            let Some(p) = l.product.and_then(|p| self.product(p))
+            else {
+                continue;
+            };
+            let category = Category::try_from(p.category.as_str())
+                .map_err(|e| format!("{}: {e}", p.sku))?;
+            lines.push(SourceLine {
+                sku: p.sku.clone(),
+                category,
+                quantity: l.quantity,
+            });
+        }
+        let po =
+            Some(o.customer_po.as_str()).filter(|p| !p.is_empty());
+        ManufacturerOrder::new(&o.number, po, ship_to, &lines)
+            .map_err(|e| e.to_string())
+    }
+}
+
+impl Snapshot {
+    /// Save into the snapshot, and return the record's key. A save that
+    /// went through Postgres comes back with its keys and numbers; one
+    /// that didn't (the tests with no database) gets them here, numbered
+    /// as Postgres's `next_document_number` does (Chapter 9).
+    pub fn apply(&mut self, saved: Saved) -> i32 {
+        let d = self;
+        match saved {
             Saved::Company(c) => {
                 d.company = c;
                 1
@@ -533,6 +698,7 @@ impl AppContext {
                 mut customer,
                 contacts,
                 activities,
+                ..
             } => {
                 let id = customer.id.map(|i| i.0);
                 let k = upsert(
@@ -541,7 +707,7 @@ impl AppContext {
                     id,
                     |n| {
                         customer.id = Some(CustomerId(n));
-                        customer
+                        *customer
                     },
                 );
                 let cid = Some(CustomerId(k));
@@ -573,7 +739,9 @@ impl AppContext {
                     .sort_by_key(|a| std::cmp::Reverse(a.date));
                 k
             }
-            Saved::Quote { mut quote, lines } => {
+            Saved::Quote {
+                mut quote, lines, ..
+            } => {
                 if quote.id.is_none() {
                     let numbers =
                         d.quotes.iter().map(|q| q.number.as_str());
@@ -597,6 +765,7 @@ impl AppContext {
                 mut order,
                 lines,
                 payments,
+                ..
             } => {
                 if order.id.is_none() {
                     let numbers =
@@ -618,9 +787,7 @@ impl AppContext {
                 d.payments.insert(OrderId(k), payments);
                 k
             }
-        };
-        self.rebuild();
-        k
+        }
     }
 }
 
@@ -628,7 +795,8 @@ fn max_key(keys: impl Iterator<Item = Option<i32>>) -> i32 {
     keys.flatten().max().unwrap_or(0)
 }
 
-/// Replace the row with key `id`, or add one, first, with the next key.
+/// Replace the row with key `id`, or add one, first: with `id` if
+/// Postgres gave it one, otherwise with the next key.
 fn upsert<T>(
     rows: &mut Vec<T>,
     key: impl Fn(&T) -> Option<i32>,
@@ -642,7 +810,11 @@ fn upsert<T>(
             rows[i] = with_key(id);
             id
         }
-        _ => {
+        (None, Some(id)) => {
+            rows.insert(0, with_key(id));
+            id
+        }
+        (_, None) => {
             let next = max_key(rows.iter().map(&key)) + 1;
             rows.insert(0, with_key(next));
             next

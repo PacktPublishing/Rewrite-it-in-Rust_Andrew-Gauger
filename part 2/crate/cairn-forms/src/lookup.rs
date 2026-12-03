@@ -7,7 +7,7 @@
 //! ranking, and the rule that only a row in the list can be picked.
 
 /// One row a lookup offers.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct LookupRow {
     /// What the field stores: an ID, or a status's text.
     pub key: String,
@@ -16,6 +16,10 @@ pub struct LookupRow {
     /// Shown faint beside the text, and searched too (a city, a SKU's
     /// product name).
     pub detail: String,
+    /// Searched, never shown: the other fields of the record (a
+    /// product's category, firmware and description), so typing any
+    /// of them finds the row. Empty for lists that search two fields.
+    pub keywords: String,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -45,7 +49,7 @@ impl LookupList {
                 .map(|v| LookupRow {
                     key: v.to_string(),
                     text: v.to_string(),
-                    detail: String::new(),
+                    ..LookupRow::default()
                 })
                 .collect(),
         )
@@ -79,27 +83,45 @@ impl LookupList {
             .rows
             .iter()
             .enumerate()
-            .filter_map(|(i, row)| {
-                let text = row.text.to_lowercase();
-                let score = if text.starts_with(&q) {
-                    0
-                } else if text
-                    .split_whitespace()
-                    .any(|w| w.starts_with(&q))
-                {
-                    1
-                } else if text.contains(&q) {
-                    2
-                } else if row.detail.to_lowercase().contains(&q) {
-                    3
-                } else {
-                    return None;
-                };
-                Some((score, i, row))
-            })
+            .filter_map(|(i, row)| Some((score(row, &q)?, i, row)))
             .collect();
         scored.sort_by_key(|&(score, i, _)| (score, i));
         scored.into_iter().take(limit).map(|(.., r)| r).collect()
+    }
+}
+
+/// How well `row` matches `q` (already trimmed and lowercased): 0 the
+/// text starts with it, 1 a word in the text does, 2 the text contains
+/// it, 3 the detail or the keywords do. `None` if none do. One function
+/// for the list's scan and for the index's candidates, so the two order
+/// results the same way.
+pub(crate) fn score(row: &LookupRow, q: &str) -> Option<u8> {
+    score_folded(
+        &row.text.to_lowercase(),
+        &row.detail.to_lowercase(),
+        &row.keywords.to_lowercase(),
+        q,
+    )
+}
+
+/// `score` over fields already lowercased, for an index that keeps them
+/// and so does not lowercase three strings for every row it checks.
+pub(crate) fn score_folded(
+    text: &str,
+    detail: &str,
+    keywords: &str,
+    q: &str,
+) -> Option<u8> {
+    if text.starts_with(q) {
+        Some(0)
+    } else if text.split_whitespace().any(|w| w.starts_with(q)) {
+        Some(1)
+    } else if text.contains(q) {
+        Some(2)
+    } else if detail.contains(q) || keywords.contains(q) {
+        Some(3)
+    } else {
+        None
     }
 }
 
@@ -179,7 +201,7 @@ mod tests {
                 .map(|(i, n)| LookupRow {
                     key: i.to_string(),
                     text: n.to_string(),
-                    detail: String::new(),
+                    ..LookupRow::default()
                 })
                 .collect(),
         )
@@ -198,6 +220,20 @@ mod tests {
             texts,
             ["Cream Co", "Bay Creamery", "Shasta Creamery"]
         );
+    }
+
+    #[test]
+    fn a_word_only_in_the_keywords_finds_the_row_last() {
+        let mut rows = list(&["CS-TH050", "CS-GW200"]).rows;
+        rows[1].keywords = "Gateway LoRaWAN uplink".into();
+        let l = LookupList::new(rows);
+        let keys = |q: &str| -> Vec<String> {
+            l.rank(q, 9).iter().map(|r| r.key.clone()).collect()
+        };
+        assert_eq!(keys("uplink"), ["1"]);
+        // The text still wins: a SKU prefix ranks its SKU first.
+        assert_eq!(keys("cs-"), ["0", "1"]);
+        assert!(keys("nothing like it").is_empty());
     }
 
     #[test]

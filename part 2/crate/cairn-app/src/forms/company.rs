@@ -11,6 +11,9 @@ use cairn_forms::{Form, FormEvents};
 #[form(context = AppContext)]
 pub struct CompanyDraft {
     pub id: Option<i32>,
+    /// The row's version as it was read, 0 for a new one. Not a form
+    /// field: the save sends it back to be checked (Chapter 12).
+    pub version: i32,
     #[field(label = "Company Name", required)]
     pub company_name: String,
     #[field(label = "Address 1")]
@@ -31,7 +34,11 @@ pub struct CompanyDraft {
     pub email: String,
     #[field(label = "Website", column = 1)]
     pub website: String,
-    #[field(label = "Default Tax Rate", validate = fraction, column = 1)]
+    #[field(
+        label = "Default Tax Rate",
+        validate = fraction,
+        column = 1
+    )]
     pub default_tax_rate: f64,
     #[field(
         label = "Quote Terms",

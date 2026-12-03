@@ -1,7 +1,7 @@
 //! The three routes. `cairn-auth` keeps nothing but sign-ins in progress,
 //! in memory, for a few minutes at most. A restart signs nobody out.
 
-use crate::entra::{Entra, Outbound};
+use crate::entra::{Outbound, Provider};
 use crate::session::{self, Credential, Identity};
 use crate::token::{random_token, verifies};
 use axum::extract::{Query, State};
@@ -22,7 +22,7 @@ const CODE_TTL: Duration = Duration::from_secs(60);
 
 pub struct AppState {
     pub db: PgPool,
-    pub entra: Entra,
+    pub entra: Provider,
     pub lifetime_secs: f64,
     signing_in: Mutex<HashMap<String, SigningIn>>,
     codes: Mutex<HashMap<String, Issued>>,
@@ -43,7 +43,7 @@ struct Issued {
 
 pub fn router(
     db: PgPool,
-    entra: Entra,
+    entra: Provider,
     lifetime_secs: f64,
 ) -> Router {
     let state = Arc::new(AppState {
@@ -53,11 +53,15 @@ pub fn router(
         signing_in: Mutex::default(),
         codes: Mutex::default(),
     });
-    Router::new()
+    let routes = Router::new()
         .route("/auth/start", get(start))
         .route("/auth/callback", get(callback))
-        .route("/session", post(exchange))
-        .with_state(state)
+        .route("/session", post(exchange));
+    #[cfg(feature = "entra-stub")]
+    let routes = routes
+        .route("/stub/sign-in", get(stub_page))
+        .route("/stub/pick", get(stub_pick));
+    routes.with_state(state)
 }
 
 #[derive(Deserialize)]
@@ -89,7 +93,7 @@ async fn start(
             started: Instant::now(),
         },
     );
-    Redirect::to(url.as_str()).into_response()
+    Redirect::to(&url).into_response()
 }
 
 #[derive(Deserialize)]
@@ -153,7 +157,11 @@ async fn callback(
         }
         Err(e) => return internal(e),
     };
-    tracing::info!("{} signed in with Entra", identity.upn);
+    tracing::info!(
+        "{} signed in with {}",
+        identity.upn,
+        s.entra.name()
+    );
     let one_time = random_token();
     let mut codes = s.codes.lock().unwrap();
     codes.retain(|_, v| v.issued.elapsed() < CODE_TTL);
@@ -216,4 +224,60 @@ fn refuse(status: StatusCode, why: &str) -> Response {
 fn internal(e: sqlx::Error) -> Response {
     tracing::error!("database: {e}");
     refuse(StatusCode::INTERNAL_SERVER_ERROR, "Database error.")
+}
+
+#[cfg(feature = "entra-stub")]
+#[derive(Deserialize)]
+struct StubPick {
+    state: String,
+    who: Option<usize>,
+}
+
+/// The stub's stand-in for Entra's sign-in page.
+#[cfg(feature = "entra-stub")]
+async fn stub_page(
+    State(s): State<Arc<AppState>>,
+    Query(q): Query<StubPick>,
+) -> Response {
+    let Provider::Stub(stub) = &s.entra else {
+        return refuse(StatusCode::NOT_FOUND, "Not found.");
+    };
+    if !s.signing_in.lock().unwrap().contains_key(&q.state) {
+        return refuse(
+            StatusCode::BAD_REQUEST,
+            "Unknown or expired sign-in.",
+        );
+    }
+    Html(stub.page(&q.state)).into_response()
+}
+
+/// A person was picked: back to the callback, as Entra would send the
+/// browser, with a code that names them.
+#[cfg(feature = "entra-stub")]
+async fn stub_pick(
+    State(s): State<Arc<AppState>>,
+    Query(q): Query<StubPick>,
+) -> Response {
+    let Provider::Stub(stub) = &s.entra else {
+        return refuse(StatusCode::NOT_FOUND, "Not found.");
+    };
+    let Some(who) = q.who else {
+        return refuse(StatusCode::BAD_REQUEST, "Pick an account.");
+    };
+    match stub.pick(who) {
+        Ok(code) => {
+            let state: String = url::form_urlencoded::byte_serialize(
+                q.state.as_bytes(),
+            )
+            .collect();
+            Redirect::to(&format!(
+                "/auth/callback?code={code}&state={state}"
+            ))
+            .into_response()
+        }
+        Err(why) => {
+            tracing::info!("stub refused: {why}");
+            refuse(StatusCode::FORBIDDEN, &why)
+        }
+    }
 }

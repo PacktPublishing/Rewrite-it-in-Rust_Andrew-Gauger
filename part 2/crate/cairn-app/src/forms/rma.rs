@@ -17,6 +17,9 @@ use egui::{RichText, Ui};
 #[form(context = AppContext)]
 pub struct RmaDraft {
     pub id: Option<i32>,
+    /// The row's version as it was read, 0 for a new one. Not a form
+    /// field: the save sends it back to be checked (Chapter 12).
+    pub version: i32,
     #[field(label = "RMA #", read_only)]
     pub number: String,
     #[field(label = "Opened")]
@@ -123,6 +126,7 @@ impl Table for RmaDraft {
     fn blank(ctx: &AppContext) -> Self {
         RmaDraft {
             id: None,
+            version: 0,
             number: "(New)".into(),
             opened: ctx.today,
             status: "Open".into(),

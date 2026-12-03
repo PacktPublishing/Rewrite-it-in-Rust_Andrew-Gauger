@@ -1,29 +1,51 @@
-//! Everything the screens show, read once from Postgres before the window
-//! opens. Nothing here runs during a frame, so nothing can freeze one.
-//! Chapter 11 replaces this with workers that keep it current.
+//! Everything the screens show, read from Postgres. The workers call
+//! [`read`]: everything once when the window opens, then one table for a
+//! refresh, or one record and its subform rows when a form opens it.
+//! Nothing here runs during a frame.
 //!
 //! Each table loads into its form's record type, in the order V1's form
-//! listed it.
+//! listed it. Every query is checked against the schema when the crate
+//! builds: against `DATABASE_URL` if it is set, otherwise against the
+//! `.sqlx` cache that `cargo sqlx prepare --workspace` writes.
+//!
+//! The records come back in the database's own types, then convert:
+//! the ids are `cairn-core` types and `cairn-core` knows no database, the
+//! forms keep rates as `f64`, and dates arrive as text for `Date` and
+//! `DateTime` to parse. Nullable columns come back as `Option` and turn
+//! into empty text here, where the old queries used `coalesce`.
 
+use crate::context::Target;
 use crate::forms::*;
+use crate::manufacturer;
+use cairn_core::manufacturer::ManufacturerOrder;
 use cairn_core::{
-    ContactId, CustomerId, CustomerStatus, Date, OrderId,
-    OrderStatus, PaymentId, ProductId, QuoteId, QuoteStatus, RepId,
+    ContactId, CustomerId, Date, OrderId, PaymentId, ProductId,
+    QuoteId, RepId, UnknownStatus,
 };
 use cairn_forms::DateTime;
 use rust_decimal::prelude::ToPrimitive;
 use rust_decimal::Decimal;
-use sqlx::postgres::{PgPoolOptions, PgRow};
-use sqlx::{PgPool, Row};
+use sqlx::postgres::{PgConnectOptions, PgPool, PgPoolOptions};
 use std::collections::HashMap;
+use std::time::{Duration, Instant};
 
 pub const DEV_DATABASE_URL: &str =
     "postgres://cairn_owner:cairn_owner_dev@127.0.0.1:5433/cairn";
 
-#[derive(Default)]
+#[derive(Debug, Default, Clone)]
 pub struct Snapshot {
     /// The Postgres role the app is connected as.
     pub role: String,
+    /// Who that role belongs to, from the `users` row `cairn-auth`
+    /// wrote at sign-in. None for a login no one signed in for
+    /// (`cairn_owner` on the dev database).
+    pub person: Option<String>,
+    /// The login can read but not write: shadow mode, while Access is
+    /// still the system of record (Chapter 15). Read from the grants,
+    /// so no setting on a laptop can turn it off.
+    pub read_only: bool,
+    /// The server's clock, read with the first snapshot.
+    pub clock: Option<Clock>,
     pub company: CompanyDraft,
     pub reps: Vec<RepDraft>,
     pub customers: Vec<CustomerDraft>,
@@ -37,12 +59,16 @@ pub struct Snapshot {
     pub activities: Vec<ActivityDraft>,
     pub messages: Vec<MessageDraft>,
     pub rmas: Vec<RmaDraft>,
+    /// Sales orders the manufacturer may or may not hold, with the
+    /// request a Retry sends again.
+    pub unconfirmed: HashMap<OrderId, ManufacturerOrder>,
 }
 
 impl Default for CompanyDraft {
     fn default() -> Self {
         CompanyDraft {
             id: Some(1),
+            version: 0,
             company_name: String::new(),
             address1: String::new(),
             address2: String::new(),
@@ -60,422 +86,1036 @@ impl Default for CompanyDraft {
     }
 }
 
-/// Read the snapshot. Blocks: call it before the window opens.
+/// A table, as a refresh or a lookup names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Table {
+    Company,
+    Reps,
+    Customers,
+    Products,
+    Quotes,
+    Orders,
+    Activities,
+    Messages,
+    Rmas,
+}
+
+/// Which rows a read brings back.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Rows {
+    /// Everything: the snapshot the window starts from.
+    All,
+    /// Every row of one table.
+    Table(Table),
+    /// One record and its subform rows: a customer's contacts and
+    /// activities, a quote's lines, an order's lines and payments.
+    Record(Table, i32),
+}
+
+impl Rows {
+    /// Whether `table` is read: `Some(None)` for every row, `Some(id)`
+    /// for one record's.
+    fn of(self, table: Table) -> Option<Option<i32>> {
+        match self {
+            Rows::All => Some(None),
+            Rows::Table(t) if t == table => Some(None),
+            Rows::Record(t, id) if t == table => Some(Some(id)),
+            _ => None,
+        }
+    }
+
+    /// A subform's rows: read with everything, or with their record.
+    fn under(self, parent: Table) -> Option<Option<i32>> {
+        match self {
+            Rows::All => Some(None),
+            Rows::Record(t, id) if t == parent => Some(Some(id)),
+            _ => None,
+        }
+    }
+
+    /// What opening `target` reads, if it opens one record.
+    pub fn of_target(target: Target) -> Option<Rows> {
+        let one = |t, id: Option<i32>| Some(Rows::Record(t, id?));
+        match target {
+            Target::Customer(id) => {
+                one(Table::Customers, id.map(|i| i.0))
+            }
+            Target::Quote(id) => one(Table::Quotes, id.map(|i| i.0)),
+            Target::Order(id) => one(Table::Orders, id.map(|i| i.0)),
+            Target::Product(k) => one(Table::Products, k),
+            Target::Rep(k) => one(Table::Reps, k),
+            Target::Activity(k) => one(Table::Activities, k),
+            Target::Message(k) => one(Table::Messages, k),
+            Target::Rma(k) => one(Table::Rmas, k),
+            Target::Company => Some(Rows::Table(Table::Company)),
+            _ => None,
+        }
+    }
+}
+
+/// Postgres's clock, and when it was read here. `AppContext::now`
+/// counts on from it, so a record stamped "now" gets the server's time,
+/// not this machine's. In the session's time zone, which [`pool`] sets
+/// to this machine's, as V1's `Now()` was.
+#[derive(Debug, Clone, Copy)]
+pub struct Clock {
+    /// Seconds since 1970 on the session's wall clock.
+    local: f64,
+    /// When `local` was read; `None` for a clock that doesn't run.
+    read_at: Option<Instant>,
+}
+
+impl Clock {
+    /// A clock stopped at `at`, for screens that show what's due this
+    /// week: their snapshots are the same whichever day they're taken.
+    pub fn fixed(at: DateTime) -> Clock {
+        let days = at.date.days_since(epoch()) as f64;
+        Clock {
+            local: days * 86_400.0 + f64::from(at.minute) * 60.0,
+            read_at: None,
+        }
+    }
+
+    pub fn now(&self) -> DateTime {
+        let run =
+            self.read_at.map_or(0.0, |t| t.elapsed().as_secs_f64());
+        let secs = (self.local + run) as i64;
+        DateTime {
+            date: epoch().add_days(secs.div_euclid(86_400)),
+            minute: (secs.rem_euclid(86_400) / 60) as u16,
+        }
+    }
+}
+
+fn epoch() -> Date {
+    Date::new(1970, 1, 1).expect("a real date")
+}
+
+/// A row of `customers` as Postgres has it. `query_as!` fills it by
+/// column name and checks each field's type and nullability.
+struct CustomerRow {
+    id: i32,
+    version: i32,
+    company_name: String,
+    industry: Option<String>,
+    customer_status: String,
+    assigned_rep_id: Option<i32>,
+    payment_terms: Option<String>,
+    customer_since: Option<String>,
+    tax_exempt: bool,
+    phone: Option<String>,
+    email: Option<String>,
+    website: Option<String>,
+    bill_address: Option<String>,
+    bill_city: Option<String>,
+    bill_state: Option<String>,
+    bill_zip: Option<String>,
+    bill_country: Option<String>,
+    ship_address: Option<String>,
+    ship_city: Option<String>,
+    ship_state: Option<String>,
+    ship_zip: Option<String>,
+    ship_country: Option<String>,
+    notes: Option<String>,
+}
+
+/// Read the whole snapshot on a runtime of its own. Blocks: for tests
+/// and tools, never a frame.
 pub fn load(url: &str) -> Result<Snapshot, sqlx::Error> {
     let rt = tokio::runtime::Runtime::new()?;
-    rt.block_on(load_async(url))
+    rt.block_on(async { read(&connect(url).await?, Rows::All).await })
 }
 
-fn s(r: &PgRow, i: usize) -> String {
-    r.get(i)
+/// The app's pool. One rep's app has a handful of requests in flight at
+/// most. `max_lifetime` is sqlx's default, set here by name: the pool
+/// retires a connection after 30 minutes, so a connection opened with one
+/// 4-hour login doesn't outlive it by more than that.
+pub fn pool_options() -> PgPoolOptions {
+    PgPoolOptions::new()
+        .max_connections(POOL_SIZE)
+        .acquire_timeout(Duration::from_secs(10))
+        .idle_timeout(Duration::from_secs(10 * 60))
+        .max_lifetime(Duration::from_secs(30 * 60))
 }
 
-fn date(r: &PgRow, i: usize) -> Date {
-    opt_date(r, i).expect("a date column")
+pub const POOL_SIZE: u32 = 4;
+
+/// This machine's time zone, as the operating system names it (IANA,
+/// such as `America/Los_Angeles`); UTC if it can't say.
+pub fn local_zone() -> String {
+    iana_time_zone::get_timezone().unwrap_or_else(|_| "UTC".into())
 }
 
-fn opt_date(r: &PgRow, i: usize) -> Option<Date> {
-    let text: Option<String> = r.get(i);
-    text.map(|t| t.parse().expect("Postgres prints ISO dates"))
+/// The app's pool for `login`, connecting on its first request. Every
+/// connection's session is in this machine's time zone. sqlx sends
+/// `TimeZone=UTC` in the startup packet, after any `options`, so the
+/// zone is set once each connection is open: one more round trip per
+/// new connection, as a plain statement (a checked query would be two,
+/// prepare and execute).
+pub fn pool(login: PgConnectOptions) -> PgPool {
+    // A zone name is letters, digits and `/_+-`; quoted all the same.
+    let set = format!(
+        "SET TimeZone = '{}'",
+        local_zone().replace('\'', "''")
+    );
+    pool_options()
+        .after_connect(move |conn, _| {
+            let set = sqlx::AssertSqlSafe(set.clone());
+            Box::pin(async move {
+                sqlx::raw_sql(set).execute(conn).await?;
+                Ok(())
+            })
+        })
+        .connect_lazy_with(login)
 }
 
-fn stamp(r: &PgRow, i: usize) -> DateTime {
-    opt_stamp(r, i).expect("a timestamp column")
+/// [`pool`], from a URL, connected now.
+pub async fn connect(url: &str) -> Result<PgPool, sqlx::Error> {
+    connect_with(url.parse()?).await
 }
 
-fn opt_stamp(r: &PgRow, i: usize) -> Option<DateTime> {
-    let text: Option<String> = r.get(i);
-    text.map(|t| t.parse().expect("YYYY-MM-DD HH24:MI"))
+/// [`pool`] for `login`, connected now.
+pub async fn connect_with(
+    login: PgConnectOptions,
+) -> Result<PgPool, sqlx::Error> {
+    let db = pool(login);
+    db.acquire().await?;
+    Ok(db)
 }
 
-fn rate(r: &PgRow, i: usize) -> f64 {
-    r.get::<Decimal, _>(i).to_f64().unwrap_or_default()
+fn date(text: String) -> Date {
+    text.parse().expect("Postgres prints ISO dates")
 }
 
-fn id(r: &PgRow, i: usize) -> Option<i32> {
-    r.get(i)
+fn opt_date(text: Option<String>) -> Option<Date> {
+    text.map(date)
 }
 
-async fn rows(
+fn stamp(text: String) -> DateTime {
+    text.parse().expect("YYYY-MM-DD HH24:MI")
+}
+
+fn opt_stamp(text: Option<String>) -> Option<DateTime> {
+    text.map(stamp)
+}
+
+fn rate(value: Decimal) -> f64 {
+    value.to_f64().unwrap_or_default()
+}
+
+/// A status column's text as its value list. The CHECK constraints keep
+/// anything else out of the table; if something gets in anyway, the
+/// load fails and says which column, instead of guessing a status.
+fn status<T>(column: &str, text: &str) -> Result<T, sqlx::Error>
+where
+    T: for<'a> TryFrom<&'a str, Error = UnknownStatus>,
+{
+    T::try_from(text).map_err(|e| sqlx::Error::ColumnDecode {
+        index: column.into(),
+        source: e.into(),
+    })
+}
+
+/// Read `rows`. Every query takes the same two kinds of filter: `$1`
+/// for one record by its key, `$2` (where a subform has one) for the rows
+/// under one record. Null reads every row.
+pub async fn read(
     db: &PgPool,
-    sql: &'static str,
-) -> Result<Vec<PgRow>, sqlx::Error> {
-    sqlx::query(sql).fetch_all(db).await
-}
-
-/// `to_char` for a timestamp column, as `DateTime` parses it.
-macro_rules! ts {
-    ($col:literal) => {
-        concat!("to_char(", $col, ", 'YYYY-MM-DD HH24:MI')")
-    };
-}
-
-async fn load_async(url: &str) -> Result<Snapshot, sqlx::Error> {
-    let db =
-        PgPoolOptions::new().max_connections(1).connect(url).await?;
-    let mut d = Snapshot {
-        role: sqlx::query_scalar("SELECT current_user::text")
-            .fetch_one(&db)
-            .await?,
-        ..Snapshot::default()
-    };
-
-    let r = sqlx::query(
-        "SELECT id, company_name, coalesce(address1, ''),
-                coalesce(address2, ''), coalesce(city, ''),
-                coalesce(state, ''), coalesce(zip, ''),
-                coalesce(country, ''), coalesce(phone, ''),
-                coalesce(email, ''), coalesce(website, ''),
-                default_tax_rate, coalesce(quote_terms, ''),
-                coalesce(receipt_footer, '')
-         FROM company_info ORDER BY id LIMIT 1",
-    )
-    .fetch_one(&db)
-    .await?;
-    d.company = CompanyDraft {
-        id: Some(r.get(0)),
-        company_name: s(&r, 1),
-        address1: s(&r, 2),
-        address2: s(&r, 3),
-        city: s(&r, 4),
-        state: s(&r, 5),
-        zip: s(&r, 6),
-        country: s(&r, 7),
-        phone: s(&r, 8),
-        email: s(&r, 9),
-        website: s(&r, 10),
-        default_tax_rate: rate(&r, 11),
-        quote_terms: s(&r, 12),
-        receipt_footer: s(&r, 13),
-    };
-
-    d.reps = rows(
-        &db,
-        "SELECT id, first_name, last_name, coalesce(title, ''),
-                hire_date::text, active, coalesce(email, ''),
-                coalesce(phone, ''), coalesce(extension, ''),
-                commission_rate
-         FROM sales_reps ORDER BY first_name, last_name",
-    )
-    .await?
-    .iter()
-    .map(|r| RepDraft {
-        id: id(r, 0).map(RepId),
-        first_name: s(r, 1),
-        last_name: s(r, 2),
-        title: s(r, 3),
-        hire_date: opt_date(r, 4),
-        active: r.get(5),
-        email: s(r, 6),
-        phone: s(r, 7),
-        extension: s(r, 8),
-        commission_rate: rate(r, 9),
-    })
-    .collect();
-
-    d.customers = rows(
-        &db,
-        "SELECT id, company_name, coalesce(industry, ''), customer_status,
-                assigned_rep_id, coalesce(payment_terms, ''),
-                customer_since::text, tax_exempt, coalesce(phone, ''),
-                coalesce(email, ''), coalesce(website, ''),
-                coalesce(bill_address, ''), coalesce(bill_city, ''),
-                coalesce(bill_state, ''), coalesce(bill_zip, ''),
-                coalesce(bill_country, ''), coalesce(ship_address, ''),
-                coalesce(ship_city, ''), coalesce(ship_state, ''),
-                coalesce(ship_zip, ''), coalesce(ship_country, ''),
-                coalesce(notes, '')
-         FROM customers ORDER BY company_name",
-    )
-    .await?
-    .iter()
-    .map(|r| CustomerDraft {
-        id: id(r, 0).map(CustomerId),
-        company_name: s(r, 1),
-        industry: s(r, 2),
-        status: CustomerStatus::try_from(s(r, 3).as_str())
-            .unwrap_or(CustomerStatus::Prospect),
-        rep: id(r, 4).map(RepId),
-        terms: s(r, 5),
-        since: opt_date(r, 6),
-        tax_exempt: r.get(7),
-        phone: s(r, 8),
-        email: s(r, 9),
-        website: s(r, 10),
-        bill_address: s(r, 11),
-        bill_city: s(r, 12),
-        bill_state: s(r, 13),
-        bill_zip: s(r, 14),
-        bill_country: s(r, 15),
-        ship_address: s(r, 16),
-        ship_city: s(r, 17),
-        ship_state: s(r, 18),
-        ship_zip: s(r, 19),
-        ship_country: s(r, 20),
-        notes: s(r, 21),
-    })
-    .collect();
-
-    // V1's contact combos ran `ORDER BY IsPrimary, FirstName`. Access
-    // stores Yes as -1, so that put the primary contact first.
-    d.contacts = rows(
-        &db,
-        "SELECT id, customer_id, first_name, coalesce(last_name, ''),
-                coalesce(title, ''), coalesce(phone, ''),
-                coalesce(mobile, ''), coalesce(email, ''), is_primary,
-                coalesce(notes, '')
-         FROM contacts
-         ORDER BY customer_id, is_primary DESC, first_name",
-    )
-    .await?
-    .iter()
-    .map(|r| ContactDraft {
-        id: id(r, 0).map(ContactId),
-        customer: id(r, 1).map(CustomerId),
-        first_name: s(r, 2),
-        last_name: s(r, 3),
-        title: s(r, 4),
-        phone: s(r, 5),
-        mobile: s(r, 6),
-        email: s(r, 7),
-        is_primary: r.get(8),
-        notes: s(r, 9),
-    })
-    .collect();
-
-    d.products = rows(
-        &db,
-        "SELECT id, sku, product_name, coalesce(category, ''), unit_price,
-                unit_cost, lead_time_days, coalesce(firmware_version, ''),
-                active, coalesce(description, '')
-         FROM products ORDER BY sku",
-    )
-    .await?
-    .iter()
-    .map(|r| ProductDraft {
-        id: id(r, 0).map(ProductId),
-        sku: s(r, 1),
-        name: s(r, 2),
-        category: s(r, 3),
-        unit_price: r.get(4),
-        unit_cost: r.get(5),
-        lead_time_days: r.get(6),
-        firmware: s(r, 7),
-        active: r.get(8),
-        description: s(r, 9),
-    })
-    .collect();
-
-    d.quotes = rows(
-        &db,
-        "SELECT id, quote_number, quote_date::text, valid_until::text,
-                quote_status, rep_id, customer_id, contact_id, tax_rate,
-                shipping_cost, coalesce(notes, ''), coalesce(terms, '')
-         FROM quotes ORDER BY quote_number DESC",
-    )
-    .await?
-    .iter()
-    .map(|r| QuoteDraft {
-        id: id(r, 0).map(QuoteId),
-        number: s(r, 1),
-        date: date(r, 2),
-        valid_until: opt_date(r, 3),
-        status: QuoteStatus::try_from(s(r, 4).as_str())
-            .unwrap_or(QuoteStatus::Draft),
-        rep: id(r, 5).map(RepId),
-        customer: id(r, 6).map(CustomerId),
-        contact: id(r, 7).map(ContactId),
-        tax_rate: rate(r, 8),
-        shipping: r.get(9),
-        notes: s(r, 10),
-        terms: s(r, 11),
-    })
-    .collect();
-
-    for r in rows(
-        &db,
-        "SELECT quote_id, product_id, coalesce(line_description, ''),
-                quantity, unit_price, discount_pct
-         FROM quote_lines ORDER BY quote_id, id",
-    )
-    .await?
-    {
-        d.quote_lines.entry(QuoteId(r.get(0))).or_default().push(
-            QuoteLineDraft {
-                product: id(&r, 1).map(ProductId),
-                description: s(&r, 2),
-                quantity: r.get(3),
-                unit_price: r.get(4),
-                discount: rate(&r, 5),
-            },
-        );
+    rows: Rows,
+) -> Result<Snapshot, sqlx::Error> {
+    let mut d = Snapshot::default();
+    if rows == Rows::All {
+        let r = sqlx::query!(
+            r#"SELECT current_user AS "role!",
+                      extract(epoch FROM localtimestamp) AS "local!",
+                      (SELECT display_name FROM users
+                        WHERE role_name = session_user) AS "person?",
+                      NOT has_table_privilege('orders', 'UPDATE')
+                          AS "read_only!""#
+        )
+        .fetch_one(db)
+        .await?;
+        d.role = r.role;
+        d.person = r.person;
+        d.read_only = r.read_only;
+        d.clock = Some(Clock {
+            local: rate(r.local),
+            read_at: Some(Instant::now()),
+        });
     }
 
-    d.orders = rows(
-        &db,
-        "SELECT id, order_number, order_date::text, required_date::text,
-                ship_date::text, order_status, rep_id, customer_id,
-                contact_id, quote_id, coalesce(customer_po, ''), tax_rate,
-                shipping_cost, coalesce(ship_via, ''),
-                coalesce(tracking_number, ''), coalesce(notes, '')
-         FROM orders ORDER BY order_number DESC",
-    )
-    .await?
-    .iter()
-    .map(|r| OrderDraft {
-        id: id(r, 0).map(OrderId),
-        number: s(r, 1),
-        date: date(r, 2),
-        required: opt_date(r, 3),
-        ship_date: opt_date(r, 4),
-        status: OrderStatus::try_from(s(r, 5).as_str())
-            .unwrap_or(OrderStatus::Open),
-        rep: id(r, 6).map(RepId),
-        customer: id(r, 7).map(CustomerId),
-        contact: id(r, 8).map(ContactId),
-        quote: id(r, 9).map(QuoteId),
-        customer_po: s(r, 10),
-        tax_rate: rate(r, 11),
-        shipping: r.get(12),
-        ship_via: s(r, 13),
-        tracking: s(r, 14),
-        notes: s(r, 15),
-    })
-    .collect();
-
-    for r in rows(
-        &db,
-        "SELECT order_id, product_id, coalesce(line_description, ''),
-                quantity, unit_price, discount_pct,
-                coalesce(serial_numbers, '')
-         FROM order_lines ORDER BY order_id, id",
-    )
-    .await?
-    {
-        d.order_lines.entry(OrderId(r.get(0))).or_default().push(
-            OrderLineDraft {
-                product: id(&r, 1).map(ProductId),
-                description: s(&r, 2),
-                quantity: r.get(3),
-                unit_price: r.get(4),
-                discount: rate(&r, 5),
-                serial_numbers: s(&r, 6),
-            },
-        );
+    if rows.of(Table::Company).is_some() {
+        d.company = company(db).await?;
     }
-
-    for r in rows(
-        &db,
-        "SELECT order_id, id, payment_date::text, amount,
-                coalesce(payment_method, ''), coalesce(payment_ref, ''),
-                received_by_rep_id, coalesce(notes, '')
-         FROM payments ORDER BY order_id, payment_date, id",
-    )
-    .await?
-    {
-        d.payments.entry(OrderId(r.get(0))).or_default().push(
-            PaymentDraft {
-                id: id(&r, 1).map(PaymentId),
-                date: date(&r, 2),
-                amount: r.get(3),
-                method: s(&r, 4),
-                reference: s(&r, 5),
-                received_by: id(&r, 6).map(RepId),
-                notes: s(&r, 7),
-            },
-        );
+    if let Some(id) = rows.of(Table::Reps) {
+        d.reps = reps(db, id).await?;
     }
-
-    d.activities = rows(
-        &db,
-        concat!(
-            "SELECT id, customer_id, contact_id, rep_id, ",
-            ts!("activity_date"),
-            ", coalesce(activity_type, ''), follow_up_date::text,
-                completed, coalesce(subject, ''), coalesce(details, '')
-             FROM activities ORDER BY activity_date DESC, id DESC"
-        ),
-    )
-    .await?
-    .iter()
-    .map(|r| ActivityDraft {
-        id: id(r, 0),
-        customer: id(r, 1).map(CustomerId),
-        contact: id(r, 2).map(ContactId),
-        rep: id(r, 3).map(RepId),
-        date: stamp(r, 4),
-        activity_type: s(r, 5),
-        follow_up: opt_date(r, 6),
-        completed: r.get(7),
-        subject: s(r, 8),
-        details: s(r, 9),
-    })
-    .collect();
-
-    d.messages = rows(
-        &db,
-        concat!(
-            "SELECT id, for_rep_id, ",
-            ts!("received_at"),
-            ", caller_name, customer_id, coalesce(caller_company, ''),
-                coalesce(caller_phone, ''), taken_by_rep_id, urgent,
-                please_call_back, will_call_again, coalesce(message, ''),
-                message_status, ",
-            ts!("returned_at"),
-            ", coalesce(return_notes, '')
-             FROM phone_messages ORDER BY received_at DESC, id DESC"
-        ),
-    )
-    .await?
-    .iter()
-    .map(|r| MessageDraft {
-        id: id(r, 0),
-        for_rep: id(r, 1).map(RepId),
-        received: stamp(r, 2),
-        caller_name: s(r, 3),
-        customer: id(r, 4).map(CustomerId),
-        caller_company: s(r, 5),
-        caller_phone: s(r, 6),
-        taken_by: id(r, 7).map(RepId),
-        urgent: r.get(8),
-        please_call_back: r.get(9),
-        will_call_again: r.get(10),
-        message: s(r, 11),
-        status: s(r, 12),
-        returned_at: opt_stamp(r, 13),
-        return_notes: s(r, 14),
-    })
-    .collect();
-
-    d.rmas = rows(
-        &db,
-        "SELECT id, rma_number, opened_date::text, rma_status,
-                opened_by_rep_id, closed_date::text, customer_id, order_id,
-                product_id, coalesce(serial_number, ''), reason,
-                extended_warranty, coalesce(disposition, ''),
-                coalesce(manufacturer_ref, ''), coalesce(description, '')
-         FROM rmas ORDER BY rma_number DESC",
-    )
-    .await?
-    .iter()
-    .map(|r| RmaDraft {
-        id: id(r, 0),
-        number: s(r, 1),
-        opened: date(r, 2),
-        status: s(r, 3),
-        opened_by: id(r, 4).map(RepId),
-        closed: opt_date(r, 5),
-        customer: id(r, 6).map(CustomerId),
-        order: id(r, 7).map(OrderId),
-        product: id(r, 8).map(ProductId),
-        serial: s(r, 9),
-        reason: s(r, 10),
-        extended_warranty: r.get(11),
-        disposition: s(r, 12),
-        manufacturer_ref: s(r, 13),
-        description: s(r, 14),
-    })
-    .collect();
-
+    if let Some(id) = rows.of(Table::Customers) {
+        d.customers = customers(db, id).await?;
+    }
+    if let Some(id) = rows.under(Table::Customers) {
+        d.contacts = contacts(db, id).await?;
+    }
+    if let Some(id) = rows.of(Table::Products) {
+        d.products = products(db, id).await?;
+    }
+    if let Some(id) = rows.of(Table::Quotes) {
+        d.quotes = quotes(db, id).await?;
+    }
+    if let Some(id) = rows.under(Table::Quotes) {
+        d.quote_lines = quote_lines(db, id).await?;
+    }
+    if let Some(id) = rows.of(Table::Orders) {
+        d.orders = orders(db, id).await?;
+    }
+    if let Some(id) = rows.under(Table::Orders) {
+        d.order_lines = order_lines(db, id).await?;
+        d.payments = payments(db, id).await?;
+    }
+    if let Some(id) = rows.of(Table::Orders) {
+        d.unconfirmed = manufacturer::unconfirmed(db, id).await?;
+    }
+    let (one, customer) =
+        (rows.of(Table::Activities), rows.under(Table::Customers));
+    if one.is_some() || customer.is_some() {
+        d.activities =
+            activities(db, one.flatten(), customer.flatten()).await?;
+    }
+    if let Some(id) = rows.of(Table::Messages) {
+        d.messages = messages(db, id).await?;
+    }
+    if let Some(id) = rows.of(Table::Rmas) {
+        d.rmas = rmas(db, id).await?;
+    }
     Ok(d)
+}
+
+async fn company(db: &PgPool) -> Result<CompanyDraft, sqlx::Error> {
+    let r = sqlx::query!(
+        "SELECT id, version, company_name, address1, address2, city, state, zip,
+                country, phone, email, website, default_tax_rate,
+                quote_terms, receipt_footer
+         FROM company_info ORDER BY id LIMIT 1"
+    )
+    .fetch_one(db)
+    .await?;
+    Ok(CompanyDraft {
+        id: Some(r.id),
+        version: r.version,
+        company_name: r.company_name,
+        address1: r.address1.unwrap_or_default(),
+        address2: r.address2.unwrap_or_default(),
+        city: r.city.unwrap_or_default(),
+        state: r.state.unwrap_or_default(),
+        zip: r.zip.unwrap_or_default(),
+        country: r.country.unwrap_or_default(),
+        phone: r.phone.unwrap_or_default(),
+        email: r.email.unwrap_or_default(),
+        website: r.website.unwrap_or_default(),
+        default_tax_rate: rate(r.default_tax_rate),
+        quote_terms: r.quote_terms.unwrap_or_default(),
+        receipt_footer: r.receipt_footer.unwrap_or_default(),
+    })
+}
+
+async fn reps(
+    db: &PgPool,
+    id: Option<i32>,
+) -> Result<Vec<RepDraft>, sqlx::Error> {
+    Ok(sqlx::query!(
+        "SELECT id, version, first_name, last_name, title, hire_date::text,
+                active, email, phone, extension, commission_rate
+         FROM sales_reps
+         WHERE $1::int4 IS NULL OR id = $1
+         ORDER BY first_name, last_name",
+        id
+    )
+    .fetch_all(db)
+    .await?
+    .into_iter()
+    .map(|r| RepDraft {
+        id: Some(RepId(r.id)),
+        version: r.version,        first_name: r.first_name,
+        last_name: r.last_name,
+        title: r.title.unwrap_or_default(),
+        hire_date: opt_date(r.hire_date),
+        active: r.active,
+        email: r.email.unwrap_or_default(),
+        phone: r.phone.unwrap_or_default(),
+        extension: r.extension.unwrap_or_default(),
+        commission_rate: rate(r.commission_rate),
+    })
+    .collect())
+}
+
+async fn customers(
+    db: &PgPool,
+    id: Option<i32>,
+) -> Result<Vec<CustomerDraft>, sqlx::Error> {
+    sqlx::query_as!(
+        CustomerRow,
+        "SELECT id, version, company_name, industry, customer_status,
+                assigned_rep_id, payment_terms, customer_since::text,
+                tax_exempt, phone, email, website, bill_address,
+                bill_city, bill_state, bill_zip, bill_country,
+                ship_address, ship_city, ship_state, ship_zip,
+                ship_country, notes
+         FROM customers
+         WHERE $1::int4 IS NULL OR id = $1
+         ORDER BY company_name",
+        id
+    )
+    .fetch_all(db)
+    .await?
+    .into_iter()
+    .map(|r| {
+        Ok(CustomerDraft {
+            id: Some(CustomerId(r.id)),
+            version: r.version,
+            company_name: r.company_name,
+            industry: r.industry.unwrap_or_default(),
+            status: status("customer_status", &r.customer_status)?,
+            rep: r.assigned_rep_id.map(RepId),
+            terms: r.payment_terms.unwrap_or_default(),
+            since: opt_date(r.customer_since),
+            tax_exempt: r.tax_exempt,
+            phone: r.phone.unwrap_or_default(),
+            email: r.email.unwrap_or_default(),
+            website: r.website.unwrap_or_default(),
+            bill_address: r.bill_address.unwrap_or_default(),
+            bill_city: r.bill_city.unwrap_or_default(),
+            bill_state: r.bill_state.unwrap_or_default(),
+            bill_zip: r.bill_zip.unwrap_or_default(),
+            bill_country: r.bill_country.unwrap_or_default(),
+            ship_address: r.ship_address.unwrap_or_default(),
+            ship_city: r.ship_city.unwrap_or_default(),
+            ship_state: r.ship_state.unwrap_or_default(),
+            ship_zip: r.ship_zip.unwrap_or_default(),
+            ship_country: r.ship_country.unwrap_or_default(),
+            notes: r.notes.unwrap_or_default(),
+        })
+    })
+    .collect()
+}
+
+/// V1's contact combos ran `ORDER BY IsPrimary, FirstName`. Access
+/// stores Yes as -1, so that put the primary contact first.
+async fn contacts(
+    db: &PgPool,
+    customer: Option<i32>,
+) -> Result<Vec<ContactDraft>, sqlx::Error> {
+    Ok(sqlx::query!(
+        "SELECT id, version, customer_id, first_name, last_name, title, phone,
+                mobile, email, is_primary, notes
+         FROM contacts
+         WHERE $1::int4 IS NULL OR customer_id = $1
+         ORDER BY customer_id, is_primary DESC, first_name",
+        customer
+    )
+    .fetch_all(db)
+    .await?
+    .into_iter()
+    .map(|r| ContactDraft {
+        id: Some(ContactId(r.id)),
+        version: r.version,
+        customer: Some(CustomerId(r.customer_id)),
+        first_name: r.first_name,
+        last_name: r.last_name.unwrap_or_default(),
+        title: r.title.unwrap_or_default(),
+        phone: r.phone.unwrap_or_default(),
+        mobile: r.mobile.unwrap_or_default(),
+        email: r.email.unwrap_or_default(),
+        is_primary: r.is_primary,
+        notes: r.notes.unwrap_or_default(),
+    })
+    .collect())
+}
+
+async fn products(
+    db: &PgPool,
+    id: Option<i32>,
+) -> Result<Vec<ProductDraft>, sqlx::Error> {
+    Ok(sqlx::query!(
+        "SELECT id, version, sku, product_name, category, unit_price, unit_cost,
+                lead_time_days, firmware_version, active, description
+         FROM products
+         WHERE $1::int4 IS NULL OR id = $1
+         ORDER BY sku",
+        id
+    )
+    .fetch_all(db)
+    .await?
+    .into_iter()
+    .map(|r| ProductDraft {
+        id: Some(ProductId(r.id)),
+        version: r.version,        sku: r.sku,
+        name: r.product_name,
+        category: r.category.unwrap_or_default(),
+        unit_price: r.unit_price,
+        unit_cost: r.unit_cost,
+        lead_time_days: r.lead_time_days,
+        firmware: r.firmware_version.unwrap_or_default(),
+        active: r.active,
+        description: r.description.unwrap_or_default(),
+    })
+    .collect())
+}
+
+async fn quotes(
+    db: &PgPool,
+    id: Option<i32>,
+) -> Result<Vec<QuoteDraft>, sqlx::Error> {
+    sqlx::query!(
+        r#"SELECT id, version, quote_number, quote_date::text AS "quote_date!",
+                valid_until::text, quote_status, rep_id, customer_id,
+                contact_id, tax_rate, shipping_cost, notes, terms
+         FROM quotes
+         WHERE $1::int4 IS NULL OR id = $1
+         ORDER BY quote_number DESC"#,
+        id
+    )
+    .fetch_all(db)
+    .await?
+    .into_iter()
+    .map(|r| {
+        Ok(QuoteDraft {
+            id: Some(QuoteId(r.id)),
+        version: r.version,            number: r.quote_number,
+            date: date(r.quote_date),
+            valid_until: opt_date(r.valid_until),
+            status: status("quote_status", &r.quote_status)?,
+            rep: Some(RepId(r.rep_id)),
+            customer: Some(CustomerId(r.customer_id)),
+            contact: r.contact_id.map(ContactId),
+            tax_rate: rate(r.tax_rate),
+            shipping: r.shipping_cost,
+            notes: r.notes.unwrap_or_default(),
+            terms: r.terms.unwrap_or_default(),
+        })
+    })
+    .collect()
+}
+
+async fn quote_lines(
+    db: &PgPool,
+    quote: Option<i32>,
+) -> Result<HashMap<QuoteId, Vec<QuoteLineDraft>>, sqlx::Error> {
+    let mut lines: HashMap<_, Vec<_>> = HashMap::new();
+    for r in sqlx::query!(
+        "SELECT id, version, quote_id, product_id, line_description, quantity,
+                unit_price, discount_pct
+         FROM quote_lines
+         WHERE $1::int4 IS NULL OR quote_id = $1
+         ORDER BY quote_id, id",
+        quote
+    )
+    .fetch_all(db)
+    .await?
+    {
+        lines.entry(QuoteId(r.quote_id)).or_default().push(
+            QuoteLineDraft {
+                id: Some(r.id),
+                version: r.version,
+                product: Some(ProductId(r.product_id)),
+                description: r.line_description.unwrap_or_default(),
+                quantity: r.quantity,
+                unit_price: r.unit_price,
+                discount: rate(r.discount_pct),
+            },
+        );
+    }
+    Ok(lines)
+}
+
+async fn orders(
+    db: &PgPool,
+    id: Option<i32>,
+) -> Result<Vec<OrderDraft>, sqlx::Error> {
+    sqlx::query!(
+        r#"SELECT id, version, order_number, order_date::text AS "order_date!",
+                required_date::text, ship_date::text, order_status,
+                rep_id, customer_id, contact_id, quote_id, customer_po,
+                tax_rate, shipping_cost, ship_via, tracking_number, notes
+         FROM orders
+         WHERE $1::int4 IS NULL OR id = $1
+         ORDER BY order_number DESC"#,
+        id
+    )
+    .fetch_all(db)
+    .await?
+    .into_iter()
+    .map(|r| {
+        Ok(OrderDraft {
+            id: Some(OrderId(r.id)),
+        version: r.version,            number: r.order_number,
+            date: date(r.order_date),
+            required: opt_date(r.required_date),
+            ship_date: opt_date(r.ship_date),
+            status: status("order_status", &r.order_status)?,
+            rep: Some(RepId(r.rep_id)),
+            customer: Some(CustomerId(r.customer_id)),
+            contact: r.contact_id.map(ContactId),
+            quote: r.quote_id.map(QuoteId),
+            customer_po: r.customer_po.unwrap_or_default(),
+            tax_rate: rate(r.tax_rate),
+            shipping: r.shipping_cost,
+            ship_via: r.ship_via.unwrap_or_default(),
+            tracking: r.tracking_number.unwrap_or_default(),
+            notes: r.notes.unwrap_or_default(),
+        })
+    })
+    .collect()
+}
+
+async fn order_lines(
+    db: &PgPool,
+    order: Option<i32>,
+) -> Result<HashMap<OrderId, Vec<OrderLineDraft>>, sqlx::Error> {
+    let mut lines: HashMap<_, Vec<_>> = HashMap::new();
+    for r in sqlx::query!(
+        "SELECT id, version, order_id, product_id, line_description, quantity,
+                unit_price, discount_pct, serial_numbers
+         FROM order_lines
+         WHERE $1::int4 IS NULL OR order_id = $1
+         ORDER BY order_id, id",
+        order
+    )
+    .fetch_all(db)
+    .await?
+    {
+        lines.entry(OrderId(r.order_id)).or_default().push(
+            OrderLineDraft {
+                id: Some(r.id),
+                version: r.version,
+                product: Some(ProductId(r.product_id)),
+                description: r.line_description.unwrap_or_default(),
+                quantity: r.quantity,
+                unit_price: r.unit_price,
+                discount: rate(r.discount_pct),
+                serial_numbers: r.serial_numbers.unwrap_or_default(),
+            },
+        );
+    }
+    Ok(lines)
+}
+
+async fn payments(
+    db: &PgPool,
+    order: Option<i32>,
+) -> Result<HashMap<OrderId, Vec<PaymentDraft>>, sqlx::Error> {
+    let mut payments: HashMap<_, Vec<_>> = HashMap::new();
+    for r in sqlx::query!(
+        r#"SELECT order_id, id, version, payment_date::text AS "payment_date!",
+                amount, payment_method, payment_ref,
+                received_by_rep_id, notes
+         FROM payments
+         WHERE $1::int4 IS NULL OR order_id = $1
+         ORDER BY order_id, payment_date, id"#,
+        order
+    )
+    .fetch_all(db)
+    .await?
+    {
+        payments.entry(OrderId(r.order_id)).or_default().push(
+            PaymentDraft {
+                id: Some(PaymentId(r.id)),
+                version: r.version,
+                date: date(r.payment_date),
+                amount: r.amount,
+                method: r.payment_method.unwrap_or_default(),
+                reference: r.payment_ref.unwrap_or_default(),
+                received_by: r.received_by_rep_id.map(RepId),
+                notes: r.notes.unwrap_or_default(),
+            },
+        );
+    }
+    Ok(payments)
+}
+
+/// `to_char` prints timestamps the way `DateTime` parses them. Postgres
+/// can't say a function's result is never null, so `"…!"` says it.
+async fn activities(
+    db: &PgPool,
+    id: Option<i32>,
+    customer: Option<i32>,
+) -> Result<Vec<ActivityDraft>, sqlx::Error> {
+    Ok(sqlx::query!(
+        r#"SELECT id, version, customer_id, contact_id, rep_id,
+                to_char(activity_date, 'YYYY-MM-DD HH24:MI')
+                    AS "activity_date!",
+                activity_type, follow_up_date::text, completed, subject,
+                details
+         FROM activities
+         WHERE ($1::int4 IS NULL OR id = $1)
+           AND ($2::int4 IS NULL OR customer_id = $2)
+         ORDER BY activity_date DESC, id DESC"#,
+        id,
+        customer
+    )
+    .fetch_all(db)
+    .await?
+    .into_iter()
+    .map(|r| ActivityDraft {
+        id: Some(r.id),
+        version: r.version,        customer: Some(CustomerId(r.customer_id)),
+        contact: r.contact_id.map(ContactId),
+        rep: Some(RepId(r.rep_id)),
+        date: stamp(r.activity_date),
+        activity_type: r.activity_type.unwrap_or_default(),
+        follow_up: opt_date(r.follow_up_date),
+        completed: r.completed,
+        subject: r.subject.unwrap_or_default(),
+        details: r.details.unwrap_or_default(),
+    })
+    .collect())
+}
+
+async fn messages(
+    db: &PgPool,
+    id: Option<i32>,
+) -> Result<Vec<MessageDraft>, sqlx::Error> {
+    Ok(sqlx::query!(
+        r#"SELECT id, version, for_rep_id,
+                to_char(received_at, 'YYYY-MM-DD HH24:MI')
+                    AS "received_at!",
+                caller_name, customer_id, caller_company, caller_phone,
+                taken_by_rep_id, urgent, please_call_back,
+                will_call_again, message, message_status,
+                to_char(returned_at, 'YYYY-MM-DD HH24:MI')
+                    AS returned_at,
+                return_notes
+         FROM phone_messages
+         WHERE $1::int4 IS NULL OR id = $1
+         ORDER BY received_at DESC, id DESC"#,
+        id
+    )
+    .fetch_all(db)
+    .await?
+    .into_iter()
+    .map(|r| MessageDraft {
+        id: Some(r.id),
+        version: r.version,        for_rep: Some(RepId(r.for_rep_id)),
+        received: stamp(r.received_at),
+        caller_name: r.caller_name,
+        customer: r.customer_id.map(CustomerId),
+        caller_company: r.caller_company.unwrap_or_default(),
+        caller_phone: r.caller_phone.unwrap_or_default(),
+        taken_by: r.taken_by_rep_id.map(RepId),
+        urgent: r.urgent,
+        please_call_back: r.please_call_back,
+        will_call_again: r.will_call_again,
+        message: r.message.unwrap_or_default(),
+        status: r.message_status,
+        returned_at: opt_stamp(r.returned_at),
+        return_notes: r.return_notes.unwrap_or_default(),
+    })
+    .collect())
+}
+
+async fn rmas(
+    db: &PgPool,
+    id: Option<i32>,
+) -> Result<Vec<RmaDraft>, sqlx::Error> {
+    Ok(sqlx::query!(
+        r#"SELECT id, version, rma_number, opened_date::text AS "opened_date!",
+                rma_status, opened_by_rep_id, closed_date::text,
+                customer_id, order_id, product_id, serial_number, reason,
+                extended_warranty, disposition, manufacturer_ref,
+                description
+         FROM rmas
+         WHERE $1::int4 IS NULL OR id = $1
+         ORDER BY rma_number DESC"#,
+        id
+    )
+    .fetch_all(db)
+    .await?
+    .into_iter()
+    .map(|r| RmaDraft {
+        id: Some(r.id),
+        version: r.version,        number: r.rma_number,
+        opened: date(r.opened_date),
+        status: r.rma_status,
+        opened_by: r.opened_by_rep_id.map(RepId),
+        closed: opt_date(r.closed_date),
+        customer: Some(CustomerId(r.customer_id)),
+        order: r.order_id.map(OrderId),
+        product: Some(ProductId(r.product_id)),
+        serial: r.serial_number.unwrap_or_default(),
+        reason: r.reason,
+        extended_warranty: r.extended_warranty,
+        disposition: r.disposition.unwrap_or_default(),
+        manufacturer_ref: r.manufacturer_ref.unwrap_or_default(),
+        description: r.description.unwrap_or_default(),
+    })
+    .collect())
+}
+
+fn pick<T: Clone>(
+    rows: &[T],
+    key_of: impl Fn(&T) -> Option<i32>,
+    key: i32,
+) -> Vec<T> {
+    rows.iter()
+        .filter(|r| key_of(r) == Some(key))
+        .cloned()
+        .collect()
+}
+
+impl Snapshot {
+    /// One record and its subform rows, as a read of `Rows::Record`
+    /// brings them back: what a list keeps to put a row back.
+    pub fn record(&self, table: Table, key: i32) -> Snapshot {
+        let mut s = Snapshot::default();
+        match table {
+            Table::Company => s.company = self.company.clone(),
+            Table::Reps => {
+                s.reps = pick(&self.reps, |r| r.id.map(|i| i.0), key)
+            }
+            Table::Products => {
+                s.products =
+                    pick(&self.products, |p| p.id.map(|i| i.0), key)
+            }
+            Table::Activities => {
+                s.activities = pick(&self.activities, |a| a.id, key)
+            }
+            Table::Messages => {
+                s.messages = pick(&self.messages, |m| m.id, key)
+            }
+            Table::Rmas => s.rmas = pick(&self.rmas, |r| r.id, key),
+            Table::Customers => {
+                let c = CustomerId(key);
+                s.customers =
+                    pick(&self.customers, |c| c.id.map(|i| i.0), key);
+                s.contacts = self
+                    .contacts
+                    .iter()
+                    .filter(|x| x.customer == Some(c))
+                    .cloned()
+                    .collect();
+                s.activities = self
+                    .activities
+                    .iter()
+                    .filter(|a| a.customer == Some(c))
+                    .cloned()
+                    .collect();
+            }
+            Table::Quotes => {
+                let q = QuoteId(key);
+                s.quotes =
+                    pick(&self.quotes, |q| q.id.map(|i| i.0), key);
+                if let Some(l) = self.quote_lines.get(&q) {
+                    s.quote_lines.insert(q, l.clone());
+                }
+            }
+            Table::Orders => {
+                let o = OrderId(key);
+                s.orders =
+                    pick(&self.orders, |o| o.id.map(|i| i.0), key);
+                if let Some(l) = self.order_lines.get(&o) {
+                    s.order_lines.insert(o, l.clone());
+                }
+                if let Some(p) = self.payments.get(&o) {
+                    s.payments.insert(o, p.clone());
+                }
+            }
+        }
+        s
+    }
+
+    /// Put rows read with `rows` in place of the ones this snapshot has.
+    /// A record the read didn't find has been deleted, and goes. Returns
+    /// whether anything changed: a refresh that brings back what the
+    /// snapshot already holds leaves the lookups as they are.
+    pub fn merge(&mut self, rows: Rows, fresh: Snapshot) -> bool {
+        let (table, one) = match rows {
+            Rows::All => {
+                *self = fresh;
+                return true;
+            }
+            Rows::Table(t) => (t, None),
+            Rows::Record(t, id) => (t, Some(id)),
+        };
+        match table {
+            Table::Company => {
+                let changed = self.company != fresh.company;
+                self.company = fresh.company;
+                changed
+            }
+            Table::Reps => {
+                replace(&mut self.reps, fresh.reps, one, |r| {
+                    r.id.map(|i| i.0)
+                })
+            }
+            Table::Products => replace(
+                &mut self.products,
+                fresh.products,
+                one,
+                |p| p.id.map(|i| i.0),
+            ),
+            Table::Activities => replace(
+                &mut self.activities,
+                fresh.activities,
+                one,
+                |a| a.id,
+            ),
+            Table::Messages => replace(
+                &mut self.messages,
+                fresh.messages,
+                one,
+                |m| m.id,
+            ),
+            Table::Rmas => {
+                replace(&mut self.rmas, fresh.rmas, one, |r| r.id)
+            }
+            Table::Customers => {
+                let mut changed = replace(
+                    &mut self.customers,
+                    fresh.customers,
+                    one,
+                    |c| c.id.map(|i| i.0),
+                );
+                if let Some(c) = one.map(CustomerId) {
+                    changed |= children(
+                        &mut self.contacts,
+                        fresh.contacts,
+                        |x| x.customer == Some(c),
+                    );
+                    if children(
+                        &mut self.activities,
+                        fresh.activities,
+                        |a| a.customer == Some(c),
+                    ) {
+                        self.activities.sort_by_key(|a| {
+                            std::cmp::Reverse((a.date, a.id))
+                        });
+                        changed = true;
+                    }
+                }
+                changed
+            }
+            Table::Quotes => {
+                let mut changed = replace(
+                    &mut self.quotes,
+                    fresh.quotes,
+                    one,
+                    |q| q.id.map(|i| i.0),
+                );
+                if let Some(q) = one.map(QuoteId) {
+                    changed |= entry(
+                        &mut self.quote_lines,
+                        fresh.quote_lines,
+                        q,
+                    );
+                }
+                changed
+            }
+            Table::Orders => {
+                let mut changed = replace(
+                    &mut self.orders,
+                    fresh.orders,
+                    one,
+                    |o| o.id.map(|i| i.0),
+                );
+                if let Some(o) = one.map(OrderId) {
+                    changed |= entry(
+                        &mut self.order_lines,
+                        fresh.order_lines,
+                        o,
+                    );
+                    changed |=
+                        entry(&mut self.payments, fresh.payments, o);
+                }
+                changed |= keyed(
+                    &mut self.unconfirmed,
+                    fresh.unconfirmed,
+                    one.map(OrderId),
+                );
+                changed
+            }
+        }
+    }
+}
+
+/// Every row of a table, or the one with key `one`. Returns whether
+/// anything changed.
+fn replace<T: PartialEq>(
+    rows: &mut Vec<T>,
+    fresh: Vec<T>,
+    one: Option<i32>,
+    key: impl Fn(&T) -> Option<i32>,
+) -> bool {
+    let Some(id) = one else {
+        let changed = *rows != fresh;
+        *rows = fresh;
+        return changed;
+    };
+    let at = rows.iter().position(|r| key(r) == Some(id));
+    match (at, fresh.into_iter().next()) {
+        (Some(i), Some(row)) if rows[i] == row => false,
+        (Some(i), Some(row)) => {
+            rows[i] = row;
+            true
+        }
+        (None, Some(row)) => {
+            rows.insert(0, row);
+            true
+        }
+        (Some(i), None) => {
+            rows.remove(i);
+            true
+        }
+        (None, None) => false,
+    }
+}
+
+/// One record's subform rows, kept in a list with every record's.
+fn children<T: PartialEq>(
+    rows: &mut Vec<T>,
+    fresh: Vec<T>,
+    mine: impl Fn(&T) -> bool,
+) -> bool {
+    let old: Vec<&T> = rows.iter().filter(|r| mine(r)).collect();
+    if old.len() == fresh.len()
+        && old.iter().zip(&fresh).all(|(a, b)| *a == b)
+    {
+        return false;
+    }
+    rows.retain(|r| !mine(r));
+    rows.extend(fresh);
+    true
+}
+
+/// One record's subform rows, kept in a map by record.
+fn entry<K: std::hash::Hash + Eq, T: PartialEq>(
+    map: &mut HashMap<K, Vec<T>>,
+    mut fresh: HashMap<K, Vec<T>>,
+    key: K,
+) -> bool {
+    let rows = fresh.remove(&key).unwrap_or_default();
+    let old = map.remove(&key).unwrap_or_default();
+    let changed = old != rows;
+    if !rows.is_empty() {
+        map.insert(key, rows);
+    }
+    changed
+}
+
+/// A map by record: all of it, or the one entry for `one`.
+fn keyed<K: std::hash::Hash + Eq, V: PartialEq>(
+    map: &mut HashMap<K, V>,
+    mut fresh: HashMap<K, V>,
+    one: Option<K>,
+) -> bool {
+    let Some(key) = one else {
+        let changed = *map != fresh;
+        *map = fresh;
+        return changed;
+    };
+    let new = fresh.remove(&key);
+    let changed = map.get(&key) != new.as_ref();
+    match new {
+        Some(v) => map.insert(key, v),
+        None => map.remove(&key),
+    };
+    changed
 }

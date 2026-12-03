@@ -12,6 +12,9 @@ use cairn_forms::{DateTime, Form, FormEvents};
 #[form(context = AppContext)]
 pub struct ActivityDraft {
     pub id: Option<i32>,
+    /// The row's version as it was read, 0 for a new one. Not a form
+    /// field: the save sends it back to be checked (Chapter 12).
+    pub version: i32,
     #[field(
         label = "Customer",
         lookup = "customers",
@@ -82,6 +85,7 @@ impl ActivityDraft {
     ) -> Self {
         let mut a = ActivityDraft {
             id: None,
+            version: 0,
             customer,
             contact: None,
             rep: None,
@@ -99,6 +103,7 @@ impl ActivityDraft {
     pub fn line(&self) -> ActivityLine {
         ActivityLine {
             id: self.id,
+            version: self.version,
             customer: self.customer,
             date: self.date,
             activity_type: self.activity_type.clone(),
@@ -118,6 +123,8 @@ impl ActivityDraft {
 #[form(context = AppContext)]
 pub struct ActivityLine {
     pub id: Option<i32>,
+    /// As read; not a form field (Chapter 12).
+    pub version: i32,
     #[field(hidden)]
     pub customer: Option<CustomerId>,
     #[field(label = "Date", width = 140)]
@@ -149,6 +156,7 @@ impl ActivityLine {
     pub fn draft(&self) -> ActivityDraft {
         ActivityDraft {
             id: self.id,
+            version: self.version,
             customer: self.customer,
             contact: self.contact,
             rep: self.rep,
@@ -159,5 +167,21 @@ impl ActivityLine {
             subject: self.subject.clone(),
             details: self.details.clone(),
         }
+    }
+}
+
+impl cairn_forms::Keyed for ActivityLine {
+    fn key(&self) -> Option<i32> {
+        self.id
+    }
+    fn version(&self) -> i32 {
+        self.version
+    }
+    fn set_version(&mut self, v: i32) {
+        self.version = v;
+    }
+    fn forget(&mut self) {
+        self.id = None;
+        self.version = 0;
     }
 }

@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Reconciliation</title>
+<link rel="stylesheet" href="report.css"></head>
+<body>
+<div class="letterhead">
+  <div><img src="logo.svg"><h1>Manufacturer orders</h1></div>
+  <div class="co"><b>{{company}}</b><br>Reconciliation
+    <br>V1 and V2 against the manufacturer</div>
+</div>
+<table class="meta">
+  <tr><td class="k">Manufacturer</td><td>{{manufacturer}}, {{held}} orders</td></tr>
+  <tr><td class="k">Calls logged</td><td>V1 {{v1_calls}}, V2 {{v2_calls}}</td></tr>
+  <tr><td class="k">Sales orders</td><td>{{orders}} placed, {{reconciled}} reconcile</td></tr>
+</table>
+
+{{#if lines}}
+<table class="rows">
+  <thead><tr><th>Shape</th><th class="r">Sales orders</th></tr></thead>
+  <tbody>
+  {{#each shapes}}<tr><td>{{this.[0]}}</td><td class="r">{{this.[1]}}</td></tr>{{/each}}
+  </tbody>
+</table>
+
+<h2 style="margin-top: 14pt">What does not reconcile</h2>
+  <table class="rows">
+    <thead><tr><th>Sales order</th><th>Manufacturer holds</th>
+      <th>Logged</th><th>Why</th></tr></thead>
+    <tbody>
+    {{#each lines}}<tr><td>{{order}}</td>
+      <td>{{#each held}}{{this}}<br>{{/each}}</td>
+      <td>{{#each logged}}{{this}}<br>{{else}}nothing{{/each}}</td>
+      <td>{{#each why}}{{this}}<br>{{/each}}</td></tr>{{/each}}
+    </tbody>
+  </table>
+{{/if}}
+
+<p class="big">{{#if lines}}{{unlogged}} orders nobody logged{{else}}Every order was logged once{{/if}}</p>
+</body></html>

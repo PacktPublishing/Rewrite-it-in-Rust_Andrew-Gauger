@@ -164,3 +164,53 @@ impl Entra {
         })
     }
 }
+
+/// Who answers "who is this?": Entra, or with the `entra-stub` feature
+/// and `CAIRN_AUTH_STUB` set, the development stand-in in `stub.rs`.
+pub enum Provider {
+    Entra(Box<Entra>),
+    #[cfg(feature = "entra-stub")]
+    Stub(crate::stub::EntraStub),
+}
+
+impl From<Entra> for Provider {
+    fn from(entra: Entra) -> Self {
+        Provider::Entra(Box::new(entra))
+    }
+}
+
+impl Provider {
+    /// For the log: which one said who signed in.
+    pub fn name(&self) -> &'static str {
+        match self {
+            Provider::Entra(_) => "Entra",
+            #[cfg(feature = "entra-stub")]
+            Provider::Stub(_) => "the Entra stub",
+        }
+    }
+
+    /// Where to send the browser, the CSRF state, and what to keep.
+    pub fn start(&self) -> (String, CsrfToken, Outbound) {
+        match self {
+            Provider::Entra(e) => {
+                let (url, state, outbound) = e.start();
+                (url.into(), state, outbound)
+            }
+            #[cfg(feature = "entra-stub")]
+            Provider::Stub(s) => s.start(),
+        }
+    }
+
+    /// The person the callback's code names.
+    pub async fn finish(
+        &self,
+        code: String,
+        outbound: Outbound,
+    ) -> Result<SignedIn, Box<dyn std::error::Error>> {
+        match self {
+            Provider::Entra(e) => e.finish(code, outbound).await,
+            #[cfg(feature = "entra-stub")]
+            Provider::Stub(s) => Ok(s.finish(&code)?),
+        }
+    }
+}

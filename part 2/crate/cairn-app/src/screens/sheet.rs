@@ -21,8 +21,26 @@ pub enum SheetOf {
     Rmas,
 }
 
+impl SheetOf {
+    /// The table the sheet lists.
+    pub fn table(self) -> crate::data::Table {
+        use crate::data::Table;
+        match self {
+            SheetOf::Quotes => Table::Quotes,
+            SheetOf::Customers => Table::Customers,
+            SheetOf::Products => Table::Products,
+            SheetOf::Reps => Table::Reps,
+            SheetOf::Activities => Table::Activities,
+            SheetOf::Messages => Table::Messages,
+            SheetOf::Rmas => Table::Rmas,
+        }
+    }
+}
+
 pub struct Sheet {
     of: SheetOf,
+    /// Rows marked as saved but not yet answered by Postgres.
+    pub marked: bool,
     title: &'static str,
     columns: Vec<(String, f32)>,
     rows: Vec<Vec<String>>,
@@ -148,11 +166,25 @@ impl Sheet {
         }
         Sheet {
             of,
+            marked: false,
             title,
             columns,
             rows,
             keys,
             list: ListView::default(),
+        }
+    }
+
+    /// Mark the rows for `pending` keys: a dot before the first cell,
+    /// which reads the same in greyscale print. The row's cells are the
+    /// edited ones; the dot says Postgres hasn't answered yet.
+    pub fn mark_pending(&mut self, pending: &[i32]) {
+        for (row, key) in self.rows.iter_mut().zip(&self.keys) {
+            let hit = key.is_some_and(|k| pending.contains(&k));
+            if let (true, Some(first)) = (hit, row.first_mut()) {
+                *first = format!("\u{2022} {first}");
+                self.marked = true;
+            }
         }
     }
 

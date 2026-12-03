@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.order_number AS \"order!\", m.v1_request_id,\n                  m.correlation_id, m.manufacturer_ref\n             FROM manufacturer_orders m\n             JOIN orders o ON o.id = m.order_id\n            ORDER BY m.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "order!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "order_number"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "v1_request_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "manufacturer_orders",
+            "name": "v1_request_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "correlation_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "manufacturer_orders",
+            "name": "correlation_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "manufacturer_ref",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "manufacturer_orders",
+            "name": "manufacturer_ref"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "8a11180eb9ca8cf63cd387b547acb0b03db5ebfac1c2e46ec6199f8a668981a3"
+}

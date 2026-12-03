@@ -12,6 +12,9 @@ use egui::Ui;
 #[form(context = AppContext)]
 pub struct MessageDraft {
     pub id: Option<i32>,
+    /// The row's version as it was read, 0 for a new one. Not a form
+    /// field: the save sends it back to be checked (Chapter 12).
+    pub version: i32,
     #[field(label = "For", lookup = "reps", required)]
     pub for_rep: Option<RepId>,
     #[field(label = "Received", width = 150)]
@@ -89,6 +92,7 @@ impl Table for MessageDraft {
     fn blank(ctx: &AppContext) -> Self {
         MessageDraft {
             id: None,
+            version: 0,
             for_rep: None,
             received: ctx.now(),
             caller_name: String::new(),

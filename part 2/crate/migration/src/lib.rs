@@ -14,6 +14,7 @@ mod m20261031_000005_returns;
 mod m20261031_000006_users;
 mod m20261031_000007_audit;
 mod m20261031_000008_access;
+mod m20261123_000009_v1_import;
 
 pub struct Migrator;
 
@@ -29,6 +30,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261031_000006_users::Migration),
             Box::new(m20261031_000007_audit::Migration),
             Box::new(m20261031_000008_access::Migration),
+            Box::new(m20261123_000009_v1_import::Migration),
         ]
     }
 }

@@ -14,6 +14,9 @@ use rust_decimal::Decimal;
 #[form(context = AppContext)]
 pub struct QuoteDraft {
     pub id: Option<QuoteId>,
+    /// The row's version as it was read, 0 for a new one. Not a form
+    /// field: the save sends it back to be checked (Chapter 12).
+    pub version: i32,
     #[field(label = "Quote #", read_only)]
     pub number: String,
     #[field(label = "Quote Date", required)]
@@ -78,6 +81,9 @@ impl FormEvents for QuoteDraft {}
 #[derive(Debug, Clone, PartialEq, Form)]
 #[form(context = AppContext)]
 pub struct QuoteLineDraft {
+    pub id: Option<i32>,
+    /// The row's version as read, 0 for a new one. Not a form field.
+    pub version: i32,
     #[field(
         label = "Product",
         lookup = "products",
@@ -136,6 +142,8 @@ impl QuoteLineDraft {
 
     pub fn blank() -> Self {
         QuoteLineDraft {
+            id: None,
+            version: 0,
             product: None,
             description: String::new(),
             quantity: 1,
@@ -155,6 +163,7 @@ impl QuoteDraft {
     ) -> Self {
         let mut q = QuoteDraft {
             id: None,
+            version: 0,
             number: "(New)".into(),
             date: ctx.today,
             valid_until: Some(ctx.today.add_days(30)),
@@ -188,5 +197,21 @@ pub fn line_doc(
         quantity,
         unit_price,
         discount,
+    }
+}
+
+impl cairn_forms::Keyed for QuoteLineDraft {
+    fn key(&self) -> Option<i32> {
+        self.id
+    }
+    fn version(&self) -> i32 {
+        self.version
+    }
+    fn set_version(&mut self, v: i32) {
+        self.version = v;
+    }
+    fn forget(&mut self) {
+        self.id = None;
+        self.version = 0;
     }
 }

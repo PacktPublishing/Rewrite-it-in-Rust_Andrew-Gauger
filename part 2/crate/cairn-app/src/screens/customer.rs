@@ -3,13 +3,17 @@
 //! the document on a double-click.
 
 use super::{buttons, date_text, nav_bar, save_key, Screen};
-use crate::context::{AppContext, Command, Saved, Target};
+use crate::conflict::{Rows, Settle, Settling};
+use crate::context::{
+    AppContext, Command, Gone, Saved, Target, Touched,
+};
+use crate::data::Snapshot;
 use crate::forms::*;
 use crate::screens::sheet::SheetOf;
 use cairn_core::{CustomerId, OrderId, QuoteId};
 use cairn_forms::{
-    find_box, money, widgets, Datasheet, ListColumn, ListView,
-    RecordForm,
+    find_box, money, three_way, widgets, Datasheet, ListColumn,
+    ListView, RecordForm,
 };
 use egui::Ui;
 use rust_decimal::Decimal;
@@ -342,12 +346,125 @@ impl Screen for CustomerScreen {
             self.tab = Tab::Activities;
             return None;
         }
+        // What the rep changed, read before the form's save takes the
+        // draft as the new original.
+        let touched = Touched {
+            header: self.form.edited(),
+            contacts: self
+                .contacts
+                .edited()
+                .filter_map(|c| c.id.map(|k| k.0))
+                .collect(),
+            activities: self
+                .activities
+                .edited()
+                .filter_map(|a| a.id)
+                .collect(),
+            ..Touched::default()
+        };
         self.form.try_save(ui)?;
         Some(Saved::Customer {
-            customer: self.form.draft.clone(),
+            customer: Box::new(self.form.draft.clone()),
             contacts: self.contacts.records().cloned().collect(),
             activities: self.activities.records().cloned().collect(),
+            removed_contacts: self
+                .contacts
+                .deleted
+                .iter()
+                .filter_map(|c| {
+                    c.id.map(|k| Gone {
+                        id: k.0,
+                        version: c.version,
+                    })
+                })
+                .collect(),
+            removed_activities: self
+                .activities
+                .deleted
+                .iter()
+                .filter_map(|a| {
+                    a.id.map(|id| Gone {
+                        id,
+                        version: a.version,
+                    })
+                })
+                .collect(),
+            touched: Some(touched),
         })
+    }
+
+    fn not_saved(&mut self) {
+        self.form.refused_save();
+        self.pending = None;
+    }
+
+    fn settle(
+        &mut self,
+        mine: &Saved,
+        theirs: &Snapshot,
+    ) -> Option<Box<dyn Settle>> {
+        let key = self.form.draft.id?;
+        let other =
+            theirs.customers.iter().find(|c| c.id == Some(key))?;
+        self.form.refused_save();
+        self.pending = None;
+        let merge =
+            three_way(self.form.as_read(), &self.form.draft, other);
+        let contacts = Rows::compare(
+            "Contact",
+            &self.contacts,
+            theirs
+                .contacts
+                .iter()
+                .filter(|c| c.customer == Some(key))
+                .cloned()
+                .collect(),
+            |c| format!("{} {}", c.first_name, c.last_name),
+        );
+        let activities = Rows::compare(
+            "Activity",
+            &self.activities,
+            theirs
+                .activities
+                .iter()
+                .filter(|a| a.customer == Some(key))
+                .map(|a| a.line())
+                .collect(),
+            |a| a.subject.clone(),
+        );
+        let header_edited = match mine {
+            Saved::Customer { touched, .. } => {
+                touched.as_ref().is_none_or(|t| t.header)
+            }
+            _ => true,
+        };
+        let (c, a) = (contacts.clone(), activities.clone());
+        Some(Box::new(
+            Settling::new("Customer", merge, move |header| {
+                let (contacts, removed_contacts, wrote_contacts) =
+                    c.result();
+                let (
+                    activities,
+                    removed_activities,
+                    wrote_activities,
+                ) = a.result();
+                Saved::Customer {
+                    customer: Box::new(header),
+                    contacts,
+                    activities,
+                    removed_contacts,
+                    removed_activities,
+                    touched: Some(Touched {
+                        header: header_edited,
+                        contacts: wrote_contacts,
+                        activities: wrote_activities,
+                        ..Touched::default()
+                    }),
+                }
+            })
+            .with_section(contacts)
+            .with_section(activities),
+        ))
     }
 
     fn saved(&mut self, key: i32, ctx: &AppContext) {

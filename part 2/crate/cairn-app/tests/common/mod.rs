@@ -2,8 +2,14 @@
 
 #![allow(dead_code)]
 
+pub mod rep;
+
+use cairn_app::app::CairnApp;
 use cairn_app::context::AppContext;
-use cairn_app::data::Snapshot;
+use cairn_app::data::{Clock, Snapshot};
+
+/// The day the test snapshots' clock is stopped at.
+pub const TODAY: &str = "11/23/2026 9:00 AM";
 use cairn_app::forms::{
     ContactDraft, CustomerDraft, MessageDraft, OrderDraft,
     OrderLineDraft, ProductDraft, RepDraft,
@@ -13,11 +19,15 @@ use cairn_core::{
     OrderStatus, ProductId, RepId,
 };
 use cairn_forms::DateTime;
+use egui_kittest::kittest::{by, Queryable};
+use egui_kittest::Harness;
 use rust_decimal::Decimal;
+use std::time::{Duration, Instant};
 
 pub fn rep(id: i32, first: &str, last: &str) -> RepDraft {
     RepDraft {
         id: Some(RepId(id)),
+        version: 1,
         first_name: first.into(),
         last_name: last.into(),
         title: String::new(),
@@ -38,6 +48,7 @@ pub fn customer(
 ) -> CustomerDraft {
     CustomerDraft {
         id: Some(CustomerId(id)),
+        version: 1,
         company_name: name.into(),
         industry: String::new(),
         status: CustomerStatus::Active,
@@ -70,6 +81,7 @@ pub fn contact(
 ) -> ContactDraft {
     ContactDraft {
         id: Some(ContactId(id)),
+        version: 1,
         customer: Some(CustomerId(customer)),
         first_name: first.into(),
         last_name: last.into(),
@@ -83,8 +95,15 @@ pub fn contact(
 }
 
 pub fn context() -> AppContext {
+    AppContext::new(snapshot())
+}
+
+pub fn snapshot() -> Snapshot {
     let mut data = Snapshot {
         role: "test".into(),
+        // A stopped clock: a new row's date (a payment's, say) is the
+        // same whichever day the tests run, so the snapshots are too.
+        clock: Some(Clock::fixed(TODAY.parse().unwrap())),
         ..Snapshot::default()
     };
     data.company.company_name = "Cairn Systems".into();
@@ -105,6 +124,7 @@ pub fn context() -> AppContext {
     ];
     data.messages = vec![MessageDraft {
         id: Some(1),
+        version: 1,
         for_rep: Some(RepId(12)),
         received: "10/30/2026 9:15 AM".parse::<DateTime>().unwrap(),
         caller_name: "Ana Ruiz".into(),
@@ -130,6 +150,8 @@ pub fn context() -> AppContext {
         data.order_lines.insert(
             OrderId(id),
             vec![OrderLineDraft {
+                id: None,
+                version: 0,
                 product: Some(ProductId(11)),
                 description: String::new(),
                 quantity: qty,
@@ -139,7 +161,7 @@ pub fn context() -> AppContext {
             }],
         );
     }
-    AppContext::new(data)
+    data
 }
 
 pub fn product(
@@ -150,6 +172,7 @@ pub fn product(
 ) -> ProductDraft {
     ProductDraft {
         id: Some(ProductId(id)),
+        version: 1,
         sku: sku.into(),
         name: name.into(),
         category: "Sensor".into(),
@@ -170,6 +193,7 @@ pub fn order(
 ) -> OrderDraft {
     OrderDraft {
         id: Some(OrderId(id)),
+        version: 1,
         number: number.into(),
         date: Date::new(2026, 10, id as u32).unwrap(),
         required: None,
@@ -186,4 +210,26 @@ pub fn order(
         tracking: String::new(),
         notes: String::new(),
     }
+}
+
+/// Frames, 60 a second, until `what` is on screen.
+pub fn until(h: &mut Harness<'_, CairnApp>, what: &str) -> Duration {
+    let start = Instant::now();
+    let shown = |h: &Harness<'_, CairnApp>| {
+        h.root()
+            .query_all(by().predicate(|n| {
+                let has = |t: Option<String>| {
+                    t.is_some_and(|t| t.contains(what))
+                };
+                has(n.label()) || has(n.value())
+            }))
+            .next()
+            .is_some()
+    };
+    while !shown(h) {
+        assert!(start.elapsed() < Duration::from_secs(10), "{what}");
+        std::thread::sleep(Duration::from_millis(16));
+        h.step();
+    }
+    start.elapsed()
 }

@@ -100,6 +100,9 @@ struct Edit {
 pub struct RecordForm<T: Form> {
     id: Id,
     original: T,
+    /// The record as read or last saved. Unlike `original`, a save
+    /// that is refused doesn't move it: a conflict compares against it.
+    read: T,
     pub draft: T,
     is_new: bool,
     inserted: bool,
@@ -127,6 +130,7 @@ impl<T: FormEvents> RecordForm<T> {
         let mut form = RecordForm {
             id: Id::unique(id_salt),
             original: record.clone(),
+            read: record.clone(),
             draft: record,
             is_new: false,
             inserted: false,
@@ -140,6 +144,7 @@ impl<T: FormEvents> RecordForm<T> {
         };
         let cmds = form.draft.on_current(ctx);
         form.original = form.draft.clone();
+        form.read = form.draft.clone();
         form.commands.extend(cmds);
         form
     }
@@ -150,6 +155,7 @@ impl<T: FormEvents> RecordForm<T> {
         RecordForm {
             id: Id::unique(id_salt),
             original: blank.clone(),
+            read: blank.clone(),
             draft: blank,
             is_new: true,
             inserted: false,
@@ -175,6 +181,28 @@ impl<T: FormEvents> RecordForm<T> {
     pub fn is_dirty(&self) -> bool {
         self.draft != self.original
             || self.bad_text.iter().any(Option::is_some)
+    }
+
+    /// The record as it was read or last saved, and whether the rep has
+    /// changed it since (the form's draft against that copy).
+    pub fn original(&self) -> &T {
+        &self.original
+    }
+
+    /// The record as the rep read it, for a conflict's three-way
+    /// comparison.
+    pub fn as_read(&self) -> &T {
+        &self.read
+    }
+
+    /// A save was refused: the form isn't saved, so it is dirty again
+    /// against the record as read.
+    pub fn refused_save(&mut self) {
+        self.original = self.read.clone();
+    }
+
+    pub fn edited(&self) -> bool {
+        self.draft != self.original
     }
 
     pub fn undo_record(&mut self) {
@@ -261,6 +289,7 @@ impl<T: FormEvents> RecordForm<T> {
     /// The record as saved: the form is clean again.
     pub fn saved(&mut self, record: T) {
         self.original = record.clone();
+        self.read = record.clone();
         self.draft = record;
         self.is_new = false;
     }

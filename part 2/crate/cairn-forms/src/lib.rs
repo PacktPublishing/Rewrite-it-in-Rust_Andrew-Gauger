@@ -15,6 +15,9 @@ pub mod datasheet;
 pub mod field;
 pub mod list;
 pub mod lookup;
+pub mod lookup_index;
+pub mod lookup_trigram;
+pub mod merge;
 pub mod record;
 pub mod report;
 pub mod widgets;
@@ -26,6 +29,12 @@ pub use field::{
 };
 pub use list::{ListColumn, ListView};
 pub use lookup::{find_box, LookupList, LookupRow};
+pub use lookup_index::LookupIndex;
+pub use lookup_trigram::{Profile, Stats, TrigramIndex};
+pub use merge::{
+    merge_rows, same_fields, three_way, Ask, Keyed, Merge, Question,
+    RowsMerge, Section, Settled, Side,
+};
 pub use record::{
     Cmd, Form, FormContext, FormEvents, Nav, RecordForm,
 };

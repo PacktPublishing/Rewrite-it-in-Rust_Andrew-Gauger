@@ -6,7 +6,10 @@
 //! restart.
 
 pub mod config;
+pub mod desktop;
 pub mod entra;
 pub mod server;
 pub mod session;
+#[cfg(feature = "entra-stub")]
+pub mod stub;
 pub mod token;

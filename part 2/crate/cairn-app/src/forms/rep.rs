@@ -12,6 +12,9 @@ use cairn_forms::{Form, FormEvents};
 #[form(context = AppContext)]
 pub struct RepDraft {
     pub id: Option<RepId>,
+    /// The row's version as it was read, 0 for a new one. Not a form
+    /// field: the save sends it back to be checked (Chapter 12).
+    pub version: i32,
     #[field(label = "First Name", required)]
     pub first_name: String,
     #[field(label = "Last Name", required)]
@@ -57,6 +60,7 @@ impl Table for RepDraft {
     fn blank(_: &AppContext) -> Self {
         RepDraft {
             id: None,
+            version: 0,
             first_name: String::new(),
             last_name: String::new(),
             title: String::new(),

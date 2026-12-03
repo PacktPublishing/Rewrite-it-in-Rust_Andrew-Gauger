@@ -8,7 +8,7 @@ use cairn_app::screens::document::QuoteScreen;
 use cairn_app::screens::Screen;
 use cairn_core::{ContactId, CustomerId, ProductId, RepId};
 use cairn_forms::Form;
-use common::context;
+use common::{context, product, snapshot};
 use egui::accesskit::Role;
 use egui::Key;
 use egui_kittest::kittest::{by, Queryable};
@@ -166,13 +166,21 @@ fn focused_label(h: &Harness<'_, QuoteScreen>) -> String {
 
 #[test]
 fn a_whole_quote_line_goes_in_without_the_mouse() {
-    let ctx = context();
+    // The opening's product, at V1's price.
+    let mut data = snapshot();
+    data.products.push(product(
+        13,
+        "CS-AQ500",
+        "Indoor Air Quality Sensor (CO2 / VOC / PM2.5)",
+        29900,
+    ));
+    let ctx = AppContext::new(data);
     let mut h = harness(&ctx);
     // The blank row's Product cell. Column headers name the cells.
     field(&h, "Product").focus();
     h.run();
-    type_here(&mut h, "th05");
-    press(&mut h, Key::Enter); // pick CS-TH050
+    type_here(&mut h, "CS-AQ");
+    press(&mut h, Key::Tab); // take the first match, CS-AQ500
     assert_eq!(focused_label(&h), "Description");
     press(&mut h, Key::Tab);
     assert_eq!(focused_label(&h), "Qty");
@@ -185,20 +193,23 @@ fn a_whole_quote_line_goes_in_without_the_mouse() {
 
     let lines: Vec<_> = h.state().lines.records().cloned().collect();
     assert_eq!(lines.len(), 1);
-    assert_eq!(lines[0].product, Some(ProductId(11)));
+    assert_eq!(lines[0].product, Some(ProductId(13)));
     assert_eq!(lines[0].quantity, 12);
-    assert_eq!(lines[0].unit_price, Decimal::new(7900, 2));
+    assert_eq!(lines[0].unit_price, Decimal::new(29900, 2));
     assert!((lines[0].discount - 0.05).abs() < 1e-12);
     assert_eq!(
         cairn_core::line_total(&lines[0].doc_line()),
-        Decimal::new(90060, 2)
+        Decimal::new(340860, 2)
     );
     assert_eq!(focused_label(&h), "Product");
 
     // The description was left blank, so it shows what will print: the
     // product's name (R02).
     let blank = lines[0].placeholder(1, &ctx);
-    assert_eq!(blank.as_deref(), Some("Temperature/Humidity Sensor"));
+    assert_eq!(
+        blank.as_deref(),
+        Some("Indoor Air Quality Sensor (CO2 / VOC / PM2.5)")
+    );
 
     // Up goes back to the line just entered, same column.
     press(&mut h, Key::ArrowUp);
@@ -208,5 +219,5 @@ fn a_whole_quote_line_goes_in_without_the_mouse() {
         .next()
         .unwrap()
         .value();
-    assert_eq!(product.as_deref(), Some("CS-TH050"));
+    assert_eq!(product.as_deref(), Some("CS-AQ500"));
 }

@@ -15,6 +15,9 @@ use rust_decimal::Decimal;
 #[form(context = AppContext)]
 pub struct OrderDraft {
     pub id: Option<OrderId>,
+    /// The row's version as it was read, 0 for a new one. Not a form
+    /// field: the save sends it back to be checked (Chapter 12).
+    pub version: i32,
     #[field(label = "Order #", read_only)]
     pub number: String,
     #[field(label = "Order Date")]
@@ -93,6 +96,7 @@ impl OrderDraft {
     ) -> Self {
         let mut o = OrderDraft {
             id: None,
+            version: 0,
             number: "(New)".into(),
             date: ctx.today,
             required: None,
@@ -117,6 +121,9 @@ impl OrderDraft {
 #[derive(Debug, Clone, PartialEq, Form)]
 #[form(context = AppContext)]
 pub struct OrderLineDraft {
+    pub id: Option<i32>,
+    /// The row's version as read, 0 for a new one. Not a form field.
+    pub version: i32,
     #[field(
         label = "Product",
         lookup = "products",
@@ -167,6 +174,8 @@ impl FormEvents for OrderLineDraft {}
 impl OrderLineDraft {
     pub fn blank() -> Self {
         OrderLineDraft {
+            id: None,
+            version: 0,
             product: None,
             description: String::new(),
             quantity: 1,
@@ -191,6 +200,8 @@ impl OrderLineDraft {
 #[form(context = AppContext)]
 pub struct PaymentDraft {
     pub id: Option<PaymentId>,
+    /// The row's version as read, 0 for a new one. Not a form field.
+    pub version: i32,
     #[field(label = "Date", width = 90)]
     pub date: Date,
     #[field(label = "Amount", money, width = 90)]
@@ -215,6 +226,7 @@ impl PaymentDraft {
     pub fn blank(today: Date) -> Self {
         PaymentDraft {
             id: None,
+            version: 0,
             date: today,
             amount: Decimal::ZERO,
             method: String::new(),
@@ -222,5 +234,37 @@ impl PaymentDraft {
             received_by: None,
             notes: String::new(),
         }
+    }
+}
+
+impl cairn_forms::Keyed for OrderLineDraft {
+    fn key(&self) -> Option<i32> {
+        self.id
+    }
+    fn version(&self) -> i32 {
+        self.version
+    }
+    fn set_version(&mut self, v: i32) {
+        self.version = v;
+    }
+    fn forget(&mut self) {
+        self.id = None;
+        self.version = 0;
+    }
+}
+
+impl cairn_forms::Keyed for PaymentDraft {
+    fn key(&self) -> Option<i32> {
+        self.id.map(|k| k.0)
+    }
+    fn version(&self) -> i32 {
+        self.version
+    }
+    fn set_version(&mut self, v: i32) {
+        self.version = v;
+    }
+    fn forget(&mut self) {
+        self.id = None;
+        self.version = 0;
     }
 }

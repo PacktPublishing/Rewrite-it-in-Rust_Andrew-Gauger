@@ -7,14 +7,19 @@
 
 use cairn_app::app::CairnApp;
 use cairn_app::context::{AppContext, Target};
-use cairn_app::data;
+use cairn_app::data::{self, Clock};
 use cairn_app::screens::sheet::SheetOf;
 use egui_kittest::{Harness, SnapshotResults};
+
+/// The day the snapshots were taken. The main menu lists the
+/// follow-ups due in the next 7 days, and new rows default to today.
+const TODAY: &str = "11/1/2026 8:28 AM";
 
 fn app(target: Target) -> CairnApp {
     let url = std::env::var("CAIRN_DATABASE_URL")
         .unwrap_or_else(|_| data::DEV_DATABASE_URL.into());
-    let snapshot = data::load(&url).expect("dev database");
+    let mut snapshot = data::load(&url).expect("dev database");
+    snapshot.clock = Some(Clock::fixed(TODAY.parse().unwrap()));
     let mut app = CairnApp::new(AppContext::new(snapshot));
     app.open(target);
     app

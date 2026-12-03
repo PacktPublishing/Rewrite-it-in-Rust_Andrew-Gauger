@@ -91,7 +91,7 @@ These parts copy the way such files are really built. They are the problems the 
 
 | What | Where | The problem |
 |---|---|---|
-| Sign-in | `Users` table, `LoginCheck` (CairnForms) | Passwords are stored and compared as plain text. The SQL is built by pasting in what was typed, so the password `x' OR '1'='1` signs in as the first active user. In the history database, three reps who left still have active accounts, and the shared `sales` and `temp` logins still work. |
+| Sign-in | `Users` table, `LoginCheck` (CairnForms) | Passwords are stored and compared as plain text. The SQL is built by pasting in what was typed, so the password `x' OR '1'='1` signs in as the first active user. In the history database, three reps who left still have active accounts, and the three shared logins, `admin`, `sales` and `temp`, still work. |
 | RMA routing | `qryRMARouting` | One saved query of eight nested `IIf` calls. The **Bench Test** branch can never be reached: an earlier branch already catches everything it would. A return whose order isn't in the file gets a blank *days in service*, every comparison becomes Null, and it falls through to **Customer Pays Repair**. |
 | Returns table | `RMAs` | No relationships to Orders, Products or Customers, so it can hold order numbers that don't exist |
 | Qualified leads | `qryQualifiedLeads` | A rule someone decided once: a Prospect with an open quote of $5,000+, or two touches in 90 days in one of three industries, and a Director or Manager on file. An existing customer buying more never counts, and neither does a small business whose contact is the owner. |
@@ -167,7 +167,7 @@ Any manual changes you make to the forms or reports in Design View are overwritt
 - 19,000 quotes, with about 53% won and the rest declined or expired.
 - 13,500 orders, 17,000 payments, 68,000 CRM activities and 4,600 phone messages.
 - Recent orders are realistically still open, in production or awaiting payment. There is about $7.7M in open receivables.
-- 17 sign-ins, with plain-text passwords. Three belong to reps who left and still work; there are also shared `sales` and `temp` logins.
+- 17 sign-ins, with plain-text passwords. Three belong to reps who left and still work; three more, `admin`, `sales` and `temp`, belong to no rep and are shared.
 - 772 returns (RMAs), 29 of them for orders that aren't in the file.
 - 9,054 calls to the manufacturer's order API since it went live in March 2019. On 246 orders the first attempt failed. Some of those timed out *after* the manufacturer had taken the order, so the retry ordered the hardware a second time, and Access only recorded one manufacturer number. You can see the gaps in the MFR- numbers.
 
