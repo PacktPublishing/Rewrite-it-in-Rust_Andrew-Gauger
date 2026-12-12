@@ -28,6 +28,13 @@ add the rest of the workspace.
   MemManage. The handler logs the address and the stacked PC, marks the
   domain failed, masks its interrupt, and resumes the call at `c_abort`,
   which returns `Err(Failed)` to the kernel.
+- **A restart behind a circuit breaker (`src/breaker.rs`).** A failed
+  radio comes back after 2 s, then 4, 8, 16, and 32 s if it keeps
+  failing. The restart zeroes the radio's region, as at boot, and
+  unmasks its interrupt. After five failures in a row the breaker opens,
+  and the kernel tries once an hour, since each restart spends battery.
+  Ten minutes up without a fault resets the count. Only the radio
+  restarts so far.
 - **Three tasks and three interrupts.** `sensor` (fence: sensor, nmea,
   ringlog), `radio` (radio, ota, ringlog: `radio_poll` calls
   `ota_handle` and `ringlog_pop` itself), and `power`. V1's USART2,
@@ -46,5 +53,6 @@ add the rest of the workspace.
 
 V1's frames every 10 s with valid CRCs, and D1 refused at the first
 byte past `rx_buf`, with `ota_state` intact and the other tasks
-running. The captures are Chapter 16's `outputs/d1-fault-dump.txt`
-and `outputs/d1-escalated.txt`.
+running, and the restart's backoff and breaker against D1 sent six
+times. The captures are Chapter 16's `outputs/d1-fault-dump.txt`,
+`outputs/d1-escalated.txt`, and `outputs/d1-restart-breaker.txt`.

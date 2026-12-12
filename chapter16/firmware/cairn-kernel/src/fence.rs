@@ -86,12 +86,33 @@ fn rasr(r: &Region, open: bool) -> u32 {
     XN | ap | NORMAL | size | 1
 }
 
+fn zero(r: &Region) {
+    for a in (r.base..r.base + r.size).step_by(4) {
+        unsafe { (a as *mut u32).write_volatile(0) };
+    }
+}
+
 /// Zeroes V1's data. Call once, before any C runs.
 pub fn zero_v1_ram() {
-    for r in &REGIONS {
-        for a in (r.base..r.base + r.size).step_by(4) {
-            unsafe { (a as *mut u32).write_volatile(0) };
+    REGIONS.iter().for_each(zero);
+}
+
+/// Brings a failed domain back as it was at boot: zeroes `regions`,
+/// clears the failure, and unmasks the domain's interrupt.
+pub fn restart(d: &Domain, regions: Regions) {
+    cortex_m::interrupt::free(|_| {
+        let prev = OPEN.load(Ordering::Relaxed);
+        apply(prev | regions); // the kernel writes them too
+        for (i, r) in REGIONS.iter().enumerate() {
+            if regions & 1 << i != 0 {
+                zero(r);
+            }
         }
+        apply(prev);
+        FAILED.fetch_and(!(1 << d.bit), Ordering::Relaxed);
+    });
+    if let Some(irq) = d.irq {
+        unsafe { NVIC::unmask(irq) };
     }
 }
 

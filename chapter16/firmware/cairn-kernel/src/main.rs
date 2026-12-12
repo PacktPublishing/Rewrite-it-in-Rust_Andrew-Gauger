@@ -6,9 +6,11 @@
 #![no_main]
 
 mod board;
+mod breaker;
 mod fence;
 mod v1;
 
+use breaker::Breaker;
 use defmt::{info, warn};
 use embassy_executor::Spawner;
 use embassy_stm32::interrupt;
@@ -80,19 +82,36 @@ async fn sensor() {
 }
 
 /// Update messages in, frames out. `radio_poll` calls `ota_handle`
-/// and `ringlog_pop` itself, so its fence opens theirs too.
+/// and `ringlog_pop` itself, so its fence opens theirs too. After a
+/// fault, the radio restarts on the breaker's schedule.
 #[embassy_executor::task]
 async fn radio() {
     let open = fence::RADIO | fence::OTA | fence::LOG;
-    while call_c(&RADIO, open, v1::radio_poll).is_ok() {
-        Timer::after_millis(5).await;
+    let mut breaker = Breaker::new();
+    loop {
+        while call_c(&RADIO, open, v1::radio_poll).is_ok() {
+            Timer::after_millis(5).await;
+        }
+        let ota = unsafe { &v1::ota_state };
+        warn!(
+            "radio: stopped. ota_state: write_addr={=u32:#010x} \
+             received={=u32} active={=u32}",
+            ota.write_addr, ota.received, ota.active
+        );
+        let (wait, tripped) = breaker.failed();
+        if tripped {
+            warn!("radio: breaker open, one try per hour");
+        }
+        warn!(
+            "radio: failure {=u32}, restart in {=u64}s",
+            breaker.failures(),
+            wait.as_secs()
+        );
+        Timer::after(wait).await;
+        fence::restart(&RADIO, fence::RADIO);
+        breaker.restarted();
+        info!("radio: restarted");
     }
-    let ota = unsafe { &v1::ota_state };
-    warn!(
-        "radio: stopped. ota_state: write_addr={=u32:#010x} \
-         received={=u32} active={=u32}",
-        ota.write_addr, ota.received, ota.active
-    );
 }
 
 #[embassy_executor::task]
