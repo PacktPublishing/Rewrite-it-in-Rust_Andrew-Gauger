@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="362" viewBox="0 0 760 362" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#222" stroke-width="2"/></pattern></defs>
+<rect width="760" height="362" fill="#fff"/>
+<text x="150.0" y="30.0" font-size="13" text-anchor="start" fill="#222" font-weight="bold">1. After the D1 transfer, before E</text>
+<text x="138.0" y="64.0" font-size="12" text-anchor="end" fill="#222" font-weight="bold">app slot</text>
+<text x="138.0" y="79.0" font-size="10" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">0x08000000</text>
+<rect x="150.0" y="46.0" width="560.0" height="28.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="150.0" y="46.0" width="85.9" height="28.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<text x="193.0" y="64.0" font-size="11" text-anchor="middle" fill="#222">V1</text>
+<text x="138.0" y="114.0" font-size="12" text-anchor="end" fill="#222" font-weight="bold">staging</text>
+<text x="138.0" y="129.0" font-size="10" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">0x08080000</text>
+<rect x="150.0" y="96.0" width="560.0" height="28.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="220.0" y="96.0" width="85.9" height="28.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<text x="263.0" y="114.0" font-size="11" text-anchor="middle" fill="#222">the image</text>
+<path d="M150,134 v6 H220.0 v-6" fill="none" stroke="#222" stroke-width="1"/>
+<text x="185.0" y="152.0" font-size="11" text-anchor="middle" fill="#52514e">16 KB, still erased</text>
+<text x="710.0" y="156.0" font-size="10" text-anchor="end" fill="#52514e">staging is 128 KB</text>
+<text x="150.0" y="206.0" font-size="13" text-anchor="start" fill="#222" font-weight="bold">2. After E: copy staging's first 20,112 bytes over the app slot</text>
+<text x="138.0" y="240.0" font-size="12" text-anchor="end" fill="#222" font-weight="bold">app slot</text>
+<text x="138.0" y="255.0" font-size="10" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">0x08000000</text>
+<rect x="150.0" y="222.0" width="560.0" height="28.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="150.0" y="222.0" width="85.9" height="28.0" rx="0" fill="url(#hatch)" stroke="#222" stroke-width="1.2"/>
+<text x="243.9" y="241.0" font-size="11" text-anchor="start" fill="#222">erased: 0xFF, no vector table</text>
+<text x="138.0" y="290.0" font-size="12" text-anchor="end" fill="#222" font-weight="bold">staging</text>
+<text x="138.0" y="305.0" font-size="10" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">0x08080000</text>
+<rect x="150.0" y="272.0" width="560.0" height="28.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="220.0" y="272.0" width="85.9" height="28.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<text x="263.0" y="290.0" font-size="11" text-anchor="middle" fill="#222">the image</text>
+<text x="150.0" y="330.0" font-size="12" text-anchor="start" fill="#222">write_addr started at 0x08084000, so the image went 16 KB in.</text>
+<text x="150.0" y="348.0" font-size="12" text-anchor="start" fill="#222">received was right, so E copied from the start of staging, which was blank.</text>
+</svg>

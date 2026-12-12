@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="268" viewBox="0 0 760 268" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#222" stroke-width="2"/></pattern></defs>
+<rect width="760" height="268" fill="#fff"/>
+<text x="30.0" y="26.0" font-size="14" text-anchor="start" fill="#222" font-weight="bold">An MMU: a page table per task</text>
+<rect x="40.0" y="46.0" width="110.0" height="24.0" rx="0" fill="#ecebe8" stroke="#222" stroke-width="1.2"/>
+<text x="95.0" y="62.0" font-size="11" text-anchor="middle" fill="#222">page 0</text>
+<rect x="40.0" y="76.0" width="110.0" height="24.0" rx="0" fill="#ecebe8" stroke="#222" stroke-width="1.2"/>
+<text x="95.0" y="92.0" font-size="11" text-anchor="middle" fill="#222">page 1</text>
+<rect x="40.0" y="106.0" width="110.0" height="24.0" rx="0" fill="#ecebe8" stroke="#222" stroke-width="1.2"/>
+<text x="95.0" y="122.0" font-size="11" text-anchor="middle" fill="#222">page 2</text>
+<rect x="40.0" y="136.0" width="110.0" height="24.0" rx="0" fill="#ecebe8" stroke="#222" stroke-width="1.2"/>
+<text x="95.0" y="152.0" font-size="11" text-anchor="middle" fill="#222">page 3</text>
+<rect x="40.0" y="166.0" width="110.0" height="24.0" rx="0" fill="#ecebe8" stroke="#222" stroke-width="1.2"/>
+<text x="95.0" y="182.0" font-size="11" text-anchor="middle" fill="#222">page 4</text>
+<rect x="250.0" y="46.0" width="110.0" height="150.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="256.0" y="122.0" width="98.0" height="18.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<path d="M150,58 C200,58 200,131 256,131" fill="none" stroke="#222" stroke-width="1" marker-end="url(#a)"/>
+<rect x="256.0" y="50.0" width="98.0" height="18.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<path d="M150,88 C200,88 200,59 256,59" fill="none" stroke="#222" stroke-width="1" marker-end="url(#a)"/>
+<rect x="256.0" y="170.0" width="98.0" height="18.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<path d="M150,118 C200,118 200,179 256,179" fill="none" stroke="#222" stroke-width="1" marker-end="url(#a)"/>
+<rect x="256.0" y="74.0" width="98.0" height="18.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<path d="M150,148 C200,148 200,83 256,83" fill="none" stroke="#222" stroke-width="1" marker-end="url(#a)"/>
+<rect x="256.0" y="146.0" width="98.0" height="18.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<path d="M150,178 C200,178 200,155 256,155" fill="none" stroke="#222" stroke-width="1" marker-end="url(#a)"/>
+<text x="95.0" y="212.0" font-size="11" text-anchor="middle" fill="#52514e">virtual</text>
+<text x="305.0" y="212.0" font-size="11" text-anchor="middle" fill="#52514e">physical</text>
+<text x="30.0" y="238.0" font-size="11.5" text-anchor="start" fill="#222">Every address is translated, and each</text>
+<text x="30.0" y="254.0" font-size="11.5" text-anchor="start" fill="#222">task can see only its own pages.</text>
+<text x="420.0" y="26.0" font-size="14" text-anchor="start" fill="#222" font-weight="bold">The MPU: 8 regions, no translation</text>
+<rect x="460.0" y="46.0" width="40.0" height="150.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<text x="480.0" y="212.0" font-size="11" text-anchor="middle" fill="#52514e">physical</text>
+<rect x="464.0" y="50.0" width="32.0" height="40.0" rx="0" fill="#8a8a86" stroke="#222" stroke-width="1.2"/>
+<line x1="500.0" y1="70.0" x2="520.0" y2="70.0" stroke="#222" stroke-width="0.8"/>
+<text x="524.0" y="74.0" font-size="10.5" text-anchor="start" fill="#222">region 0</text>
+<rect x="464.0" y="94.0" width="32.0" height="22.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<line x1="500.0" y1="105.0" x2="520.0" y2="105.0" stroke="#222" stroke-width="0.8"/>
+<text x="524.0" y="109.0" font-size="10.5" text-anchor="start" fill="#222">region 1</text>
+<rect x="464.0" y="120.0" width="32.0" height="10.0" rx="0" fill="#8a8a86" stroke="#222" stroke-width="1.2"/>
+<line x1="500.0" y1="125.0" x2="520.0" y2="125.0" stroke="#222" stroke-width="0.8"/>
+<text x="524.0" y="129.0" font-size="10.5" text-anchor="start" fill="#222">region 2</text>
+<rect x="464.0" y="134.0" width="32.0" height="10.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<line x1="500.0" y1="139.0" x2="520.0" y2="139.0" stroke="#222" stroke-width="0.8"/>
+<text x="524.0" y="143.0" font-size="10.5" text-anchor="start" fill="#222">region 3</text>
+<rect x="464.0" y="148.0" width="32.0" height="30.0" rx="0" fill="#8a8a86" stroke="#222" stroke-width="1.2"/>
+<line x1="500.0" y1="163.0" x2="520.0" y2="163.0" stroke="#222" stroke-width="0.8"/>
+<text x="524.0" y="167.0" font-size="10.5" text-anchor="start" fill="#222">region 4</text>
+<rect x="464.0" y="182.0" width="32.0" height="8.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<line x1="500.0" y1="186.0" x2="520.0" y2="186.0" stroke="#222" stroke-width="0.8"/>
+<text x="524.0" y="190.0" font-size="10.5" text-anchor="start" fill="#222">region 5</text>
+<text x="590.0" y="96.0" font-size="11.5" text-anchor="start" fill="#222">6 of 8 used by</text>
+<text x="590.0" y="112.0" font-size="11.5" text-anchor="start" fill="#222">cairn-kernel, one per</text>
+<text x="590.0" y="128.0" font-size="11.5" text-anchor="start" fill="#222">V1 module</text>
+<text x="420.0" y="238.0" font-size="11.5" text-anchor="start" fill="#222">Addresses are physical. A region is a power of</text>
+<text x="420.0" y="254.0" font-size="11.5" text-anchor="start" fill="#222">two, 32 bytes or more, at a multiple of its size.</text>
+</svg>

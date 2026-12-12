@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="356" viewBox="0 0 760 356" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#222" stroke-width="2"/></pattern></defs>
+<rect width="760" height="356" fill="#fff"/>
+<text x="498.0" y="24.0" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">V1's regions</text>
+<text x="333.0" y="52.0" font-size="11" text-anchor="middle" fill="#222">ringlog</text>
+<text x="399.0" y="52.0" font-size="11" text-anchor="middle" fill="#222">nmea</text>
+<text x="465.0" y="52.0" font-size="11" text-anchor="middle" fill="#222">sensor</text>
+<text x="531.0" y="52.0" font-size="11" text-anchor="middle" fill="#222">power</text>
+<text x="597.0" y="52.0" font-size="11" text-anchor="middle" fill="#222">radio</text>
+<text x="663.0" y="52.0" font-size="11" text-anchor="middle" fill="#222">ota</text>
+<text x="20.0" y="83.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold">boot</text>
+<text x="288.0" y="83.0" font-size="11" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">app_init()</text>
+<rect x="302.0" y="66.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="333.0" y="83.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<rect x="368.0" y="66.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="399.0" y="83.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<rect x="434.0" y="66.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="465.0" y="83.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<rect x="500.0" y="66.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="531.0" y="83.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<rect x="566.0" y="66.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="597.0" y="83.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<rect x="632.0" y="66.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="663.0" y="83.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<text x="20.0" y="113.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold">sensor task</text>
+<text x="288.0" y="113.0" font-size="11" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">sensor_poll()</text>
+<rect x="302.0" y="96.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="333.0" y="113.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<rect x="368.0" y="96.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="399.0" y="113.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<rect x="434.0" y="96.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="465.0" y="113.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<rect x="500.0" y="96.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="531.0" y="113.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="566.0" y="96.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="597.0" y="113.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="632.0" y="96.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="663.0" y="113.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<text x="20.0" y="143.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold">radio task</text>
+<text x="288.0" y="143.0" font-size="11" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">radio_poll()</text>
+<rect x="302.0" y="126.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="333.0" y="143.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<rect x="368.0" y="126.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="399.0" y="143.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="434.0" y="126.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="465.0" y="143.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="500.0" y="126.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="531.0" y="143.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="566.0" y="126.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="597.0" y="143.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<rect x="632.0" y="126.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="663.0" y="143.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<text x="20.0" y="173.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold">power task</text>
+<text x="288.0" y="173.0" font-size="11" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">power_poll()</text>
+<rect x="302.0" y="156.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="333.0" y="173.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="368.0" y="156.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="399.0" y="173.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="434.0" y="156.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="465.0" y="173.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="500.0" y="156.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="531.0" y="173.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<rect x="566.0" y="156.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="597.0" y="173.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="632.0" y="156.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="663.0" y="173.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<text x="20.0" y="203.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold">USART2 interrupt</text>
+<text x="288.0" y="203.0" font-size="11" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">USART2_IRQHandler()</text>
+<rect x="302.0" y="186.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="333.0" y="203.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="368.0" y="186.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="399.0" y="203.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="434.0" y="186.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="465.0" y="203.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="500.0" y="186.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="531.0" y="203.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="566.0" y="186.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="597.0" y="203.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<rect x="632.0" y="186.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="663.0" y="203.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="14.0" y="184.0" width="686.0" height="30.0" rx="0" fill="none" stroke="#222" stroke-width="2.2"/>
+<text x="20.0" y="233.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold">UART4 interrupt</text>
+<text x="288.0" y="233.0" font-size="11" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">UART4_IRQHandler()</text>
+<rect x="302.0" y="216.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="333.0" y="233.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="368.0" y="216.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="399.0" y="233.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<rect x="434.0" y="216.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="465.0" y="233.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="500.0" y="216.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="531.0" y="233.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="566.0" y="216.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="597.0" y="233.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="632.0" y="216.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="663.0" y="233.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<text x="20.0" y="263.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold">EXTI9_5 interrupt</text>
+<text x="288.0" y="263.0" font-size="11" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">EXTI9_5_IRQHandler()</text>
+<rect x="302.0" y="246.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="333.0" y="263.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="368.0" y="246.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="399.0" y="263.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="434.0" y="246.0" width="62.0" height="26.0" rx="0" fill="#222" stroke="#222" stroke-width="1.2"/>
+<text x="465.0" y="263.0" font-size="11" text-anchor="middle" fill="#fff">write</text>
+<rect x="500.0" y="246.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="531.0" y="263.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="566.0" y="246.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="597.0" y="263.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<rect x="632.0" y="246.0" width="62.0" height="26.0" rx="0" fill="#ecebe8" stroke="#c9c8c4" stroke-width="1.2"/>
+<text x="663.0" y="263.0" font-size="11" text-anchor="middle" fill="#8a8a86">read</text>
+<text x="20.0" y="300.0" font-size="12" text-anchor="start" fill="#222">D1 runs in the USART2 interrupt, where only radio's region is open,</text>
+<text x="20.0" y="318.0" font-size="12" text-anchor="start" fill="#222">so its 65th byte, the first of ota's region, faults.</text>
+<text x="20.0" y="342.0" font-size="12" text-anchor="start" fill="#52514e">The radio task opens ota's too: radio_poll calls ota_handle itself.</text>
+</svg>

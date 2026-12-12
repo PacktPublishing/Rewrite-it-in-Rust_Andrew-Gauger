@@ -41,6 +41,10 @@ add the rest of the workspace.
   UART4, and EXTI9_5 handlers each run behind their own module's region
   only, at priority 2, below MemManage.
 
+`mistakes/shared-buffer` is outside the workspace on purpose: two of
+its three programs do not compile. It is Chapter 16's `rustc` error,
+a buffer shared between two tasks with no lock, and the fix.
+
 ## The fence does not cover
 
 - **The kernel's own RAM.** Only V1's modules are fenced. A wild write

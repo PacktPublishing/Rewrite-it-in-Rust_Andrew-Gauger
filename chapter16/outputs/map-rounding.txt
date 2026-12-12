@@ -1,0 +1,29 @@
+2026-12-11. What the MPU's power-of-two regions cost in RAM, from the
+kernel image (part 3/firmware, the breaker build). Region sizes are
+memory.x's and fence.rs's; the used bytes are the linker's.
+
+$ arm-none-eabi-size -A -x cairn-kernel | grep v1_
+.v1_ringlog          0x188   0x20000000
+.v1_nmea              0xe8   0x20000200
+.v1_sensor             0xe   0x20000300
+.v1_power              0x6   0x20000320
+.v1_rx_buf            0x40   0x200003c0
+.v1_radio             0x1c   0x20000380
+.v1_ota                0xc   0x20000400
+
+region         size     used   unused
+ringlog         512      392      120
+nmea            256      232       24
+sensor           32       14       18
+power            32        6       26
+radio           128       92       36
+ota              32       12       20
+total           992      748      244
+
+radio's row counts rx_buf (.v1_rx_buf, 64 bytes) with radio's other
+28 bytes. Rounding each module up to its region costs 244 bytes.
+Alignment costs 64 more: power ends at 0x20000340, and radio, a
+128-byte region, cannot start before 0x20000380. The regions end at
+0x20000420. memory.x reserves 2 KB for V1 (0x20000000 to 0x20000800),
+so 992 bytes past the last region are unused too: 2,048 bytes held for
+748 used.

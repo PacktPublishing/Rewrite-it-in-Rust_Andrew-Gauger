@@ -1,0 +1,44 @@
+2026-12-11. Two tasks sharing V1's 64-byte receive buffer with no lock,
+written two ways, and the fix. part 3/firmware/mistakes/shared-buffer,
+for thumbv7em-none-eabihf (embassy-executor 0.10, embassy-sync 0.8).
+
+$ rustc -V
+rustc 1.100.1 (20ddd0171 2026-11-25)
+
+$ cargo build --release --bin port
+error[E0133]: use of mutable static is unsafe and requires unsafe function or block
+  --> src/bin/port.rs:16:9
+   |
+16 |         RX_BUF[i % 64] = b'D';
+   |         ^^^^^^ use of mutable static
+   |
+   = note: mutable statics can be mutated by multiple threads: aliasing violations or data races will cause undefined behavior
+
+error[E0133]: use of mutable static is unsafe and requires unsafe function or block
+  --> src/bin/port.rs:25:42
+   |
+25 |         defmt::info!("first byte {=u8}", RX_BUF[0]);
+   |                                          ^^^^^^ use of mutable static
+   |
+   = note: mutable statics can be mutated by multiple threads: aliasing violations or data races will cause undefined behavior
+
+For more information about this error, try `rustc --explain E0133`.
+error: could not compile `shared-buffer` (bin "port") due to 2 previous errors
+
+$ cargo build --release --bin refcell
+error[E0277]: `RefCell<[u8; 64]>` cannot be shared between threads safely
+  --> src/bin/refcell.rs:12:16
+   |
+12 | static RX_BUF: RefCell<[u8; 64]> = RefCell::new([0; 64]);
+   |                ^^^^^^^^^^^^^^^^^ `RefCell<[u8; 64]>` cannot be shared between threads safely
+   |
+   = help: the trait `Sync` is not implemented for `RefCell<[u8; 64]>`
+   = note: if you want to do aliasing and mutation between multiple threads, use `std::sync::RwLock` instead
+   = note: shared static variables must have a type that implements `Sync`
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `shared-buffer` (bin "refcell") due to 1 previous error
+
+$ cargo build --release --bin locked
+    Finished `release` profile [optimized] target(s) in 0.10s
+

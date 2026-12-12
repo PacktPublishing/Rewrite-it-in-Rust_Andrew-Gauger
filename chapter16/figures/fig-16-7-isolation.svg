@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="294" viewBox="0 0 760 294" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#222" stroke-width="2"/></pattern></defs>
+<rect width="760" height="294" fill="#fff"/>
+<text x="140.0" y="26.0" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">Tock</text>
+<rect x="30.0" y="40.0" width="220.0" height="48.0" rx="4" fill="url(#hatch)" stroke="#222" stroke-width="1.2"/>
+<rect x="38.0" y="52.0" width="204.0" height="24.0" rx="0" fill="#fff" stroke="none" stroke-width="1.2"/>
+<text x="140.0" y="67.0" font-size="11.5" text-anchor="middle" fill="#222">processes, in any language</text>
+<rect x="30.0" y="94.0" width="220.0" height="48.0" rx="4" fill="#ecebe8" stroke="#222" stroke-width="1.2"/>
+<text x="140.0" y="121.0" font-size="11.5" text-anchor="middle" fill="#222">capsules, in Rust</text>
+<rect x="30.0" y="148.0" width="220.0" height="48.0" rx="4" fill="#ecebe8" stroke="#222" stroke-width="1.2"/>
+<text x="140.0" y="175.0" font-size="11.5" text-anchor="middle" fill="#222">the kernel, in Rust, with unsafe</text>
+<text x="386.0" y="26.0" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">Hubris</text>
+<rect x="276.0" y="40.0" width="220.0" height="48.0" rx="4" fill="url(#hatch)" stroke="#222" stroke-width="1.2"/>
+<rect x="284.0" y="52.0" width="204.0" height="24.0" rx="0" fill="#fff" stroke="none" stroke-width="1.2"/>
+<text x="386.0" y="67.0" font-size="11.5" text-anchor="middle" fill="#222">tasks, unprivileged, any language</text>
+<text x="386.0" y="121.0" font-size="11" text-anchor="middle" fill="#52514e" font-style="italic">every task in its own MPU regions</text>
+<rect x="276.0" y="148.0" width="220.0" height="48.0" rx="4" fill="#ecebe8" stroke="#222" stroke-width="1.2"/>
+<text x="386.0" y="175.0" font-size="11.5" text-anchor="middle" fill="#222">the kernel, in Rust</text>
+<text x="632.0" y="26.0" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">cairn-kernel</text>
+<rect x="522.0" y="40.0" width="220.0" height="48.0" rx="4" fill="url(#hatch)" stroke="#222" stroke-width="1.2"/>
+<rect x="530.0" y="52.0" width="204.0" height="24.0" rx="0" fill="#fff" stroke="none" stroke-width="1.2"/>
+<text x="632.0" y="67.0" font-size="11.5" text-anchor="middle" fill="#222">V1's C modules, one region each</text>
+<rect x="522.0" y="94.0" width="220.0" height="48.0" rx="4" fill="#ecebe8" stroke="#222" stroke-width="1.2"/>
+<text x="632.0" y="121.0" font-size="11.5" text-anchor="middle" fill="#222">tasks, in Rust</text>
+<rect x="522.0" y="148.0" width="220.0" height="48.0" rx="4" fill="#ecebe8" stroke="#222" stroke-width="1.2"/>
+<text x="632.0" y="175.0" font-size="11.5" text-anchor="middle" fill="#222">the kernel, in Rust, with unsafe</text>
+<rect x="30.0" y="218.0" width="22.0" height="14.0" rx="0" fill="url(#hatch)" stroke="#222" stroke-width="1.2"/>
+<text x="60.0" y="230.0" font-size="12" text-anchor="start" fill="#222">fenced by the MPU, at run time</text>
+<rect x="330.0" y="218.0" width="22.0" height="14.0" rx="0" fill="#ecebe8" stroke="#222" stroke-width="1.2"/>
+<text x="360.0" y="230.0" font-size="12" text-anchor="start" fill="#222">fenced by the type system, at compile time</text>
+<text x="30.0" y="262.0" font-size="12" text-anchor="start" fill="#222">Tock and Hubris fence untrusted processes and tasks with the MPU. cairn-kernel fences the</text>
+<text x="30.0" y="280.0" font-size="12" text-anchor="start" fill="#222">C it has not ported yet. Sources: Levy et al., SOSP '17; the Hubris Reference.</text>
+</svg>

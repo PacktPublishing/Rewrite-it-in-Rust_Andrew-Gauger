@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#222" stroke-width="2"/></pattern></defs>
+<rect width="760" height="380" fill="#fff"/>
+<line x1="90.0" y1="284.0" x2="690.0" y2="284.0" stroke="#d9d9d6" stroke-width="1"/>
+<text x="82.0" y="288.0" font-size="11" text-anchor="end" fill="#52514e">0</text>
+<line x1="90.0" y1="240.7" x2="690.0" y2="240.7" stroke="#d9d9d6" stroke-width="1"/>
+<text x="82.0" y="244.7" font-size="11" text-anchor="end" fill="#52514e">2</text>
+<line x1="90.0" y1="197.3" x2="690.0" y2="197.3" stroke="#d9d9d6" stroke-width="1"/>
+<text x="82.0" y="201.3" font-size="11" text-anchor="end" fill="#52514e">4</text>
+<line x1="90.0" y1="154.0" x2="690.0" y2="154.0" stroke="#d9d9d6" stroke-width="1"/>
+<text x="82.0" y="158.0" font-size="11" text-anchor="end" fill="#52514e">6</text>
+<line x1="90.0" y1="110.7" x2="690.0" y2="110.7" stroke="#d9d9d6" stroke-width="1"/>
+<text x="82.0" y="114.7" font-size="11" text-anchor="end" fill="#52514e">8</text>
+<line x1="90.0" y1="67.3" x2="690.0" y2="67.3" stroke="#d9d9d6" stroke-width="1"/>
+<text x="82.0" y="71.3" font-size="11" text-anchor="end" fill="#52514e">10</text>
+<line x1="90.0" y1="24.0" x2="690.0" y2="24.0" stroke="#d9d9d6" stroke-width="1"/>
+<text x="82.0" y="28.0" font-size="11" text-anchor="end" fill="#52514e">12</text>
+<text x="90.0" y="302.0" font-size="11" text-anchor="middle" fill="#52514e">0</text>
+<text x="190.0" y="302.0" font-size="11" text-anchor="middle" fill="#52514e">4</text>
+<text x="290.0" y="302.0" font-size="11" text-anchor="middle" fill="#52514e">8</text>
+<text x="390.0" y="302.0" font-size="11" text-anchor="middle" fill="#52514e">12</text>
+<text x="490.0" y="302.0" font-size="11" text-anchor="middle" fill="#52514e">16</text>
+<text x="590.0" y="302.0" font-size="11" text-anchor="middle" fill="#52514e">20</text>
+<text x="690.0" y="302.0" font-size="11" text-anchor="middle" fill="#52514e">24</text>
+<line x1="90.0" y1="284.0" x2="690.0" y2="284.0" stroke="#222" stroke-width="1.2"/>
+<text x="390.0" y="324.0" font-size="11.5" text-anchor="middle" fill="#52514e">hours moving a day (one report an hour while moving)</text>
+<text transform="rotate(-90 38 154.0)" x="38.0" y="154.0" font-size="11.5" text-anchor="middle" fill="#52514e">lifetime (years)</text>
+<line x1="90.0" y1="175.7" x2="690.0" y2="175.7" stroke="#52514e" stroke-width="1.2"/>
+<text x="686.0" y="169.7" font-size="11.5" text-anchor="end" fill="#52514e">five years</text>
+<path d="M90.0,69.5 L96.2,83.5 L102.5,95.7 L108.8,106.6 L115.0,116.2 L121.2,124.9 L127.5,132.7 L133.8,139.8 L140.0,146.2 L146.2,152.1 L152.5,157.5 L158.8,162.5 L165.0,167.1 L171.2,171.4 L177.5,175.4 L183.8,179.1 L190.0,182.5 L196.2,185.8 L202.5,188.8 L208.8,191.6 L215.0,194.3 L221.2,196.9 L227.5,199.3 L233.8,201.5 L240.0,203.7 L246.2,205.7 L252.5,207.7 L258.8,209.5 L265.0,211.3 L271.2,212.9 L277.5,214.5 L283.8,216.1 L290.0,217.5 L296.2,218.9 L302.5,220.3 L308.8,221.6 L315.0,222.8 L321.2,224.0 L327.5,225.2 L333.8,226.3 L340.0,227.3 L346.2,228.3 L352.5,229.3 L358.8,230.3 L365.0,231.2 L371.2,232.1 L377.5,233.0 L383.8,233.8 L390.0,234.6 L396.2,235.4 L402.5,236.1 L408.8,236.9 L415.0,237.6 L421.2,238.3 L427.5,238.9 L433.8,239.6 L440.0,240.2 L446.2,240.8 L452.5,241.4 L458.8,242.0 L465.0,242.6 L471.2,243.1 L477.5,243.6 L483.8,244.2 L490.0,244.7 L496.2,245.2 L502.5,245.7 L508.8,246.1 L515.0,246.6 L521.2,247.0 L527.5,247.5 L533.8,247.9 L540.0,248.3 L546.2,248.7 L552.5,249.1 L558.8,249.5 L565.0,249.9 L571.2,250.3 L577.5,250.6 L583.8,251.0 L590.0,251.3 L596.2,251.7 L602.5,252.0 L608.8,252.4 L615.0,252.7 L621.2,253.0 L627.5,253.3 L633.8,253.6 L640.0,253.9 L646.2,254.2 L652.5,254.5 L658.8,254.8 L665.0,255.0 L671.2,255.3 L677.5,255.6 L683.8,255.8 L690.0,256.1" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="178.0" cy="175.7" r="4.5" fill="#222"/>
+<text x="170.0" y="195.7" font-size="11.5" text-anchor="end" fill="#222" font-weight="bold">3.5 h</text>
+<text x="686.0" y="248.1" font-size="11.5" text-anchor="end" fill="#222">a cold fix each report</text>
+<path d="M90.0,69.5 L96.2,77.3 L102.5,84.6 L108.8,91.3 L115.0,97.7 L121.2,103.6 L127.5,109.1 L133.8,114.4 L140.0,119.3 L146.2,123.9 L152.5,128.3 L158.8,132.5 L165.0,136.4 L171.2,140.2 L177.5,143.7 L183.8,147.1 L190.0,150.3 L196.2,153.4 L202.5,156.3 L208.8,159.1 L215.0,161.8 L221.2,164.4 L227.5,166.9 L233.8,169.2 L240.0,171.5 L246.2,173.7 L252.5,175.8 L258.8,177.8 L265.0,179.8 L271.2,181.6 L277.5,183.5 L283.8,185.2 L290.0,186.9 L296.2,188.5 L302.5,190.1 L308.8,191.6 L315.0,193.1 L321.2,194.6 L327.5,195.9 L333.8,197.3 L340.0,198.6 L346.2,199.9 L352.5,201.1 L358.8,202.3 L365.0,203.4 L371.2,204.6 L377.5,205.7 L383.8,206.7 L390.0,207.8 L396.2,208.8 L402.5,209.8 L408.8,210.7 L415.0,211.6 L421.2,212.6 L427.5,213.4 L433.8,214.3 L440.0,215.2 L446.2,216.0 L452.5,216.8 L458.8,217.6 L465.0,218.3 L471.2,219.1 L477.5,219.8 L483.8,220.5 L490.0,221.2 L496.2,221.9 L502.5,222.6 L508.8,223.3 L515.0,223.9 L521.2,224.5 L527.5,225.1 L533.8,225.8 L540.0,226.3 L546.2,226.9 L552.5,227.5 L558.8,228.0 L565.0,228.6 L571.2,229.1 L577.5,229.7 L583.8,230.2 L590.0,230.7 L596.2,231.2 L602.5,231.7 L608.8,232.1 L615.0,232.6 L621.2,233.1 L627.5,233.5 L633.8,234.0 L640.0,234.4 L646.2,234.8 L652.5,235.3 L658.8,235.7 L665.0,236.1 L671.2,236.5 L677.5,236.9 L683.8,237.3 L690.0,237.6" fill="none" stroke="#222" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="252.1" cy="175.7" r="4.5" fill="#222"/>
+<text x="260.1" y="165.7" font-size="11.5" text-anchor="start" fill="#222" font-weight="bold">6.5 h</text>
+<text x="686.0" y="229.6" font-size="11.5" text-anchor="end" fill="#222">no fix</text>
+<text x="98.0" y="73.5" font-size="11.5" text-anchor="start" fill="#222">9.9 years at rest</text>
+<text x="90.0" y="350.0" font-size="11" text-anchor="start" fill="#52514e">Calculated from datasheets, not measured. One report a day at rest, without a fix; 5 µA held for the MCU.</text>
+<text x="90.0" y="366.0" font-size="11" text-anchor="start" fill="#52514e">Self-discharge, cold, and the 10-minute readings are not counted. Cell: 2.45 Ah.</text>
+</svg>

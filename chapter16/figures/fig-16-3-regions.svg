@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="342" viewBox="0 0 760 342" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#222" stroke-width="2"/></pattern></defs>
+<rect width="760" height="342" fill="#fff"/>
+<text x="196.0" y="50.0" font-size="10" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">0x20000000</text>
+<text x="114.0" y="50.0" font-size="12" text-anchor="end" fill="#222" font-weight="bold">ringlog</text>
+<rect x="210.0" y="30.0" width="460.8" height="26.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="210.0" y="30.0" width="352.8" height="26.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<text x="680.8" y="47.0" font-size="11" text-anchor="start" fill="#222">392 of 512 B</text>
+<text x="196.0" y="84.0" font-size="10" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">0x20000200</text>
+<text x="114.0" y="84.0" font-size="12" text-anchor="end" fill="#222" font-weight="bold">nmea</text>
+<rect x="210.0" y="64.0" width="230.4" height="26.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="210.0" y="64.0" width="208.8" height="26.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<text x="450.4" y="81.0" font-size="11" text-anchor="start" fill="#222">232 of 256 B</text>
+<text x="196.0" y="118.0" font-size="10" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">0x20000300</text>
+<text x="114.0" y="118.0" font-size="12" text-anchor="end" fill="#222" font-weight="bold">sensor</text>
+<rect x="210.0" y="98.0" width="28.8" height="26.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="210.0" y="98.0" width="12.6" height="26.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<text x="248.8" y="115.0" font-size="11" text-anchor="start" fill="#222">14 of 32 B</text>
+<text x="196.0" y="152.0" font-size="10" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">0x20000320</text>
+<text x="114.0" y="152.0" font-size="12" text-anchor="end" fill="#222" font-weight="bold">power</text>
+<rect x="210.0" y="132.0" width="28.8" height="26.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="210.0" y="132.0" width="5.4" height="26.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<text x="248.8" y="149.0" font-size="11" text-anchor="start" fill="#222">6 of 32 B</text>
+<text x="196.0" y="182.0" font-size="10" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">0x20000340</text>
+<rect x="210.0" y="170.0" width="57.6" height="16.0" rx="0" fill="#fff" stroke="#8a8a86" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="275.6" y="182.0" font-size="11" text-anchor="start" fill="#52514e">64 B lost to radio's alignment</text>
+<text x="196.0" y="212.0" font-size="10" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">0x20000380</text>
+<text x="114.0" y="212.0" font-size="12" text-anchor="end" fill="#222" font-weight="bold">radio</text>
+<rect x="210.0" y="192.0" width="115.2" height="26.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="210.0" y="192.0" width="25.2" height="26.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<rect x="267.6" y="192.0" width="57.6" height="26.0" rx="0" fill="#8a8a86" stroke="#222" stroke-width="1.2"/>
+<text x="296.4" y="209.0" font-size="10" text-anchor="middle" fill="#fff" font-family="Menlo, monospace">rx_buf</text>
+<text x="335.2" y="209.0" font-size="11" text-anchor="start" fill="#222">28 + 64 (rx_buf) of 128 B</text>
+<text x="196.0" y="246.0" font-size="10" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">0x20000400</text>
+<text x="114.0" y="246.0" font-size="12" text-anchor="end" fill="#222" font-weight="bold">ota</text>
+<rect x="210.0" y="226.0" width="28.8" height="26.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="210.0" y="226.0" width="10.8" height="26.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<text x="248.8" y="243.0" font-size="11" text-anchor="start" fill="#222">12 of 32 B (ota_state)</text>
+<text x="196.0" y="276.0" font-size="10" text-anchor="end" fill="#52514e" font-family="Menlo, monospace">0x20000420</text>
+<text x="210.0" y="276.0" font-size="11" text-anchor="start" fill="#52514e">to 0x20000800: 992 B unused, then the kernel's RAM</text>
+<rect x="210.0" y="294.0" width="14.0" height="12.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<text x="230.0" y="304.0" font-size="11" text-anchor="start" fill="#222">V1's data</text>
+<rect x="320.0" y="294.0" width="14.0" height="12.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<text x="340.0" y="304.0" font-size="11" text-anchor="start" fill="#222">rounding up to the region</text>
+<text x="210.0" y="328.0" font-size="12" text-anchor="start" fill="#222">748 bytes of V1 data in 992 bytes of regions, read-only unless their module runs.</text>
+</svg>

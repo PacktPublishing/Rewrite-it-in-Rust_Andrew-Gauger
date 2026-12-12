@@ -20,6 +20,7 @@ for one on your `PATH`). A compiler without newlib cannot build it.
     make flash           # probe-rs run on the attached board
     make layout          # where rx_buf and ota_state ended up
     make test            # the plain-logic defects, on this computer
+    make clang-check     # every module under clang -Wall -Wextra
     make lib             # the modules alone, for Chapter 16's kernel
     make BOARD=f446re    # the board it shipped on
 
@@ -36,7 +37,8 @@ them.
   battery and heartbeat (`power.c`), and the update (`ota.c`).
 - `boards/<board>/`: clocks, pins, I2C, the UARTs, flash, the startup
   code, and the linker script.
-- `vendor/include/`: Arm's CMSIS core headers. Each board's `include/`
+- `vendor/include/`: Arm's CMSIS core headers (CMSIS 6.4.0, the GCC
+  and clang ones). Each board's `include/`
   holds ST's device headers. Both are Apache 2.0; the licenses are in
   `vendor/`.
 - `test/host_test.c`: `make test`.

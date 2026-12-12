@@ -12,6 +12,7 @@ logs it, fences off the module that did it, and keeps running.
 | `gateway/` | `cairn-gateway`, the host side: reads frames, pushes updates, and sends D1's malformed message with `--chaos d1` |
 | `power-model/` | Charges a firmware timeline at datasheet currents. Its figures are modeled, not measured |
 | `outputs/` | Every capture the chapter quotes. Its README says how each was made |
+| `figures/` | The chapter's diagrams and charts, SVG and PNG. `python3 figures/make.py` redraws them from `v1/`, `firmware/`, `outputs/`, and `power-model/currents.csv`; it needs `arm-none-eabi-nm` and `rsvg-convert` or `resvg` |
 
 ## The bench
 

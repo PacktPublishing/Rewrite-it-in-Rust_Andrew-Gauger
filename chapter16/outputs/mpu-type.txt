@@ -1,0 +1,9 @@
+2026-12-11. The MPU's TYPE register on the bench's STM32L476RG, read over
+SWD with the kernel running. DREGION (bits 15:8) is the number of
+regions the MPU has.
+
+$ probe-rs read b32 --chip STM32L476RGTx 0xE000ED90 1
+e000ed90: 00000800
+
+0x00000800: DREGION = 0x08, eight regions. IREGION = 0 (one unified
+map for instructions and data). SEPARATE = 0.

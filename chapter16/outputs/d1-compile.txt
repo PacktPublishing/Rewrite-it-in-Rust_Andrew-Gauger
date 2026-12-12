@@ -1,0 +1,19 @@
+2026-12-11. V1's radio.c, the file with D1 in it, under clang with
+-Wall -Wextra, for the board V1 runs on. Run in part 3/v1.
+
+$ clang --version | head -1
+Apple clang version 16.0.0 (clang-1600.0.26.6)
+
+$ clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb \
+    -mfloat-abi=hard -mfpu=fpv4-sp-d16 -std=gnu11 -Wall -Wextra \
+    -DSTM32L476xx -Isrc -Iboards/l476rg -Iboards/l476rg/include \
+    -Ivendor/include -isystem $ARM/arm-none-eabi/include \
+    -c src/radio.c -o radio.o; echo "exit $?"
+exit 0
+
+$ make clang-check; echo "exit $?"     # all ten modules, -fsyntax-only
+exit 0
+
+No warnings from either. $ARM is the Arm GNU Toolchain (14.2.rel1),
+for newlib's headers. V1's own build, arm-none-eabi-gcc -Wall -Wextra,
+is silent on radio.c too.

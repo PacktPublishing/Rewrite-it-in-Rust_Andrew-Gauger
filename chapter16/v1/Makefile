@@ -59,6 +59,14 @@ $(BUILD)/%.o: %.s | $(BUILD)
 $(BUILD):
 	mkdir -p $@
 
+# The same modules under clang, -Wall -Wextra: D1 compiles clean.
+CLANG    ?= clang
+CLANGLIB ?= $(dir $(TOOLCHAIN))../arm-none-eabi/include
+clang-check:
+	$(CLANG) --target=arm-none-eabi $(filter-out -g -Os,$(CFLAGS)) \
+	    -isystem $(CLANGLIB) -fsyntax-only \
+	    $(MODS:%=src/%.c)
+
 # Where the two variables behind the incident ended up.
 layout: $(ELF)
 	$(NM) -n $(ELF) | grep -E ' (rx_buf|ota_state)$$'
@@ -79,4 +87,4 @@ flash: $(ELF)
 clean:
 	rm -rf build
 
-.PHONY: all lib layout test flash clean
+.PHONY: all lib clang-check layout test flash clean

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="296" viewBox="0 0 800 296" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#222" stroke-width="2"/></pattern></defs>
+<rect width="800" height="296" fill="#fff"/>
+<text x="60.0" y="56.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold">The update message: 73 bytes</text>
+<rect x="60.0" y="70.0" width="448.0" height="22.0" rx="0" fill="#ecebe8" stroke="#222" stroke-width="1.2"/>
+<text x="66.0" y="85.0" font-size="11" text-anchor="start" fill="#222" font-family="Menlo, monospace">'D'</text>
+<text x="284.0" y="85.0" font-size="11" text-anchor="middle" fill="#222">bytes 0 to 63</text>
+<rect x="508.0" y="70.0" width="63.0" height="22.0" rx="0" fill="url(#hatch)" stroke="#222" stroke-width="1.2"/>
+<text x="514.0" y="110.0" font-size="11" text-anchor="start" fill="#222">bytes 64 to 72</text>
+<text x="60.0" y="136.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold">V1's RAM, as its linker script lays it out</text>
+<rect x="60.0" y="150.0" width="448.0" height="48.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<text x="284.0" y="179.0" font-size="13" text-anchor="middle" fill="#222" font-family="Menlo, monospace">rx_buf[64]</text>
+<rect x="508.0" y="150.0" width="84.0" height="16.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<text x="602.0" y="162.0" font-size="11" text-anchor="start" fill="#222" font-family="Menlo, monospace">write_addr: bytes 64 to 67</text>
+<rect x="508.0" y="166.0" width="84.0" height="16.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<text x="602.0" y="178.0" font-size="11" text-anchor="start" fill="#222" font-family="Menlo, monospace">received: bytes 68 to 71</text>
+<rect x="508.0" y="182.0" width="84.0" height="16.0" rx="0" fill="#c9c8c4" stroke="#222" stroke-width="1.2"/>
+<text x="602.0" y="194.0" font-size="11" text-anchor="start" fill="#222" font-family="Menlo, monospace">active: bytes 72 to 75</text>
+<text x="550.0" y="144.0" font-size="11" text-anchor="middle" fill="#222" font-family="Menlo, monospace">ota_state</text>
+<text x="60.0" y="214.0" font-size="11" text-anchor="start" fill="#52514e" font-family="Menlo, monospace">0x20000240</text>
+<text x="508.0" y="214.0" font-size="11" text-anchor="middle" fill="#52514e" font-family="Menlo, monospace">0x20000280</text>
+<line x1="508.0" y1="92.0" x2="508.0" y2="150.0" stroke="#222" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="60.0" y="262.0" font-size="12" text-anchor="start" fill="#222">radio.c stores a byte while index &lt; 128 (OTA_MSG_MAX). rx_buf holds 64.</text>
+<text x="60.0" y="280.0" font-size="12" text-anchor="start" fill="#222">The last byte, 72, lands on the low byte of active.</text>
+</svg>
