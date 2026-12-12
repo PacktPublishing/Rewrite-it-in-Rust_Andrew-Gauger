@@ -1,0 +1,14 @@
+kind,name,value,unit,status,source
+state,stop2_rtc,1.67,uA,sourced,DS10198 Rev 11 Table 45 (3 V 25 C RTC on LSE)
+state,stop2,1.18,uA,sourced,DS10198 Rev 11 Table 45 (3 V 25 C RTC off)
+state,stop1,6.65,uA,sourced,DS10198 Rev 11 Table 46 (3 V 25 C RTC off)
+state,sleep80,2960,uA,sourced,DS10198 Rev 11 Table 42 (80 MHz peripherals off)
+state,run80,9300,uA,unconfirmed,DS10198 Rev 11 Run-mode tables While(1) 80 MHz (read from garbled text)
+always,psm_floor,4.07,uA,sourced,Quectel BG95-M3 Low Power Design Guide V1.0 Table 10
+always,supercap_leak,10,uA,sourced,SCM datasheet via part 3/pcb/README.md (maximum after 72 h)
+always,vbat_divider,1.8,uA,sourced,part 3/pcb/README.md
+always,accel,1,uA,sourced,DS12249 Rev 4 (low-power 12.5 Hz)
+always,sht40,0.4,uA,sourced,SHT4x datasheet V7.3 (average)
+always,regulator,0.025,uA,sourced,TI via part 3/pcb/README.md
+event,report,368640,uAs,calculated,Quectel LPDG Example 2 Table 16: 0.1024 mAh x 3600 (200 B over TCP from PSM)
+event,gps_cold_fix,310500,uAs,calculated,u-blox MAX-M10S R08 Table 15: 27 s x 11.5 mA

@@ -1,0 +1,8 @@
+[package]
+name = "power-model"
+version = "0.1.0"
+edition = "2021"
+description = "Charges a firmware timeline at datasheet currents. Modeled, not measured"
+license = "MIT OR Apache-2.0"
+
+[dependencies]

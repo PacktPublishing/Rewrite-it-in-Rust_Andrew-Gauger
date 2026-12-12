@@ -1,0 +1,28 @@
+2026-12-11. D1 on the NUCLEO-L476RG. The shipped V1 (L476RG build) and
+the gateway's `--chaos d1`. Same image as the control run, same 56-byte
+chunks, except that the first message is 73 bytes. The serial path
+worked for the whole transfer. `E` was not sent.
+
+$ cairn-gateway ota /dev/cu.usbmodem14403 cairn-v1.bin --chaos d1 --no-end
+chaos d1: the first message is 73 bytes
+write_addr will point at 0x08084000
+image 20112 bytes, 359 messages
+begin: staging erased
+all 359 chunks acknowledged
+not sent: end (run `end` to apply the image)
+
+$ probe-rs read b32 0x20000280 3   # ota_state: write_addr, received, active
+20000280: 08088e90 00004e90 00000001
+(a clean run ends with write_addr 0x08084e90: the staging base plus 20,112)
+
+$ probe-rs read b8 0x08080000 16   # where the image belongs
+08080000: ff ff ff ff ff ff ff ff
+08080008: ff ff ff ff ff ff ff ff
+
+$ probe-rs read b8 0x08084000 16   # where it went
+08084000: 00 00 01 20 85 0f 00 08
+08084008: d5 0f 00 08 1d 02 00 08
+
+$ probe-rs read b8 0x08000000 16   # V1 as running, for comparison
+08000000: 00 00 01 20 85 0f 00 08
+08000008: d5 0f 00 08 1d 02 00 08

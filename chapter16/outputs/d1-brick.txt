@@ -1,0 +1,31 @@
+2026-12-11. After the D1 update (d1-update.txt), the `E` message was
+written into V1's receive buffer over SWD (the ST-LINK's serial path
+cannot be relied on for it, see README). V1 copied staging over its
+application slot and reset.
+
+$ probe-rs write b8  0x20000240 0x45    # rx_buf[0] = 'E'
+$ probe-rs write b32 0x20000540 1       # rx_len = 1
+$ probe-rs write b32 0x2000053c 1       # rx_ready = 1
+
+$ cairn-gateway frames /dev/cu.usbmodem14403 25
+bytes: 0
+valid frames: 0
+
+$ probe-rs read b8 0x08000000 16        # the application slot
+08000000: ff ff ff ff ff ff ff ff
+08000008: ff ff ff ff ff ff ff ff
+
+$ probe-rs read b8 0x08000220 16        # where main() was
+08000220: ff ff ff ff ff ff ff ff
+08000228: ff ff ff ff ff ff ff ff
+
+$ probe-rs read b32 0xE000ED28 1        # CFSR
+e000ed28: 00001001
+$ probe-rs read b32 0xE000ED2C 1        # HFSR
+e000ed2c: 40000000
+
+CFSR 0x00001001 is IACCVIOL (bit 0, an instruction fetch the MPU or
+the memory map refused) and STKERR (bit 12, stacking for an exception
+failed). HFSR 0x40000000 is FORCED. The stack pointer loaded from the
+erased vector table is 0xFFFFFFFF, so the first exception cannot stack.
+The device is silent and there is nothing for the radio to answer with.

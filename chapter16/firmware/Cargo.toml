@@ -1,0 +1,11 @@
+# Part III's V2 firmware: the Rust that replaces V1.
+# Laid out by hand in the shape of the riir-embassy battery pack's
+# stm32-core template (riir-battery-pack/part3-embassy).
+[workspace]
+resolver = "2"
+members = ["cairn-kernel"]
+
+[profile.release]
+debug = 2
+lto = true
+opt-level = "s"

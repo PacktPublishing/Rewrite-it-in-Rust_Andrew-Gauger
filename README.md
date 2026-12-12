@@ -25,6 +25,7 @@ Every benchmark, test result, and compiler error printed in the book came from t
 | 13 | The Order Form as a State Machine | [chapter13](chapter13/): the order form's save lifecycle as one value, the product search, and two measured alternatives to it, a prefix index and a trigram index |
 | 14 | Printing an Invoice Without Drawing It | [chapter14](chapter14/): the reports, through `handlebars` templates and WeasyPrint, plus V1's report VBA |
 | 15 | Extraction and Cutover | [chapter15](chapter15/): `cairn-etl`, which loads V1's Access file into Postgres, shadow mode, the month-end comparison, and the manufacturer reconciliation |
+| 16 | A Kernel That Catches Its Own Bugs | [chapter16](chapter16/): V1, the deployed C firmware, and `cairn-kernel`, which runs V1's modules behind MPU fences; `cairn-gateway`, which sends the update that bricks V1, and the captures of it faulting under the kernel instead |
 
 ## Battery packs
 
@@ -71,6 +72,8 @@ Everyone in the database, and the company itself, is fictional. The sample passw
 | 14, 15 | WeasyPrint (70.0 here) | `brew install weasyprint`. Turns the report HTML into PDFs |
 | 14 | poppler (`pdfinfo`, `pdftotext`) | The report tests read the PDFs back |
 | 15 | Microsoft Access on Windows | Only to re-export V1's month-end lists (`part 2/MonthEnd/`) |
+| 16 | Arm GNU Toolchain (14.2.rel1 here) | Builds V1, and supplies newlib to the kernel |
+| 16 | `probe-rs` (0.32.0 here), the `thumbv7em-none-eabihf` target | `rustup target add thumbv7em-none-eabihf`. Flashes the board and streams `defmt` logs |
 | Part III | KiCad 10, Python 3 | Only to open or regenerate the production board in `part 3/pcb/` |
 
 Run a chapter's commands from inside that chapter's folder unless its README says otherwise.

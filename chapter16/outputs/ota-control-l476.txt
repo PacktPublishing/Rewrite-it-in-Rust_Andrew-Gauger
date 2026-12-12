@@ -1,0 +1,29 @@
+2026-12-11. Clean update on the NUCLEO-L476RG with V1's own image
+(build/l476rg/cairn-v1.bin, 20,112 bytes). The ST-LINK's serial path
+stopped forwarding host bytes after the transfer (see README), so the
+final E message was written into V1's receive buffer over SWD instead.
+Everything else is the shipped V1 and the gateway.
+
+$ cairn-gateway ota /dev/cu.usbmodem14403 cairn-v1.bin --no-end
+image 20112 bytes, 360 messages
+begin: staging erased
+all 360 chunks acknowledged
+not sent: end (run `end` to apply the image)
+
+$ probe-rs read b32 0x20000280 3        # ota_state: write_addr, received, active
+20000280: 08084e90 00004e90 00000001
+$ probe-rs read b8 0x08080000 8         # the head of staging
+08080000: 00 00 01 20 85 0f 00 08
+
+$ probe-rs write b8  0x20000240 0x45    # rx_buf[0] = 'E'
+$ probe-rs write b32 0x20000540 1       # rx_len = 1
+$ probe-rs write b32 0x2000053c 1       # rx_ready = 1
+
+$ cairn-gateway frames /dev/cu.usbmodem14403 30
+bytes: 64
+frame seq=0 t=10s temp=-45.00C rh=0.00% shock=993mg flags=0x06 batt=180mV fix_age=255 sats=0
+frame seq=1 t=20s temp=-45.00C rh=0.00% shock=991mg flags=0x06 batt=180mV fix_age=255 sats=0
+valid frames: 2
+
+The frame numbers restarted at seq=0, so the device erased the
+application, copied the staged image over it, reset, and booted the copy.

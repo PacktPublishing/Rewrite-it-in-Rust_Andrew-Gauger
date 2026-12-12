@@ -1,0 +1,59 @@
+2026-12-11. cairn-kernel (part 3/firmware) on the NUCLEO-L476RG, with
+V1's modules linked in unchanged (`make lib`). Two terminals: probe-rs
+streaming the kernel's defmt log, and the gateway on the board's serial
+port. The gateway is the same one that bricked V1 (d1-update.txt,
+d1-brick.txt), sending the same 73-byte first message.
+
+--- the gateway: frames, then D1, then frames again
+$ cairn-gateway frames /dev/cu.usbmodem14403 22
+bytes: 64
+frame seq=0 t=10s temp=-45.00C rh=0.00% shock=997mg flags=0x06 batt=1500mV fix_age=255 sats=0
+frame seq=1 t=20s temp=-45.00C rh=0.00% shock=995mg flags=0x06 batt=1420mV fix_age=255 sats=0
+valid frames: 2
+$ cairn-gateway ota /dev/cu.usbmodem14403 cairn-v1.bin --chaos d1 --no-end
+chaos d1: the first message is 73 bytes
+write_addr will point at 0x08084000
+image 20112 bytes, 359 messages
+begin: staging erased
+cairn-gateway: no OK after chunk 0
+$ cairn-gateway frames /dev/cu.usbmodem14403 22
+bytes: 0
+valid frames: 0
+
+--- the kernel: probe-rs run --chip STM32L476RGTx cairn-kernel
+[INFO ] cairn-kernel: V1's modules behind 6 MPU regions
+[INFO ] up 10s: sensor=true gps=true radio=true power=true
+[INFO ] up 20s: sensor=true gps=true radio=true power=true
+[ERROR] fence: radio wrote 0x20000400, in ota's region
+[ERROR]   pc=0x08004f42 lr=0x080001f7 cfsr=0x00000082
+[ERROR]   radio: failed, abandoned, and fenced off
+[WARN ] radio: stopped. ota_state: write_addr=0x08080000 received=0 active=1
+[INFO ] up 30s: sensor=true gps=true radio=false power=true
+[INFO ] up 40s: sensor=true gps=true radio=false power=true
+[INFO ] up 50s: sensor=true gps=true radio=false power=true
+
+--- over SWD, after
+$ probe-rs read b32 0x20000400 3   # ota_state
+20000400: 08080000 00000000 00000001
+$ probe-rs read b8 0x08080000 8    # the head of staging
+08080000: ff ff ff ff ff ff ff ff
+$ probe-rs read b8 0x08084000 8    # where D1 would have sent the image
+08084000: ff ff ff ff ff ff ff ff
+$ probe-rs read b8 0x08000000 8    # the kernel, still in place
+08000000: 00 00 01 20 91 01 00 08
+
+--- the faulting pc
+$ arm-none-eabi-addr2line -f -i -e cairn-kernel 0x08004f42
+radio_rx_byte
+v1/src/radio.c:31
+USART2_IRQHandler
+v1/src/radio.c:54
+$ arm-none-eabi-objdump -d cairn-kernel   # at 0x08004f42
+ 8004f42:	54ab      	strbls	r3, [r5, r2]
+
+radio.c:31 is `rx_buf[index] = c;` with index 64: the 65th byte of the
+message, one past the end of rx_buf, and the first byte of ota_state.
+CFSR 0x82 is DACCVIOL (a data access the MPU refused) and MMARVALID
+(MMFAR holds its address). ota_state still holds what 'B' left, the
+staging area is erased and untouched, and the kernel runs on with
+radio failed. With the radio down, the gateway receives nothing.

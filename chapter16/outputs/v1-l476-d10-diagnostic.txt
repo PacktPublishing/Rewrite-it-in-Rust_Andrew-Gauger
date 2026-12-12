@@ -1,0 +1,7 @@
+Modified build, not the shipped V1: sht40.c with MEASURE_MS 10 (was 5).
+Same board, same cable, read the same way (readframes.py, 25 s).
+
+bytes: 73
+frame seq=0 t=10s temp=18.60C rh=62.68% shock=993mg flags=0x06 batt=180mV fix_age=255 sats=0
+frame seq=1 t=20s temp=18.60C rh=62.69% shock=997mg flags=0x06 batt=180mV fix_age=255 sats=0
+valid frames: 2

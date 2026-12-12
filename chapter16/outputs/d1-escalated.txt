@@ -1,0 +1,20 @@
+2026-12-11. The first D1 run under cairn-kernel, before V1's interrupts
+were given a priority below MemManage. The MPU refused the write, but
+V1's USART2 handler and the MemManage fault were both at priority 0,
+so the fault could not preempt the handler and escalated to HardFault.
+probe-rs's report, ANSI colors removed:
+
+[INFO ] cairn-kernel: V1's modules behind 6 MPU regions
+Firmware exited unexpectedly: Multiple
+Core 0
+    Frame 0: HardFault_ @ 0x8009294
+        .../cortex-m-rt-0.7.7/src/lib.rs:1146:1
+    Frame 1: HardFault <Cause: Escalated MemManage Fault <Cause: Data access violation at location: 0x20000400>> @ 0x8004f22
+    Frame 2: radio_rx_byte @ 0x8004f22 inline
+        /Users/andy/rewrite-it-rust/part 3/v1/src/radio.c:31:27
+    Frame 3: USART2_IRQHandler @ 0x8004f0a
+        /Users/andy/rewrite-it-rust/part 3/v1/src/radio.c:54:9
+Error: Multiple
+
+The fix: board.rs sets V1's three interrupts to priority 2 before
+enabling them (V1_IRQ). d1-fault-dump.txt is the run after it.

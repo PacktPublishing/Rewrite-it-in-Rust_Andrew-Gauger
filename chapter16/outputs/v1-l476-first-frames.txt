@@ -1,0 +1,4 @@
+bytes: 72
+frame seq=0 t=10s temp=-45.00C rh=0.00% shock=993mg flags=0x06 batt=180mV fix_age=255 sats=0
+frame seq=1 t=20s temp=-45.00C rh=0.00% shock=993mg flags=0x06 batt=180mV fix_age=255 sats=0
+valid frames: 2

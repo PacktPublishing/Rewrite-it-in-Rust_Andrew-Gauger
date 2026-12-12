@@ -1,0 +1,5 @@
+[INFO ] bench probe: I2C1 on PB8/PB9
+[INFO ] IIS2DLPC at 0x18: WHO_AM_I = 0x44 OK
+[INFO ] SHT40 at 0x44: serial 0x0c847056, CRCs OK
+[INFO ] SHT40: 19.811554 °C, 60.41108 %RH
+[INFO ] done

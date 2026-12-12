@@ -1,0 +1,16 @@
+# Chapter 16 outputs
+
+Every file here is a capture from the bench, or says what it is.
+The bench is a NUCLEO-L476RG with an IIS2DLPC (0x18) and an SHT40
+(0x44) on I2C1.
+
+| File | How it was made |
+|---|---|
+| `first-light.txt` | 2026-12-11. `cargo run --release` in `../part 3/probe/`, which runs `probe-rs run --chip STM32L476RGTx`. The defmt lines, trimmed of the file and line suffixes. Toolchain: `probe-rs` 0.32.0, `embassy-stm32` 0.6.0. |
+| `v1-l476-first-frames.txt` | 2026-12-11. V1 built with `make` (BOARD l476rg, Arm GNU 14.2.rel1), flashed with `probe-rs download`, reset. The ST-LINK virtual COM port, 115200 baud, read for 25 s by a throwaway Python script that finds frames by their magic byte and checks the CRC-16. `cairn-gateway frames` (Rust, `gateway/`) replaced that script and prints the same lines. The temperature of -45.00 °C and humidity of 0.00 are D10 (`sht40.c` waits 5 ms, the datasheet's maximum is 8.3 ms). The shock value is the board at rest, about 1 g. The battery reading and the low-battery flag come from a floating ADC pin, and the GPS-stale flag from no receiver. |
+| `v1-l476-d10-diagnostic.txt` | 2026-12-11. The same, with `MEASURE_MS` changed from 5 to 10 in a scratch copy. This is a modified build, not the shipped V1. It shows the port's I2C read works and D10 is the cause. |
+| `ota-control-l476.txt` | 2026-12-11. A clean update with V1's own image through `cairn-gateway ota --no-end`, then the `E` message injected into the receive buffer over SWD, because the ST-LINK's host-to-target serial path stopped forwarding after the transfer (twice, until the USB cable was replugged). The result is the L4 flash erase, 64-bit programming, and the RAM-resident `flash_apply_image` working: the device reset and booted with `seq=0`. A transcript assembled from the commands and their output, not one session log. |
+| `d1-update.txt` | 2026-12-11. D1 on the L476RG: `cairn-gateway ota --chaos d1 --no-end` sent V1's own image with a 73-byte first message. `ota_state` read back `write_addr=0x08084000`, `received=20112` (correct), `active=1`. Staging's real base (`0x08080000`) stayed erased; the image landed at the bogus offset instead. `E` was not sent. |
+| `d1-brick.txt` | 2026-12-11. The `E` message injected over SWD after `d1-update.txt`. V1 copied from the bogus `write_addr`, so nothing valid reached the application slot. Reading `0x08000000` after showed it erased (`0xFF`), no frames arrived, and CFSR/HFSR (`0x00001001`/`0x40000000`) showed a forced fault with no stackable vector table. Recovered with `probe-rs download` of the V1 elf, confirmed by frames resuming at `seq=0`. |
+| `d1-fault-dump.txt` | 2026-12-11. D1 under `cairn-kernel` (`firmware/`): two frames, then `cairn-gateway ota --chaos d1 --no-end`, then 22 s of silence on the port, beside the kernel's `defmt` log from `probe-rs run`, then SWD reads of `ota_state`, staging, and the app slot, and `addr2line`/`objdump` of the faulting PC. The same gateway command that bricked V1. The two terminals' output are put together in time order; each block is verbatim. |
+| `d1-escalated.txt` | 2026-12-11. The first D1 run under the kernel, with V1's interrupts still at priority 0: the MPU refused the write, but the fault escalated to HardFault. probe-rs's report, colors stripped, paths under the cargo registry shortened with `...`. |
