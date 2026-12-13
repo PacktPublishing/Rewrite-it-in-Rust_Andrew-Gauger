@@ -7,6 +7,7 @@ logs it, fences off the module that did it, and keeps running.
 
 | Folder | What it is |
 |---|---|
+| `bench-probe/` | First light: reads both sensors over I2C1 and proves the wiring, the target, and `defmt`. `cargo run --release` flashes it and prints the log |
 | `v1/` | V1, the deployed C firmware, with its ten defects. Its README says how to build and flash it |
 | `firmware/` | `cairn-kernel`, the Embassy kernel. Its build runs V1's `make lib` from `../v1`, so keep the two folders side by side. `cairn-settings` is the customer's settings, with bounds, a version, and a fallback; `tl-dump.py` reads a Stop 2 timeline off the board |
 | `gateway/` | `cairn-gateway`, the host side: reads frames, pushes updates, and sends D1's malformed message with `--chaos d1` |
@@ -19,8 +20,7 @@ logs it, fences off the module that did it, and keeps running.
 A NUCLEO-L476RG with the IIS2DLPC and the SHT40 on I2C1, wired as
 [`../part 3/BENCH.md`](../part%203/BENCH.md) shows for the F446RE: the
 two NUCLEO-64 boards share a pinout, and the firmware uses the same pins.
-[`../part 3/probe/`](../part%203/probe/) is the first check, and reads
-both sensors.
+`bench-probe/` is the first check, and reads both sensors.
 
 ## Tools
 
