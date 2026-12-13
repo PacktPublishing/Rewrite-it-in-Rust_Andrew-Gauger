@@ -1,0 +1,18 @@
+2026-12-12. power-model (part 3/power-model) on timeline-v1-superloop.txt:
+one 600 s cycle from t=50000 ms, inside the 658 s the capture covers,
+holding the cycle's one report (at about t=600000).
+MODELED, not measured: each state is charged at its DS10198 Rev 11 row
+in currents.csv, which assumes peripherals off and flash prefetch off.
+The board line adds the production board's always-on draw and the
+report's modem charge (calculated), not a GPS fix.
+
+$ power-model currents.csv timeline-v1-superloop.txt 600 --from 50000
+power-model: MODELED, not measured
+timeline timeline-v1-superloop.txt, window 600 s from t=50000
+
+state           time s   share  uA
+run16          600.000 100.00%  2345 (calculated)
+event report: 1
+
+MCU average (what JP6 would read): 2345.00 uA
+Board average, production board:   2976.70 uA

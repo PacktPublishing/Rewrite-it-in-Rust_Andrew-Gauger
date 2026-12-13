@@ -7,6 +7,8 @@ add the rest of the workspace.
 
     cargo build --release        # also runs V1's `make lib`
     cargo run --release          # flash, then stream the defmt log
+    cargo run --release --features timeline   # plus power-model lines
+    cargo run --release --features stop2      # idle in Stop 2
 
 ## What it does
 
@@ -37,9 +39,49 @@ add the rest of the workspace.
   restarts so far.
 - **Three tasks and three interrupts.** `sensor` (fence: sensor, nmea,
   ringlog), `radio` (radio, ota, ringlog: `radio_poll` calls
-  `ota_handle` and `ringlog_pop` itself), and `power`. V1's USART2,
+  `ota_handle` and `ringlog_pop` itself), and `power`. Each waits for
+  its interrupt, which the handler's wrapper signals after its call:
+  `sensor` on UART4 and EXTI9_5 (or every 5 ms for V1's accelerometer
+  poll, every second with `ACCEL_WAKE=1`), `radio` on USART2 and after
+  each sensor call, `power` every 500 ms. V1's USART2,
   UART4, and EXTI9_5 handlers each run behind their own module's region
   only, at priority 2, below MemManage.
+- **The kernel's own idle loop (`src/idle.rs`).** `main` builds
+  Embassy's raw executor and polls it, then sleeps with WFE, as
+  Embassy's thread executor does. With `--features timeline` it times
+  each wake and logs each second for `../power-model`:
+  `t=4000.000 state=run16`, then `t=4078.663 state=sleep16`, the
+  second's wakes as one block. V1's modules are then built with
+  `make lib TIMELINE=1`, and the kernel's `tl_event` logs their
+  `event=report`.
+- **Stop 2 (`--features stop2`).** The idle loop calls embassy-stm32's
+  `low_power::sleep`, which enters the deepest Stop mode no running
+  peripheral forbids, pauses TIM2, and lets the RTC on the LSE crystal
+  count the time asleep. The executor's pender sets SWPMI1 pending,
+  because WFI does not wake on SEV. The chip wakes from Stop on HSI16.
+  USART2 cannot receive in Stop 2, so each send holds the chip in Sleep
+  for a 5.5 s radio window. With `timeline` too, the states are
+  `stop2_rtc`, `stop1_rtc`, and `sleep16`. The probe cannot read SRAM
+  while the chip is in Stop (the reads come back zero), and probe-rs
+  loses RTT, so a timeline build also keeps each second in `TL_RAM`.
+  When the table is full (310 s, or `TL_SECONDS` at build time), the
+  kernel stays out of Stop and `tl-dump.py` reads it:
+
+      REPORT_MS=600000 ACCEL_WAKE=1 \
+          cargo build --release --features stop2,timeline
+      probe-rs download --chip STM32L476RGTx <elf>
+      probe-rs reset --chip STM32L476RGTx
+      # nothing on the probe for 310 s
+      python3 tl-dump.py <elf> > timeline.txt
+
+- **The customer's settings (`cairn-settings`).** A `no_std` crate:
+  `accept` takes a 10-byte settings message and returns the set to run
+  on, the new one if it parses, is newer, and is inside the bounds the
+  hardware allows (a shock floor of 63 to 3,937 mg, a limit above it
+  and inside ±4 g, 1 to 24 reports a day), and the last good set
+  otherwise. Not wired to the radio yet, and unsigned: *Chapter 21*
+  adds the signature. `cargo test -p cairn-settings --target
+  x86_64-apple-darwin` (or your host's triple) runs its tests.
 
 `mistakes/shared-buffer` is outside the workspace on purpose: two of
 its three programs do not compile. It is Chapter 16's `rustc` error,

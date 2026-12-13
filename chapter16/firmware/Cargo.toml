@@ -3,7 +3,7 @@
 # stm32-core template (riir-battery-pack/part3-embassy).
 [workspace]
 resolver = "2"
-members = ["cairn-kernel"]
+members = ["cairn-kernel", "cairn-settings"]
 
 [profile.release]
 debug = 2

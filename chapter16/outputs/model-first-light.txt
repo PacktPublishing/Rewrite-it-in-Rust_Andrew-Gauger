@@ -1,0 +1,31 @@
+2026-12-11. power-model (part 3/power-model) on the two first-light
+timelines, a 30 s window from each one's first line. MODELED, not
+measured: each state is charged at the DS10198 Rev 11 current in
+currents.csv. The board average is the bench's 10 s report interval,
+not a deployment's; only the MCU line compares the two firmwares.
+The datasheet rows assume all peripherals off and prefetch off; the
+kernel runs with flash prefetch on (FLASH_ACR read 0x00000700), V1
+with the reset value, prefetch off. Neither is counted here.
+
+$ power-model currents.csv timeline-v1-first-light.txt 30
+power-model: MODELED, not measured
+timeline timeline-v1-first-light.txt, window 30 s
+
+state           time s   share  uA
+run16           30.000 100.00%  2345 (calculated)
+event report: 2
+
+MCU average (what JP6 would read): 2345.00 uA
+Board average, production board:   26938.29 uA
+
+$ power-model currents.csv timeline-v2-first-light.txt 30
+power-model: MODELED, not measured
+timeline timeline-v2-first-light.txt, window 30 s
+
+state           time s   share  uA
+run16            2.376   7.92%  2345 (calculated)
+sleep16         27.624  92.08%  865 (calculated)
+event report: 2
+
+MCU average (what JP6 would read): 982.21 uA
+Board average, production board:   25575.51 uA

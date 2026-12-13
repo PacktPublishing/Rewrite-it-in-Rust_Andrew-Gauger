@@ -1,0 +1,19 @@
+2026-12-12. power-model (part 3/power-model) on timeline-v2-wfi.txt:
+one 600 s cycle from t=50000 ms, inside the 656 s the capture covers,
+holding the cycle's one report (at about t=600000).
+MODELED, not measured: each state is charged at its DS10198 Rev 11 row
+in currents.csv, which assumes peripherals off and flash prefetch off.
+The board line adds the production board's always-on draw and the
+report's modem charge (calculated), not a GPS fix.
+
+$ power-model currents.csv timeline-v2-wfi.txt 600 --from 50000
+power-model: MODELED, not measured
+timeline timeline-v2-wfi.txt, window 600 s from t=50000
+
+state           time s   share  uA
+run16           47.283   7.88%  2345 (calculated)
+sleep16        552.717  92.12%  865 (calculated)
+event report: 1
+
+MCU average (what JP6 would read): 981.63 uA
+Board average, production board:   1613.33 uA

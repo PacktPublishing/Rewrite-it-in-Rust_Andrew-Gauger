@@ -7,5 +7,8 @@
 
 bool iis2dlpc_init(void);
 bool iis2dlpc_read_mg(int16_t xyz[3]);
+#ifdef ACCEL_WAKE
+bool iis2dlpc_wake_at(uint16_t mg);
+#endif
 
 #endif

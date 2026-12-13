@@ -338,7 +338,7 @@ def entry_points():
                              body):
             dom, expr, cfn = c.groups()
             expr = lets.group(1) if expr.strip() == "open" else expr
-            kind = ("boot" if fn == "main" else
+            kind = ("boot" if fn in ("main", "boot") else
                     "interrupt" if fn.isupper() else "task")
             rows.append((fn, kind, cfn, dom.lower(), opened(expr)))
     return names, rows
@@ -527,17 +527,33 @@ def fig_loop():
     main_c = read(P3, "v1", "src", "main.c")
     body = re.search(r"int main\(void\)\s*\{(.*)", main_c, re.S).group(1)
     loop = re.search(r"while \(1\) \{(.*?)\}", body, re.S).group(1)
-    calls = re.findall(r"(\w+)\(\);", loop)
+    # tl_ calls are the timeline hook (TIMELINE=1), not V1's work.
+    calls = [c for c in re.findall(r"(\w+)\(\);", loop)
+             if not c.startswith("tl_")]
     assert calls, "no calls in main's loop"
     src = read(P3, "firmware", "cairn-kernel", "src", "main.rs")
     tasks = []
-    for m in re.finditer(r"#\[embassy_executor::task\]\s*async fn (\w+)"
+    for m in re.finditer(r"(#\[cfg\([^\n]*\)\]\s*)?"
+                         r"#\[embassy_executor::task\]\s*async fn (\w+)"
                          r"\(\)\s*\{(.*?)\n\}", src, re.S):
-        name, body = m.groups()
+        cfg, name, body = m.groups()
+        if cfg:  # only in some builds (the Stop 2 radio window)
+            continue
         ms = re.search(r"Timer::after_millis\((\d+)\)", body)
         s = re.search(r"Timer::after_secs\((\d+)\)", body)
-        tasks.append((name, f"every {ms.group(1)} ms" if ms else
-                      f"every {s.group(1)} s"))
+        if "SENSOR_WAKE.wait()" in body:
+            tick = one(r"#\[cfg\(accel_wake\)\]\s*const SENSOR_TICK: "
+                       r"Duration = Duration::from_secs\((\d+)\)", src)
+            when = f"on its interrupts, or a {tick} s tick"
+        elif "RADIO_WAKE.wait()" in body:
+            when = "on USART2, or after a reading"
+        elif ms:
+            when = f"every {ms.group(1)} ms"
+        elif s:
+            when = f"every {s.group(1)} s"
+        else:
+            raise SystemExit(f"fig_loop: what does {name} wait on?")
+        tasks.append((name, when))
     irqs = re.findall(r"#\[interrupt\]\s*fn (\w+)\(\)", src)
 
     W = 760
@@ -560,18 +576,18 @@ def fig_loop():
     b += T(x1, 26, "V2: the kernel's executor", 14, weight="bold")
     y = 44
     for name, when in tasks:
-        b += R(x1, y, 200, 26, fill=PALE, rx=4)
+        b += R(x1, y, 330, 26, fill=PALE, rx=4)
         b += T(x1 + 10, y + 17, f"{name}", 12, mono=True)
-        b += T(x1 + 190, y + 17, when, 11, "end", fill=INK2)
+        b += T(x1 + 320, y + 17, when, 11, "end", fill=INK2)
         y += 32
     b += T(x1, y + 14, "interrupts:", 11.5, weight="bold")
     b += T(x1 + 72, y + 14, ", ".join(irqs), 11.5, mono=True)
     y += 30
     b += R(x1, y, 330, 30, fill="url(#hatch)", rx=4)
     b += R(x1 + 8, y + 7, 314, 16, fill="#fff", stroke="none")
-    b += T(x1 + 165, y + 19, "no task ready: wfe, the core waits", 11.5,
-           "middle")
-    b += T(x1, y + 52, "A task waits on a timer; an interrupt or a timer "
+    b += T(x1 + 165, y + 19, "no task ready: the core sleeps (WFE, "
+           "or Stop 2)", 11.5, "middle")
+    b += T(x1, y + 52, "A task waits on its interrupt or a timer; either "
            "wakes", 11.5, fill=INK2)
     b += T(x1, y + 68, "the core, and only the ready tasks run.", 11.5,
            fill=INK2)
@@ -582,17 +598,33 @@ def fig_loop():
 
 CELL_MAH = 2450.0  # mAh, Saft LS 14500 nominal (data sheet, Dec 2005)
 YEAR_H = 8766.0    # 365.25 days
-MCU_HELD = 5.0     # µA held back for MCU wake time, an assumption
+
+
+def mcu():
+    """The MCU's cost above its Stop 2 floor, modeled from the bench:
+    the awake time in model-v2-stop2.txt (µA), and the radio window
+    each report holds in Sleep (µAs), from main.rs's WINDOW."""
+    c = currents()
+    avg = one(r"MCU average \(what JP6 would read\): ([\d.]+) uA",
+              read(OUTS, "model-v2-stop2.txt"), float)
+    awake = avg - c["stop2_rtc"]
+    main = read(P3, "firmware", "cairn-kernel", "src", "main.rs")
+    window_s = one(r"WINDOW: Duration = Duration::from_millis\((\d+)\)",
+                   main, int) / 1000
+    window = window_s * (c["sleep16"] - c["stop2_rtc"])
+    return awake, window
 
 
 def budget():
     c = currents()
+    awake, window = mcu()
     steady = sum(c[k] for k in ("stop2_rtc", "supercap_leak", "vbat_divider",
-                                "accel", "sht40", "regulator"))
+                                "accel", "sht40", "regulator")) + awake
     five_years = CELL_MAH * 1000 / (5 * YEAR_H)
     day = 86400.0
-    with_fix = (c["report"] + c["gps_cold_fix"]) / day  # µA per daily report
-    no_fix = c["report"] / day
+    report = c["report"] + window  # the modem, and the MCU listening
+    with_fix = (report + c["gps_cold_fix"]) / day  # µA per daily report
+    no_fix = report / day
     return c, steady, five_years, with_fix, no_fix
 
 
@@ -639,7 +671,8 @@ def fig_reports():
                    "end", weight="bold")
     b += T(x0, H - 30, f"Calculated from datasheets, not measured. The cell's "
            f"{CELL_MAH / 1000:.2f} Ah over five years is {five:.1f} µA; "
-           f"steady draws take {steady:.1f} µA.", 11, fill=INK2)
+           f"steady draws and the MCU take {steady:.1f} µA.", 11,
+           fill=INK2)
     b += T(x0, H - 14, f"Each report from PSM plus a cold fix is "
            f"{per:.2f} µA for one a day, on top of the modem's "
            f"{floor:.2f} µA PSM floor.", 11, fill=INK2)
@@ -648,7 +681,7 @@ def fig_reports():
 
 def fig_lifetime():
     c, steady, five, per_fix, per_none = budget()
-    base = steady + MCU_HELD + c["psm_floor"] + per_none  # one daily, no fix
+    base = steady + c["psm_floor"] + per_none  # one daily, no fix
     W, H, x0, y0, pw, ph = 760, 380, 90, 24, 600, 260
     ymax = 12
     sx = lambda h: x0 + h * pw / 24
@@ -679,8 +712,8 @@ def fig_lifetime():
     b += T(sx(0) + 8, sy(years(base)) + 4, f"{years(base):.1f} years at "
            "rest", 11.5)
     b += T(x0, H - 30, "Calculated from datasheets, not measured. One report "
-           "a day at rest, without a fix; "
-           f"{MCU_HELD:.0f} µA held for the MCU.", 11, fill=INK2)
+           "a day at rest, without a fix; the MCU as modeled on "
+           "the bench.", 11, fill=INK2)
     b += T(x0, H - 14, "Self-discharge, cold, and the 10-minute readings are "
            f"not counted. Cell: {CELL_MAH / 1000:.2f} Ah.", 11, fill=INK2)
     save("fig-16-10-lifetime", W, H, b)

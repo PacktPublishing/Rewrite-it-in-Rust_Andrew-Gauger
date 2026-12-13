@@ -1,0 +1,49 @@
+2026-12-12. The ratchet shown firing. cairn-kernel built with
+`ACCEL_WAKE=1 cargo build --release --features timeline` (a report every
+10 s, the bench's default), run with `probe-rs run --chip STM32L476RGTx
+--probe 0483:374b:066BFF515076495067243653` (the board with the
+IIS2DLPC; a second Nucleo without it was attached) for 80 s, while the
+author bumped the board by hand. `cairn-gateway frames
+/dev/cu.usbmodem14403 82` read the frames at the same time. The wake
+and report lines from the defmt log (the state lines and defmt's
+location suffix left out), then the gateway's output. The shock value
+is the peak on the high-pass path: change from rest, gravity removed.
+
+[INFO ] t=10009.690 event=report
+[INFO ] t=20014.508 event=report
+[INFO ] t=28406.663 event=accel_wake
+[INFO ] t=30015.452 event=report
+[INFO ] t=33397.806 event=accel_wake
+[INFO ] t=33713.871 event=accel_wake
+[INFO ] t=34888.923 event=accel_wake
+[INFO ] t=36697.346 event=accel_wake
+[INFO ] t=37693.326 event=accel_wake
+[INFO ] t=38984.079 event=accel_wake
+[INFO ] t=40019.620 event=report
+[INFO ] t=40037.073 event=accel_wake
+[INFO ] t=40414.075 event=accel_wake
+[INFO ] t=40654.990 event=accel_wake
+[INFO ] t=40875.549 event=accel_wake
+[INFO ] t=41608.554 event=accel_wake
+[INFO ] t=50023.413 event=report
+[INFO ] t=50837.294 event=accel_wake
+[INFO ] t=50894.585 event=accel_wake
+[INFO ] t=51155.581 event=accel_wake
+[INFO ] t=58766.095 event=accel_wake
+[INFO ] t=60025.645 event=report
+[INFO ] t=70030.044 event=report
+[INFO ] t=71635.699 event=accel_wake
+[INFO ] t=73763.895 event=accel_wake
+[INFO ] t=73800.896 event=accel_wake
+[INFO ] t=73945.058 event=accel_wake
+
+--- the same run, cairn-gateway frames /dev/cu.usbmodem14403 82
+bytes: 224
+frame seq=0 t=10s temp=-45.00C rh=0.00% shock=0mg flags=0x06 batt=1360mV fix_age=255 sats=0
+frame seq=1 t=20s temp=-45.00C rh=0.00% shock=0mg flags=0x06 batt=1420mV fix_age=255 sats=0
+frame seq=2 t=30s temp=-45.00C rh=0.00% shock=718mg flags=0x06 batt=1320mV fix_age=255 sats=0
+frame seq=3 t=40s temp=-45.00C rh=0.00% shock=1889mg flags=0x06 batt=1400mV fix_age=255 sats=0
+frame seq=4 t=50s temp=-45.00C rh=0.00% shock=1989mg flags=0x06 batt=1340mV fix_age=255 sats=0
+frame seq=5 t=60s temp=-45.00C rh=0.00% shock=2047mg flags=0x06 batt=1360mV fix_age=255 sats=0
+frame seq=6 t=70s temp=-45.00C rh=0.00% shock=0mg flags=0x06 batt=1420mV fix_age=255 sats=0
+valid frames: 7

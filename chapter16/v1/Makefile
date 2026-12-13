@@ -2,6 +2,13 @@
 #
 #   make                  the L476RG bench board (default)
 #   make BOARD=f446re     the F446RE it shipped on (builds, no bench)
+#   make TIMELINE=1       adds the bench's timeline over RTT (not V1;
+#                         see src/timeline.h), in its own build folder
+#   make REPORT_MS=600000 reads and reports every 10 minutes, as Cairn's
+#                         units do (the bench's default is 10 s)
+#   make ACCEL_MS=20000   polls the accelerometer every 20 s, not 20 ms
+#   make ACCEL_WAKE=1     no poll: the accelerometer's wake-up interrupt,
+#                         from the shock floor, ratcheted past each peak
 BOARD ?= l476rg
 include boards/$(BOARD)/board.mk
 
@@ -13,6 +20,22 @@ AR      = $(TOOLCHAIN)ar
 HOSTCC ?= cc
 
 BUILD = build/$(BOARD)
+ifdef TIMELINE
+BUILD := $(BUILD)-timeline
+DEFS  += -DTIMELINE
+endif
+ifdef REPORT_MS
+BUILD := $(BUILD)-report$(REPORT_MS)
+DEFS  += -DREPORT_MS=$(REPORT_MS)u
+endif
+ifdef ACCEL_MS
+BUILD := $(BUILD)-accel$(ACCEL_MS)
+DEFS  += -DACCEL_MS=$(ACCEL_MS)u
+endif
+ifdef ACCEL_WAKE
+BUILD := $(BUILD)-wake$(ACCEL_WAKE)
+DEFS  += -DACCEL_WAKE
+endif
 ELF   = $(BUILD)/cairn-v1.elf
 
 vpath %.c src boards/$(BOARD)
@@ -28,7 +51,7 @@ LDFLAGS = $(CPU) -T$(LDSCRIPT) -Wl,--gc-sections \
 
 # The modules: everything but main.c and the board.
 MODS = app iis2dlpc sample nmea sht40 frame ringlog radio power ota
-SRCS = main $(MODS)
+SRCS = main $(MODS) $(if $(TIMELINE),timeline)
 OBJS = $(SRCS:%=$(BUILD)/%.o) $(BOARD_C:%=$(BUILD)/%.o) \
        $(BUILD)/$(STARTUP).o
 

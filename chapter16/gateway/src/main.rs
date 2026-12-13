@@ -9,6 +9,7 @@ type Port = Box<dyn SerialPort>;
 const USAGE: &str = "usage:
   cairn-gateway frames PORT [SECONDS]
   cairn-gateway ota PORT IMAGE.bin [--chaos d1] [--no-end]
+      [--wait-frame]
   cairn-gateway end PORT";
 
 fn die(msg: impl std::fmt::Display) -> ! {
@@ -95,9 +96,21 @@ fn wait_for_frame(p: &mut Port, secs: f64) {
     }
 }
 
-fn ota(path: &str, image: &str, d1: bool, finish: bool) {
+fn ota(path: &str, image: &str, d1: bool, finish: bool, wait: bool) {
     let image = fs::read(image).unwrap_or_else(|e| die(e));
     let mut p = open(path);
+    if wait {
+        // A device in Stop 2 hears USART2 only in the window after
+        // it sends: begin right after a frame, as a modem's downlink
+        // would.
+        let mut buf = Vec::new();
+        if !read_until(&mut p, &mut buf, 30.0, |b| {
+            !find_frames(b).is_empty()
+        }) {
+            die("no frame in 30 s to answer");
+        }
+        println!("a frame: sending in its window");
+    }
     let bogus = STAGING_BASE + 0x4000;
     let chunks = if d1 {
         println!("chaos d1: the first message is 73 bytes");
@@ -142,7 +155,8 @@ fn main() {
         Some("ota") if a.len() >= 3 => {
             let d1 = a.windows(2).any(|w| w == ["--chaos", "d1"]);
             let finish = !a.iter().any(|s| s == "--no-end");
-            ota(&a[1], &a[2], d1, finish);
+            let wait = a.iter().any(|s| s == "--wait-frame");
+            ota(&a[1], &a[2], d1, finish, wait);
         }
         Some("end") if a.len() == 2 => end_and_wait(&mut open(&a[1])),
         _ => die(USAGE),

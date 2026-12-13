@@ -2,6 +2,7 @@
  * wake-up interrupt on INT1. Register values from DS12249. */
 #include "iis2dlpc.h"
 #include "board.h"
+#include "sample.h"
 
 #define ADDR            0x18u /* SA0 tied to GND */
 #define WHO_AM_I        0x0Fu
@@ -25,13 +26,38 @@ bool iis2dlpc_init(void)
     if (!read_regs(WHO_AM_I, &id, 1) || id != WHO_AM_I_VALUE) {
         return false;
     }
+#ifdef ACCEL_WAKE
+    /* The bench's ratchet (make ACCEL_WAKE=1): the output registers
+     * take the high-pass path the wake-up function compares, so a
+     * reading is change from rest, gravity removed. */
+    return i2c_write_reg(ADDR, CTRL2, 0x0C)       /* BDU, auto-inc */
+        && i2c_write_reg(ADDR, CTRL6, 0x18)       /* +/-4 g, FDS */
+        && i2c_write_reg(ADDR, CTRL1, 0x40)       /* 50 Hz, LP1 */
+        && iis2dlpc_wake_at(SHOCK_FLOOR_MG)
+#else
     return i2c_write_reg(ADDR, CTRL2, 0x0C)       /* BDU, auto-inc */
         && i2c_write_reg(ADDR, CTRL6, 0x10)       /* +/-4 g */
         && i2c_write_reg(ADDR, CTRL1, 0x40)       /* 50 Hz, LP1 */
         && i2c_write_reg(ADDR, WAKE_UP_THS, 0x08) /* 500 mg */
+#endif
         && i2c_write_reg(ADDR, CTRL4_INT1, 0x20)  /* wake-up */
         && i2c_write_reg(ADDR, CTRL7, 0x20);      /* interrupts */
 }
+
+#ifdef ACCEL_WAKE
+/* Wake on INT1 for a sample at `mg` or above, rounded down to a
+ * step of WK_THS: 1/64 of full scale (62.5 mg at +/-4 g), 1 to 63. */
+bool iis2dlpc_wake_at(uint16_t mg)
+{
+    uint32_t step = (uint32_t)mg * 64u / 4000u;
+    if (step < 1u) {
+        step = 1u;
+    } else if (step > 63u) {
+        step = 63u;
+    }
+    return i2c_write_reg(ADDR, WAKE_UP_THS, (uint8_t)step);
+}
+#endif
 
 bool iis2dlpc_read_mg(int16_t xyz[3])
 {

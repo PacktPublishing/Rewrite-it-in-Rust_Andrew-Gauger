@@ -12,6 +12,9 @@
 static volatile uint16_t last_mg;
 static volatile uint16_t peak_mg;
 static volatile uint16_t shock_count;
+#ifdef ACCEL_WAKE
+static volatile bool woke;
+#endif
 
 /* Clamp a temperature to the range the cloud accepts. */
 int16_t sample_temp_cc(int32_t centi_c)
@@ -60,6 +63,21 @@ bool sample_take_shock(void)
     return shocked;
 }
 
+#ifdef ACCEL_WAKE
+/* INT1 fired since the last call: a sample above the threshold. */
+bool sample_take_wake(void)
+{
+    bool w = woke;
+    woke = false;
+    return w;
+}
+
+uint16_t sample_peak(void)
+{
+    return peak_mg;
+}
+#endif
+
 #ifndef HOST_TEST
 /* INT1 from the accelerometer on PA8. */
 void sample_shock_init(void)
@@ -70,6 +88,12 @@ void sample_shock_init(void)
 void EXTI9_5_IRQHandler(void)
 {
     exti8_clear();
+#ifdef ACCEL_WAKE
+    /* The task reads the sample: I2C belongs to sensor_poll. A
+     * shock is then counted at SHOCK_LIMIT_MG, by sample_accel. */
+    woke = true;
+    return;
+#endif
     shock_count++;
     if (last_mg > peak_mg) {
         peak_mg = last_mg;

@@ -8,7 +8,7 @@ logs it, fences off the module that did it, and keeps running.
 | Folder | What it is |
 |---|---|
 | `v1/` | V1, the deployed C firmware, with its ten defects. Its README says how to build and flash it |
-| `firmware/` | `cairn-kernel`, the Embassy kernel. Its build runs V1's `make lib` from `../v1`, so keep the two folders side by side |
+| `firmware/` | `cairn-kernel`, the Embassy kernel. Its build runs V1's `make lib` from `../v1`, so keep the two folders side by side. `cairn-settings` is the customer's settings, with bounds, a version, and a fallback; `tl-dump.py` reads a Stop 2 timeline off the board |
 | `gateway/` | `cairn-gateway`, the host side: reads frames, pushes updates, and sends D1's malformed message with `--chaos d1` |
 | `power-model/` | Charges a firmware timeline at datasheet currents. Its figures are modeled, not measured |
 | `outputs/` | Every capture the chapter quotes. Its README says how each was made |
@@ -60,10 +60,22 @@ cargo run --release -- ota /dev/cu.usbmodemXXXX \
     ../v1/build/l476rg/cairn-v1.bin --chaos d1 --no-end
 ```
 
+The kernel idling in Stop 2, and its timeline for `power-model` (the
+probe cannot read RAM while the chip is in Stop, so the timeline waits
+in RAM until the run is over; `firmware/README.md` has the steps):
+
+```sh
+cd firmware
+REPORT_MS=600000 ACCEL_WAKE=1 \
+    cargo build --release --features stop2,timeline
+```
+
 The host tests:
 
 ```sh
 cd v1 && make test
 cd ../gateway && cargo test
 cd ../power-model && cargo test
+cd ../firmware && cargo test -p cairn-settings \
+    --target "$(rustc -vV | sed -n 's/host: //p')"
 ```

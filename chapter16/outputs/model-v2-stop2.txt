@@ -1,0 +1,33 @@
+2026-12-12. power-model (part 3/power-model) on the Stop 2 captures.
+MODELED, not measured: each state is charged at its DS10198 Rev 11 row
+in currents.csv. The first is the same configuration as
+timeline-v2-event.txt (reports every 10 minutes, the accelerometer on
+its wake-up interrupt), one 300 s window from t=1000 ms; no report falls
+in it. The second reports every 10 s, to show the radio window: Sleep
+for 5.5 s after each send, because USART2 cannot receive in Stop 2.
+The board line is the MCU plus the production board's always-on draw,
+and, in the second, three reports at the modem's calculated cost.
+
+$ power-model currents.csv timeline-v2-stop2.txt 300 --from 1000
+power-model: MODELED, not measured
+timeline timeline-v2-stop2.txt, window 300 s from t=1000
+
+state           time s   share  uA
+run16            0.268   0.09%  2345 (calculated)
+stop2_rtc      299.732  99.91%  1.67
+
+MCU average (what JP6 would read): 3.76 uA
+Board average, production board:   21.06 uA
+
+$ power-model currents.csv timeline-v2-stop2-radio.txt 30 --from 1000
+power-model: MODELED, not measured
+timeline timeline-v2-stop2-radio.txt, window 30 s from t=1000
+
+state           time s   share  uA
+run16            0.055   0.18%  2345 (calculated)
+sleep16         11.984  39.95%  865 (calculated)
+stop2_rtc       17.962  59.87%  1.67
+event report: 3
+
+MCU average (what JP6 would read): 350.80 uA
+Board average, production board:   37232.09 uA

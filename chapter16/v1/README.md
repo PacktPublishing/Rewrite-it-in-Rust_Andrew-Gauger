@@ -23,10 +23,32 @@ for one on your `PATH`). A compiler without newlib cannot build it.
     make clang-check     # every module under clang -Wall -Wextra
     make lib             # the modules alone, for Chapter 16's kernel
     make BOARD=f446re    # the board it shipped on
+    make TIMELINE=1      # adds the bench's timeline (below)
+    make REPORT_MS=600000   # every 10 minutes, as Cairn's units read
 
 Once it runs, a 32-byte frame comes out of the ST-LINK's virtual COM
 port (USART2, 115200 baud) every 10 s. `cairn-gateway frames` reads
-them.
+them. Cairn's units take a reading and send it every 10 minutes; the
+bench's default is 10 s so a frame arrives while you watch. The flags
+combine, and each set gets its own build folder
+(`build/l476rg-timeline-report600000/`).
+
+## The timeline
+
+`make TIMELINE=1` builds into `build/l476rg-timeline/` with
+`src/timeline.c` added. It is bench instrumentation for Chapter 16's
+power model, not part of V1: without the flag, its calls compile to
+nothing and the image is V1 as Cairn wrote it. The build writes lines
+to RTT, which `probe-rs run` prints, so USART2 still carries only the
+frames:
+
+    t=3 state=run16
+    t=1000 loops=83012
+    t=10008 event=report
+
+`state=run16` is logged once and never changes, because the loop never
+sleeps (D5). `loops=` is the passes of the loop in the last second.
+`event=report` marks each frame sent. `power-model` reads the same file.
 
 ## Layout
 

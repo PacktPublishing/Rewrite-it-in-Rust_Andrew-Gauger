@@ -122,6 +122,7 @@ extern "C" fn i2c_write_reg(addr: u8, reg: u8, value: u8) -> bool {
 #[no_mangle]
 unsafe extern "C" fn uart2_write(p: *const u8, n: usize) {
     let _ = USART2.get().blocking_write(slice::from_raw_parts(p, n));
+    crate::RADIO_SENT.signal(());
 }
 
 #[no_mangle]

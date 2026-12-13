@@ -1,6 +1,7 @@
 /* The "modem" on USART2: frames out, update messages in.
  * Incoming data arrives as  +IPD,<length>:<bytes>  */
 #include "radio.h"
+#include "timeline.h"
 
 #include <stdint.h>
 
@@ -69,5 +70,6 @@ void radio_poll(void)
     if (ringlog_pop(&r)) {
         frame_pack(&r, sequence++, frame);
         uart2_write(frame, sizeof frame);
+        tl_event("report");
     }
 }

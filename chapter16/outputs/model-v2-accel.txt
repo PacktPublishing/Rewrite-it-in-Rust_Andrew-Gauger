@@ -1,0 +1,51 @@
+2026-12-12. power-model (part 3/power-model) on the four accelerometer
+captures, one 300 s window from t=1000 ms (after the boot second).
+MODELED, not measured: each state is charged at its DS10198 Rev 11 row
+in currents.csv. No report falls in either window; the board line is
+the MCU plus the production board's always-on draw.
+
+$ power-model currents.csv timeline-v2-accel20.txt 300 --from 1000
+power-model: MODELED, not measured
+timeline timeline-v2-accel20.txt, window 300 s from t=1000
+
+state           time s   share  uA
+run16           23.634   7.88%  2345 (calculated)
+sleep16        276.366  92.12%  865 (calculated)
+
+MCU average (what JP6 would read): 981.59 uA
+Board average, production board:   998.89 uA
+
+$ power-model currents.csv timeline-v2-accel20000.txt 300 --from 1000
+power-model: MODELED, not measured
+timeline timeline-v2-accel20000.txt, window 300 s from t=1000
+
+state           time s   share  uA
+run16           10.574   3.52%  2345 (calculated)
+sleep16        289.426  96.48%  865 (calculated)
+
+MCU average (what JP6 would read): 917.17 uA
+Board average, production board:   934.46 uA
+
+
+$ power-model currents.csv timeline-v2-accel-wake.txt 300 --from 1000
+power-model: MODELED, not measured
+timeline timeline-v2-accel-wake.txt, window 300 s from t=1000
+
+state           time s   share  uA
+run16            9.868   3.29%  2345 (calculated)
+sleep16        290.132  96.71%  865 (calculated)
+
+MCU average (what JP6 would read): 913.68 uA
+Board average, production board:   930.98 uA
+
+$ power-model currents.csv timeline-v2-event.txt 300 --from 1000
+power-model: MODELED, not measured
+timeline timeline-v2-event.txt, window 300 s from t=1000
+
+state           time s   share  uA
+run16            0.276   0.09%  2345 (calculated)
+sleep16        299.724  99.91%  865 (calculated)
+event accel_wake: 1
+
+MCU average (what JP6 would read): 866.36 uA
+Board average, production board:   883.66 uA

@@ -1,0 +1,56 @@
+2026-12-12. When each reading goes out, three builds of cairn-kernel
+with `ACCEL_WAKE=1 cargo build --release --features timeline` (a
+reading every 10 s, the sensor task's backstop tick 1 s), each run for
+125 s with `probe-rs run --chip STM32L476RGTx --probe
+0483:374b:066BFF515076495067243653`. The `event=report` lines from each
+defmt log, with how late each is against its 10-second mark (the
+lateness column is computed: t minus n x 10000 ms).
+
+1. Before: `last_report = millis()` in app.c, and the tick restarted
+   after each call (`with_timeout`).
+2. app.c counts from the deadline (`last_report += REPORT_MS`, with a
+   resync if a whole interval behind); the tick still restarted.
+3. As 2, and the tick on a fixed grid (`with_deadline`, src/main.rs).
+
+
+--- 1
+t=10016.096 event=report   late 16.096 ms
+t=20023.492 event=report   late 23.492 ms
+t=30030.216 event=report   late 30.216 ms
+t=40037.378 event=report   late 37.378 ms
+t=50043.893 event=report   late 43.893 ms
+t=60050.409 event=report   late 50.409 ms
+t=70056.925 event=report   late 56.925 ms
+t=80063.446 event=report   late 63.446 ms
+t=90069.965 event=report   late 69.965 ms
+t=100076.483 event=report   late 76.483 ms
+t=110083.002 event=report   late 83.002 ms
+t=120089.517 event=report   late 89.517 ms
+
+--- 2
+t=10016.099 event=report   late 16.099 ms
+t=20023.494 event=report   late 23.494 ms
+t=30030.217 event=report   late 30.217 ms
+t=40584.045 event=report   late 584.045 ms
+t=50590.555 event=report   late 590.555 ms
+t=60597.057 event=report   late 597.057 ms
+t=70603.560 event=report   late 603.560 ms
+t=80610.062 event=report   late 610.062 ms
+t=90616.562 event=report   late 616.562 ms
+t=100623.064 event=report   late 623.064 ms
+t=110629.564 event=report   late 629.564 ms
+t=120636.064 event=report   late 636.064 ms
+
+--- 3
+t=10011.877 event=report   late 11.877 ms
+t=20011.811 event=report   late 11.811 ms
+t=30011.790 event=report   late 11.790 ms
+t=40011.790 event=report   late 11.790 ms
+t=50011.790 event=report   late 11.790 ms
+t=60011.790 event=report   late 11.790 ms
+t=70011.801 event=report   late 11.801 ms
+t=80011.801 event=report   late 11.801 ms
+t=90011.801 event=report   late 11.801 ms
+t=100011.801 event=report   late 11.801 ms
+t=110011.566 event=report   late 11.566 ms
+t=120011.801 event=report   late 11.801 ms

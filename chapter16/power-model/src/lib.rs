@@ -55,13 +55,17 @@ pub enum Item {
 
 /// Reads `t=<ms>` plus `state=<name>` or `event=<name>` from any
 /// line. Other text on the line, such as a defmt prefix, is ignored.
-pub fn parse_timeline(text: &str) -> Vec<(u64, Item)> {
+/// The milliseconds may have a fraction (`t=1000.125`), for wakes
+/// shorter than a millisecond. Lines are sorted by time, since a
+/// firmware may log a second's states after the events inside it.
+/// A timeline is one boot: the clock never restarts within it.
+pub fn parse_timeline(text: &str) -> Vec<(f64, Item)> {
     let mut out = Vec::new();
     for line in text.lines() {
         let (mut t, mut item) = (None, None);
         for tok in line.split_whitespace() {
             if let Some(v) = tok.strip_prefix("t=") {
-                t = v.parse::<u64>().ok();
+                t = v.parse::<f64>().ok().filter(|t| t.is_finite());
             } else if let Some(v) = tok.strip_prefix("state=") {
                 item = Some(Item::State(v.to_string()));
             } else if let Some(v) = tok.strip_prefix("event=") {
@@ -72,7 +76,41 @@ pub fn parse_timeline(text: &str) -> Vec<(u64, Item)> {
             out.push((t, item));
         }
     }
+    out.sort_by(|a, b| a.0.total_cmp(&b.0)); // stable
     out
+}
+
+/// The timeline from `from_ms` on, starting in whatever state it was
+/// in at that moment. A cycle can then start between two reports.
+pub fn starting_at(
+    tl: &[(f64, Item)],
+    from_ms: f64,
+) -> Vec<(f64, Item)> {
+    let before = tl
+        .iter()
+        .filter(|(t, i)| *t <= from_ms && matches!(i, Item::State(_)))
+        .last();
+    let mut out = Vec::new();
+    if let Some((_, Item::State(s))) = before {
+        out.push((from_ms, Item::State(s.clone())));
+    }
+    for (t, i) in tl.iter().filter(|(t, _)| *t > from_ms) {
+        let i = match i {
+            Item::State(s) => Item::State(s.clone()),
+            Item::Event(e) => Item::Event(e.clone()),
+        };
+        out.push((*t, i));
+    }
+    out
+}
+
+/// The last `t=` on any line, state or not: how far the capture
+/// reaches.
+pub fn last_time(text: &str) -> Option<f64> {
+    text.split_whitespace()
+        .filter_map(|tok| tok.strip_prefix("t="))
+        .filter_map(|v| v.parse::<f64>().ok())
+        .reduce(f64::max)
 }
 
 #[derive(Debug)]
@@ -83,11 +121,11 @@ pub struct Totals {
 }
 
 pub fn integrate(
-    tl: &[(u64, Item)],
+    tl: &[(f64, Item)],
     window_s: f64,
 ) -> Result<Totals, String> {
     let first = tl.first().ok_or("timeline is empty")?.0;
-    let end_ms = first as f64 + window_s * 1000.0;
+    let end_ms = first + window_s * 1000.0;
     let mut secs: BTreeMap<String, f64> = BTreeMap::new();
     let mut counts: BTreeMap<String, u32> = BTreeMap::new();
     let mut cur: Option<(String, f64)> = None;
@@ -97,7 +135,7 @@ pub fn integrate(
             return Err(format!("time runs backward at t={t}"));
         }
         last = *t;
-        let t = (*t as f64).min(end_ms);
+        let t = t.min(end_ms);
         match item {
             Item::State(s) => {
                 if let Some((name, since)) = cur.take() {
@@ -181,7 +219,7 @@ mod tests {
                     t=1010 state=stop2_rtc\n";
         let r = integrate(&parse_timeline(text), 600.0).unwrap();
         let a = average(&table(), &r, 0.0).unwrap();
-        let want = (1.67 * 599.99 + 9300.0 * 0.010) / 600.0;
+        let want = (1.67 * 599.99 + 9900.0 * 0.010) / 600.0;
         assert!((a.mcu_ua - want).abs() < 1e-9);
     }
 
@@ -201,7 +239,49 @@ mod tests {
     fn a_defmt_prefix_is_ignored() {
         let tl =
             parse_timeline("[INFO ] t=12 state=run80 (main.rs:9)");
-        assert_eq!(tl, vec![(12, Item::State("run80".into()))]);
+        assert_eq!(tl, vec![(12.0, Item::State("run80".into()))]);
+    }
+
+    #[test]
+    fn a_fraction_of_a_millisecond_counts() {
+        let text = "t=0 state=stop2_rtc\n\
+                    t=1000.000 state=run80\n\
+                    t=1000.250 state=stop2_rtc\n";
+        let r = integrate(&parse_timeline(text), 600.0).unwrap();
+        assert!((r.secs["run80"] - 0.000250).abs() < 1e-12);
+    }
+
+    #[test]
+    fn an_event_logged_before_its_second_is_sorted_in() {
+        let text = "t=10009.863 event=report\n\
+                    t=10000.000 state=run80\n\
+                    t=10087.344 state=stop2_rtc\n";
+        let tl = parse_timeline(text);
+        assert_eq!(tl[0], (10000.0, Item::State("run80".into())));
+        let r = integrate(&tl, 600.0).unwrap();
+        assert_eq!(r.counts["report"], 1);
+    }
+
+    #[test]
+    fn a_window_can_start_between_two_lines() {
+        let text = "t=0 state=stop2_rtc\n\
+                    t=100 state=run80\n\
+                    t=110 state=stop2_rtc\n\
+                    t=700005 event=report\n";
+        let tl = starting_at(&parse_timeline(text), 300000.0);
+        assert_eq!(
+            tl[0],
+            (300000.0, Item::State("stop2_rtc".into()))
+        );
+        let r = integrate(&tl, 600.0).unwrap();
+        assert_eq!(r.counts["report"], 1);
+        assert!(!r.secs.contains_key("run80"));
+    }
+
+    #[test]
+    fn the_capture_reaches_its_last_t() {
+        let text = "t=3 state=run16\nt=1000 loops=83012\n";
+        assert_eq!(last_time(text), Some(1000.0));
     }
 
     #[test]
