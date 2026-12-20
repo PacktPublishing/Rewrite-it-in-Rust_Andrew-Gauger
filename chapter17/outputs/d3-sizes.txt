@@ -1,0 +1,21 @@
+2026-12-17. D3: sizeof(reading_t) in V1's objects, from the DWARF that
+GCC 14.2.1 (Arm GNU Toolchain 14.2.Rel1) wrote with -g. Objects from
+`make -C v1` (BOARD l476rg). frame.o alone is built with
+-fpack-struct (Makefile line 74). sample.c does not use reading_t;
+app.c, ringlog.c, radio.c, and frame.c do. Every field sits at the
+same offset in both layouts; only the trailing padding differs.
+
+$ cd part 3/v1/build/l476rg
+$ arm-none-eabi-objdump --dwarf=info app.o | grep -A1 '<1><146>:'
+ <1><146>: Abbrev Number: 14 (DW_TAG_structure_type)
+    <147>   DW_AT_byte_size   : 24
+$ arm-none-eabi-objdump --dwarf=info ringlog.o | grep -A1 '<1><e4>:'
+ <1><e4>: Abbrev Number: 9 (DW_TAG_structure_type)
+    <e5>   DW_AT_byte_size   : 24
+$ arm-none-eabi-objdump --dwarf=info frame.o | grep -A1 '<1><e9>:'
+ <1><e9>: Abbrev Number: 7 (DW_TAG_structure_type)
+    <ea>   DW_AT_byte_size   : 22
+
+Member offsets (DW_AT_data_member_location), app.o then frame.o:
+app.o   timestamp 0  temp_cc 4  rh_cp 6  peak_mg 8  flags 10  batt_20mv 11  lat_e7 12  lon_e7 16  fix_age_min 20  sats 21  
+frame.o timestamp 0  temp_cc 4  rh_cp 6  peak_mg 8  flags 10  batt_20mv 11  lat_e7 12  lon_e7 16  fix_age_min 20  sats 21  

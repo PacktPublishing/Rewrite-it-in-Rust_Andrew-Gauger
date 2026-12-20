@@ -1,0 +1,21 @@
+# Duplicate millis: one extra line in V1 app.c (2026-12-16; taken
+# again 2026-12-19 on edition 2024, board.rs's lines having moved).
+# Scratch edit, reverted with git checkout; never committed.
+$ printf '
+uint32_t millis(void) { return 0; }
+' >> v1/src/app.c
+$ cargo build --release -p cairn-kernel
+   Compiling cairn-v1-sys v0.1.0 (/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys)
+   Compiling cairn-kernel v0.1.0 (/Users/andy/rewrite-it-rust/part 3/firmware/cairn-kernel)
+error: linking with `rust-lld` failed: exit status: 1
+  |
+  = note:  "rust-lld" "-flavor" "gnu" "<1 object files omitted>" "--as-needed" "-Bstatic" "-lcairn_v1" "-lc_nano" "-lnosys" "<sysroot>/lib/rustlib/thumbv7em-none-eabihf/lib/libcompiler_builtins-*.rlib" "-L" "/Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-kernel/4603fad22977b7cf/out/rustc8Sh3Qx/raw-dylibs" "-Bdynamic" "--eh-frame-hdr" "-z" "noexecstack" "-L" "/Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-kernel/15f63f5ca38fabbc/out" "-L" "/Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cortex-m-rt/c9fcac9fde76d8c2/out" "-L" "/Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/defmt/76c7db9fccfa973c/out" "-L" "/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/build/l476rg" "-L" "/Users/andy/.local/arm-gnu-toolchain/arm-none-eabi/lib/thumb/v7e-m+fp/hard" "-L" "/Users/andy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stm32-metapac-21.0.0/src/chips/stm32l476rg" "-o" "/Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-kernel/4603fad22977b7cf/out/cairn_kernel" "--gc-sections" "--nmagic" "-Tlink.x" "-Tdefmt.x"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: rust-lld: error: duplicate symbol: millis
+          >>> defined at board.rs:154 (cairn-kernel/src/board.rs:154)
+          >>>            /Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-kernel/4603fad22977b7cf/out/cairn_kernel.cairn_kernel.aeb6ae3492eb3db7-cgu.1.rcgu.o:(millis)
+          >>> defined at app.c:113 (src/app.c:113)
+          >>>            app.o:(.text.millis+0x1) in archive /Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/build/l476rg/libcairn_v1.a
+          
+
+error: could not compile `cairn-kernel` (bin "cairn-kernel") due to 1 previous error

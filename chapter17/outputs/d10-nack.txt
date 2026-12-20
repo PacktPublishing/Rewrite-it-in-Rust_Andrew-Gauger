@@ -1,0 +1,26 @@
+2026-12-17. D10 on the bench. The SHT40 is wired and answers (BENCH.md,
+2026-12-11: serial and a reading through probe/). Every frame from V1's
+sht40.c reads -45.00 C, 0.00 %RH. Two scratch runs, both reverted:
+
+1. cairn-kernel's i2c_read logging the embassy-stm32 error (board.rs
+   scratch edit). Every read at 0x44 NACKs.
+2. V1's sht40.c with MEASURE_MS 9 in place of 5 (scratch edit), frames
+   read with cairn-gateway frames. Real readings.
+
+SHT4x datasheet V7.3: high repeatability (0xFD) measurement duration
+6.9 ms typical, 8.3 ms max. V1 waits 5 ms: shorter than typical, so a
+typical part NACKs every read, not only a slow one.
+
+--- run 1, the kernel
+[INFO ] cairn-kernel: V1's modules behind 6 MPU regions
+[INFO ] up 10s: sensor=true gps=true radio=true power=true
+[WARN ] i2c_read 0x44: Nack
+[WARN ] i2c_read 0x44: Nack
+[INFO ] up 20s: sensor=true gps=true radio=true power=true
+
+--- run 2, frames
+bytes: 96
+frame seq=0 t=10s temp=20.88C rh=58.37% shock=919mg flags=0x06 batt=1360mV fix_age=255 sats=0
+frame seq=1 t=20s temp=20.87C rh=57.78% shock=917mg flags=0x06 batt=1480mV fix_age=255 sats=0
+frame seq=2 t=30s temp=20.86C rh=57.67% shock=917mg flags=0x06 batt=1480mV fix_age=255 sats=0
+valid frames: 3

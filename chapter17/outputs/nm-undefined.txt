@@ -1,0 +1,32 @@
+# V1 archive: symbols no archive member defines (2026-12-16)
+# cwd: part 3/v1/build/l476rg, Arm GNU Toolchain 14.2.Rel1
+$ arm-none-eabi-ld -r --whole-archive -o /tmp/v1.o libcairn_v1.a
+$ arm-none-eabi-nm -u /tmp/v1.o
+         U __aeabi_d2iz
+         U __aeabi_dadd
+         U __aeabi_ddiv
+         U __aeabi_dmul
+         U __aeabi_dsub
+         U __aeabi_i2d
+         U adc_init
+         U adc_read
+         U atof
+         U atoi
+         U delay_ms
+         U exti8_clear
+         U exti8_init
+         U flash_apply_image
+         U flash_erase_staging
+         U flash_program
+         U flash_unlock
+         U i2c_read
+         U i2c_write
+         U i2c_write_reg
+         U memcpy
+         U memset
+         U millis
+         U strcmp
+         U strcpy
+         U strsep
+         U uart2_write
+         U uart4_init

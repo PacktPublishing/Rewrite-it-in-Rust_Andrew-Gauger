@@ -1,0 +1,22 @@
+# Silent case: V1 board.c added to the archive (2026-12-16)
+# Scratch edit to v1/Makefile, reverted with git checkout; never committed.
+# After reverting, the archive kept board.o: the lib rule does not
+# depend on the Makefile. Deleted libcairn_v1.a and rebuilt.
+$ git diff v1/Makefile
+-MODS = app iis2dlpc sample nmea sht40 frame ringlog radio power ota
++MODS = app iis2dlpc sample nmea sht40 frame ringlog radio power ota board
+$ cargo build --release -p cairn-kernel
+   Compiling cairn-v1-sys v0.1.0 (/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys)
+   Compiling cairn-kernel v0.1.0 (/Users/andy/rewrite-it-rust/part 3/firmware/cairn-kernel)
+    Finished `release` profile [optimized + debuginfo] target(s) in 10.24s
+$ arm-none-eabi-nm -A libcairn_v1.a | grep ' millis$'
+libcairn_v1.a:app.o:         U millis
+libcairn_v1.a:nmea.o:         U millis
+libcairn_v1.a:power.o:         U millis
+libcairn_v1.a:board.o:00000000 T millis
+# objcopy -O binary on this ELF and on the Ch. 16 baseline ELF, then:
+$ cmp silent.bin base.bin && echo IDENTICAL
+IDENTICAL
+$ arm-none-eabi-size target/thumbv7em-none-eabihf/release/cairn-kernel
+   text	   data	    bss	    dec	    hex	filename
+  42648	    640	   4748	  48036	   bba4	target/thumbv7em-none-eabihf/release/cairn-kernel

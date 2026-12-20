@@ -1,0 +1,442 @@
+# Edition 2024: the kernel's first build after the bump (2026-12-19)
+# One line changed in cairn-kernel/Cargo.toml, edition "2021" to
+# "2024", nothing else; rustc 1.100.1, target thumbv7em-none-eabihf.
+# 19 errors: one extern block (fence.rs) and 18 #[no_mangle], one per
+# exported function. 20 warnings: unsafe operations inside unsafe fn
+# bodies (unsafe_op_in_unsafe_fn). Verbatim, colour codes removed.
+# Long rustc lines are output: the book may break note and help lines
+# at a space with a four-space indent, but not the caret lines.
+$ cargo build --release
+   Compiling cairn-kernel v0.1.0 (/Users/andy/rewrite-it-rust/part 3/firmware/cairn-kernel)
+error: extern blocks must be unsafe
+   --> cairn-kernel/src/fence.rs:198:1
+    |
+198 |   extern "C" {
+    |   ^
+    |   |
+    |  _help: needs `unsafe` before the extern keyword: `unsafe`
+    | |
+199 | |     fn c_enter(f: unsafe extern "C" fn(), sp: *mut u32) -> u32;
+200 | |     fn c_abort();
+201 | | }
+    | |_^
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:150:3
+    |
+150 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+150 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:153:3
+    |
+153 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+153 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:158:3
+    |
+158 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+158 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:163:3
+    |
+163 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+163 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:173:3
+    |
+173 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+173 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:183:3
+    |
+183 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+183 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:188:3
+    |
+188 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+188 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:194:3
+    |
+194 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+194 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:202:3
+    |
+202 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+202 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:212:3
+    |
+212 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+212 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:217:3
+    |
+217 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+217 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:221:3
+    |
+221 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+221 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:227:3
+    |
+227 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+227 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:230:3
+    |
+230 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+230 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:241:3
+    |
+241 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+241 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:270:3
+    |
+270 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+270 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/board.rs:277:3
+    |
+277 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+277 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+error: unsafe attribute used without unsafe
+   --> cairn-kernel/src/fence.rs:284:3
+    |
+284 | #[no_mangle]
+    |   ^^^^^^^^^ usage of unsafe attribute
+    |
+help: wrap the attribute in `unsafe(...)`
+    |
+284 | #[unsafe(no_mangle)]
+    |   +++++++         +
+
+warning[E0133]: call to unsafe function `core::slice::from_raw_parts` is unsafe and requires unsafe block
+   --> cairn-kernel/src/board.rs:169:15
+    |
+169 |     let buf = slice::from_raw_parts(p, n);
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> cairn-kernel/src/board.rs:164:1
+    |
+164 | / unsafe extern "C" fn i2c_write(
+165 | |     addr: u8,
+166 | |     p: *const u8,
+167 | |     n: usize,
+168 | | ) -> bool {
+    | |_________^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+    = note: `#[warn(unsafe_op_in_unsafe_fn)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning[E0133]: call to unsafe function `core::slice::from_raw_parts_mut` is unsafe and requires unsafe block
+   --> cairn-kernel/src/board.rs:179:15
+    |
+179 |     let buf = slice::from_raw_parts_mut(p, n);
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> cairn-kernel/src/board.rs:174:1
+    |
+174 | / unsafe extern "C" fn i2c_read(
+175 | |     addr: u8,
+176 | |     p: *mut u8,
+177 | |     n: usize,
+178 | | ) -> bool {
+    | |_________^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `core::slice::from_raw_parts` is unsafe and requires unsafe block
+   --> cairn-kernel/src/board.rs:190:41
+    |
+190 |     let _ = USART2.get().blocking_write(slice::from_raw_parts(p, n));
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> cairn-kernel/src/board.rs:189:1
+    |
+189 | unsafe extern "C" fn uart2_write(p: *const u8, n: usize) {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `core::slice::from_raw_parts` is unsafe and requires unsafe block
+   --> cairn-kernel/src/board.rs:255:16
+    |
+255 |     let data = slice::from_raw_parts(p, n);
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> cairn-kernel/src/board.rs:242:1
+    |
+242 | / unsafe extern "C" fn flash_program(
+243 | |     addr: u32,
+244 | |     p: *const u8,
+245 | |     n: usize,
+246 | | ) {
+    | |_^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:286:16
+    |
+286 |     let scb = &*SCB::PTR;
+    |                ^^^^^^^^^ dereference of raw pointer
+    |
+    = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> cairn-kernel/src/fence.rs:285:1
+    |
+285 | unsafe extern "C" fn fence_fault(frame: *mut u32) {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:289:21
+    |
+289 |     let (lr, pc) = (*frame.add(5), *frame.add(6));
+    |                     ^^^^^^^^^^^^^ dereference of raw pointer
+    |
+    = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `core::ptr::mut_ptr::<impl *mut T>::add` is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:289:22
+    |
+289 |     let (lr, pc) = (*frame.add(5), *frame.add(6));
+    |                      ^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:289:36
+    |
+289 |     let (lr, pc) = (*frame.add(5), *frame.add(6));
+    |                                    ^^^^^^^^^^^^^ dereference of raw pointer
+    |
+    = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `core::ptr::mut_ptr::<impl *mut T>::add` is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:289:37
+    |
+289 |     let (lr, pc) = (*frame.add(5), *frame.add(6));
+    |                                     ^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:298:17
+    |
+298 |     let entry = (*ENTRIES.0.get())[depth - 1];
+    |                 ^^^^^^^^^^^^^^^^^^ dereference of raw pointer
+    |
+    = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:299:14
+    |
+299 |     let d = &*entry.domain;
+    |              ^^^^^^^^^^^^^ dereference of raw pointer
+    |
+    = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `volatile_register::RW::<T>::write` is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:319:5
+    |
+319 |     scb.cfsr.write(cfsr & 0xff); // clear the MemManage bits
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:321:5
+    |
+321 |     *frame.add(0) = entry.sp; // r0 for c_abort
+    |     ^^^^^^^^^^^^^ dereference of raw pointer
+    |
+    = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `core::ptr::mut_ptr::<impl *mut T>::add` is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:321:6
+    |
+321 |     *frame.add(0) = entry.sp; // r0 for c_abort
+    |      ^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:323:5
+    |
+323 |     *frame.add(6) = resume as u32 & !1;
+    |     ^^^^^^^^^^^^^ dereference of raw pointer
+    |
+    = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `core::ptr::mut_ptr::<impl *mut T>::add` is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:323:6
+    |
+323 |     *frame.add(6) = resume as u32 & !1;
+    |      ^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:324:5
+    |
+324 |     *frame.add(7) = (*frame.add(7) & 0x1ff) | 1 << 24; // Thumb, no IT
+    |     ^^^^^^^^^^^^^ dereference of raw pointer
+    |
+    = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `core::ptr::mut_ptr::<impl *mut T>::add` is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:324:6
+    |
+324 |     *frame.add(7) = (*frame.add(7) & 0x1ff) | 1 << 24; // Thumb, no IT
+    |      ^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:324:22
+    |
+324 |     *frame.add(7) = (*frame.add(7) & 0x1ff) | 1 << 24; // Thumb, no IT
+    |                      ^^^^^^^^^^^^^ dereference of raw pointer
+    |
+    = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `core::ptr::mut_ptr::<impl *mut T>::add` is unsafe and requires unsafe block
+   --> cairn-kernel/src/fence.rs:324:23
+    |
+324 |     *frame.add(7) = (*frame.add(7) & 0x1ff) | 1 << 24; // Thumb, no IT
+    |                       ^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+For more information about this error, try `rustc --explain E0133`.
+warning: `cairn-kernel` (bin "cairn-kernel") generated 20 warnings
+error: could not compile `cairn-kernel` (bin "cairn-kernel") due to 19 previous errors; 20 warnings emitted

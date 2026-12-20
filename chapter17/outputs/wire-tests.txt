@@ -1,0 +1,19 @@
+2026-12-19. cairn-wire's tests on the host (rustc 1.100.1). The round
+trip reads every part 3/captures/*.txt: 152 frames, the 24-hour V1
+capture (144), the 70 s kernel test (7), and the unwired-PA4 frame (1).
+$ cargo test -p cairn-wire --target x86_64-apple-darwin -- --nocapture
+
+running 4 tests
+test tests::encode_matches_the_packed_struct ... ok
+test tests::decode_refuses_bad_frames ... ok
+test tests::crc16_check_value ... ok
+152 captured frames round-trip
+test tests::captured_frames_round_trip ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

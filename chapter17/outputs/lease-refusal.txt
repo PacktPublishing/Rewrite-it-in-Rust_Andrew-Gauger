@@ -1,0 +1,25 @@
+2026-12-17. The I2C1 lease refusing V1's C (build step 3). Scratch edit
+to cairn-kernel/src/main.rs: app_init called without bus.lend, so the
+boot domain's C holds no lease. Reverted; never committed. Run with
+`probe-rs run --chip STM32L476RGTx` for 25 s. Colour codes and defmt's
+location suffix removed. One refusal: iis2dlpc_init's && chain stops
+at the first false, and app_init ignores the result. The build also
+warned that `bus` no longer needs `mut` (not shown).
+
+--- the edit
+@@ -103,8 +103,7 @@
+     fence::init();
+     info!("cairn-kernel: V1's modules behind 6 MPU regions");
+ 
+-    bus.lend(&BOOT, || call_c(&BOOT, fence::ALL, v1::app_init))
+-        .unwrap();
++    call_c(&BOOT, fence::ALL, v1::app_init).unwrap();
+     board::radio_listen();
+ 
+     spawner.spawn(sensor(bus).unwrap());
+
+--- the kernel
+[INFO ] cairn-kernel: V1's modules behind 6 MPU regions
+[WARN ] i2c: refused boot: it holds no lease
+[INFO ] up 10s: sensor=true gps=true radio=true power=true
+[INFO ] up 20s: sensor=true gps=true radio=true power=true

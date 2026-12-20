@@ -1,0 +1,45 @@
+2026-12-17. The same scratch edit to ota.c, built with
+CAIRN_V1_BINDGEN=bless (H1 P2). bindgen rewrites src/bindings.rs; the
+generated size and offset checks still pass, because received keeps
+offset 4 and active keeps offset 8 behind two bytes of padding (size
+12 either way). The kernel's own use of the field fails instead:
+E0308 in the warn! that prints received as {=u32}. Both files
+reverted with git checkout afterward.
+
+$ CAIRN_V1_BINDGEN=bless cargo build --release -p cairn-kernel
+warning: cairn-v1-sys@0.1.0: wrote src/bindings.rs from V1
+error[E0308]: mismatched types
+   --> cairn-kernel/src/main.rs:169:9
+    |
+169 | /         warn!(
+170 | |             "radio: stopped. ota_state: write_addr={=u32:#010x} \
+171 | |              received={=u32} active={=u32}",
+172 | |             ota.write_addr, ota.received, ota.active
+173 | |         );
+    | |         ^
+    | |         |
+    | |_________expected `&u32`, found `&u16`
+    |           arguments to this function are incorrect
+    |
+    = note: expected reference `&u32`
+               found reference `&u16`
+note: function defined here
+   --> /Users/andy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/defmt-1.2.0/src/export/integers.rs:12:29
+    |
+ 12 | write_to_le_bytes!(u8, u16, u32, u64, u128, i8, i16, i32, i64, i128);
+    |                             ^^^
+    = note: this error originates in the macro `warn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `cairn-kernel` (bin "cairn-kernel") due to 1 previous error
+
+$ git diff cairn-v1-sys/src/bindings.rs
+@@ -41,7 +41,7 @@ unsafe extern "C" {
+ #[derive(Debug, Copy, Clone)]
+ pub struct ota_state_t {
+     pub write_addr: u32,
+-    pub received: u32,
++    pub received: u16,
+     pub active: u32,
+ }
+ #[allow(clippy::unnecessary_operation, clippy::identity_op)]

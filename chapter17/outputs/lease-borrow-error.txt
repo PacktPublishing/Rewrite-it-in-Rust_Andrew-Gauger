@@ -1,0 +1,35 @@
+# Rust touches I2C1 while C holds it (2026-12-17)
+# Scratch edit to cairn-kernel/src/main.rs, reverted; never committed.
+# rustc 1.100.1.
+$ diff -u main.rs.lease main.rs
+@@ -103,8 +103,11 @@
+     fence::init();
+     info!("cairn-kernel: V1's modules behind 6 MPU regions");
+ 
+-    bus.lend(&BOOT, || call_c(&BOOT, fence::ALL, v1::app_init))
+-        .unwrap();
++    let boot = || {
++        bus.blocking_write(0x44, &[0x89]).ok(); // SHT40 serial
++        call_c(&BOOT, fence::ALL, v1::app_init)
++    };
++    bus.lend(&BOOT, boot).unwrap();
+     board::radio_listen();
+ 
+     spawner.spawn(sensor(bus).unwrap());
+$ cargo build --release -p cairn-kernel
+   Compiling cairn-kernel v0.1.0 (/Users/andy/rewrite-it-rust/part 3/firmware/cairn-kernel)
+error[E0499]: cannot borrow `bus` as mutable more than once at a time
+   --> cairn-kernel/src/main.rs:110:5
+    |
+106 |     let boot = || {
+    |                -- first mutable borrow occurs here
+107 |         bus.blocking_write(0x44, &[0x89]).ok(); // SHT40 serial
+    |         --- first borrow occurs due to use of `bus` in closure
+...
+110 |     bus.lend(&BOOT, boot).unwrap();
+    |     ^^^             ---- first borrow later used here
+    |     |
+    |     second mutable borrow occurs here
+
+For more information about this error, try `rustc --explain E0499`.
+error: could not compile `cairn-kernel` (bin "cairn-kernel") due to 1 previous error

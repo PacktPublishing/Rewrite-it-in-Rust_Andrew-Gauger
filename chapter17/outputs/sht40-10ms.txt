@@ -1,0 +1,21 @@
+2026-12-17. V1 with MEASURE_MS 10 in sht40.c (committed; D10's timing
+half fixed before shipping). V1 alone: `make -C v1`, `probe-rs
+download` and `reset`, then `cairn-gateway frames /dev/cu.usbmodem14303
+25`. The kernel: `probe-rs run` of the default cairn-kernel build
+(which links the same sht40.o through `make lib`), frames read 8 s
+after boot for 28 s. V1's `batt` reads near 160 mV alone and near
+1450 mV under the kernel, as in Chapter 16's captures; the bench has
+no battery on PA4.
+
+--- V1 alone
+bytes: 64
+frame seq=0 t=10s temp=20.55C rh=58.31% shock=923mg flags=0x06 batt=160mV fix_age=255 sats=0
+frame seq=1 t=20s temp=20.55C rh=58.30% shock=917mg flags=0x06 batt=160mV fix_age=255 sats=0
+valid frames: 2
+
+--- cairn-kernel
+bytes: 96
+frame seq=0 t=10s temp=20.54C rh=58.25% shock=919mg flags=0x06 batt=1440mV fix_age=255 sats=0
+frame seq=1 t=20s temp=20.54C rh=58.29% shock=919mg flags=0x06 batt=1460mV fix_age=255 sats=0
+frame seq=2 t=30s temp=20.53C rh=58.27% shock=919mg flags=0x06 batt=1460mV fix_age=255 sats=0
+valid frames: 3

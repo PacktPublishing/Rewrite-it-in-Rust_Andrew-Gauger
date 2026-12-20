@@ -1,0 +1,372 @@
+2026-12-17. bindgen's drift check catching a real change to V1's C
+(H1 P2). Scratch edit to v1/src/ota.c, reverted with git checkout;
+never committed. The full cargo output, verbatim: the build script's
+stdout (make's command lines, cargo directives) then its stderr, where
+GCC and clang each warn about the new type and the check panics.
+The book needs only the error line, the warnings, and the panic.
+
+$ git diff v1/src/ota.c
+@@ -9,7 +9,7 @@
+ 
+ typedef struct {
+     uint32_t write_addr; /* where the next chunk goes */
+-    uint32_t received;
++    uint16_t received;
+     uint32_t active;
+ } ota_state_t;
+ 
+$ cargo build --release -p cairn-kernel
+   Compiling cairn-v1-sys v0.1.0 (/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys)
+error: failed to run custom build command for `cairn-v1-sys v0.1.0 (/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys)`
+
+Caused by:
+  process didn't exit successfully: `/Users/andy/rewrite-it-rust/part 3/firmware/target/release/build/cairn-v1-sys/661148fdc2bd6d60/out/build_script_build` (exit status: 101)
+  --- stdout
+  cargo:rerun-if-env-changed=REPORT_MS
+  cargo:rerun-if-env-changed=ACCEL_MS
+  cargo:rerun-if-env-changed=ACCEL_WAKE
+  /Users/andy/.local/arm-gnu-toolchain/bin/arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16 -std=gnu11 -Os -g -Wall -Wextra -ffunction-sections -fdata-sections -DSTM32L476xx -Isrc -Iboards/l476rg -Iboards/l476rg/include -Ivendor/include -c src/ota.c -o build/l476rg/ota.o
+  rm -f build/l476rg/libcairn_v1.a
+  /Users/andy/.local/arm-gnu-toolchain/bin/arm-none-eabi-ar rcs build/l476rg/libcairn_v1.a build/l476rg/app.o build/l476rg/iis2dlpc.o build/l476rg/sample.o build/l476rg/nmea.o build/l476rg/sht40.o build/l476rg/frame.o build/l476rg/ringlog.o build/l476rg/radio.o build/l476rg/power.o build/l476rg/ota.o
+  cargo:rustc-link-search=native=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/build/l476rg
+  cargo:rustc-link-lib=static:-bundle=cairn_v1
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/Makefile
+  cargo:rustc-link-search=native=/Users/andy/.local/arm-gnu-toolchain/arm-none-eabi/lib/thumb/v7e-m+fp/hard
+  cargo:rustc-link-lib=static:-bundle=c_nano
+  cargo:rustc-link-lib=static:-bundle=nosys
+  cargo:rerun-if-env-changed=TARGET
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_thumbv7em-none-eabihf
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_thumbv7em_none_eabihf
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/app.c
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/app.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/board.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stdbool.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stddef.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_header_macro.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_ptrdiff_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_size_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_wchar_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_null.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_max_align_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_offsetof.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_default_types.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/_newlib_version.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_intsup.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_stdint.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_default_types.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/iis2dlpc.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stdbool.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/nmea.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/power.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/radio.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/reading.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/ringlog.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stdbool.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/reading.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/sample.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stdbool.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/sht40.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/timeline.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-env-changed=TARGET
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_thumbv7em-none-eabihf
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_thumbv7em_none_eabihf
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/radio.c
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/radio.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/timeline.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_default_types.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/_newlib_version.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_intsup.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_stdint.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_default_types.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/board.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stdbool.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stddef.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_header_macro.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_ptrdiff_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_size_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_wchar_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_null.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_max_align_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_offsetof.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/frame.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/reading.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/ota.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stddef.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_header_macro.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_ptrdiff_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_size_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_wchar_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_max_align_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_offsetof.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/ringlog.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stdbool.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/reading.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/board_regs.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/include/stm32l4xx.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/include/stm32l476xx.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/core_cm4.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/cmsis_version.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/cmsis_compiler.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/cmsis_clang.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/arm_acle.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/./m-profile/cmsis_clang_m.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/arm_acle.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/m-profile/armv7m_mpu.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/include/system_stm32l4xx.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-env-changed=TARGET
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_thumbv7em-none-eabihf
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_thumbv7em_none_eabihf
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/power.c
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/power.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_default_types.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/_newlib_version.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_intsup.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_stdint.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_default_types.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/board.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stdbool.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stddef.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_header_macro.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_ptrdiff_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_size_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_wchar_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_null.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_max_align_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_offsetof.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/board_regs.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/include/stm32l4xx.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/include/stm32l476xx.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/core_cm4.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/cmsis_version.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/cmsis_compiler.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/cmsis_clang.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/arm_acle.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/./m-profile/cmsis_clang_m.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/arm_acle.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/m-profile/armv7m_mpu.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/include/system_stm32l4xx.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-env-changed=TARGET
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_thumbv7em-none-eabihf
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_thumbv7em_none_eabihf
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/nmea.c
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/nmea.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_default_types.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/_newlib_version.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_intsup.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_stdint.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_default_types.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdlib.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/ieeefp.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/_ansi.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/newlib.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/_newlib_version.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/config.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/ieeefp.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stddef.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_size_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_wchar_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_null.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/reent.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/_ansi.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stddef.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_header_macro.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_ptrdiff_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_size_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_wchar_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_null.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_max_align_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_offsetof.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/cdefs.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_default_types.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stddef.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_header_macro.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_ptrdiff_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_size_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_wchar_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_max_align_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_offsetof.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_types.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stddef.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_size_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_wint_t.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/newlib.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/config.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_types.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_default_types.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/lock.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/newlib.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/_ansi.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/cdefs.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/stdlib.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/alloca.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/_ansi.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/reent.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/string.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/_ansi.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/reent.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/cdefs.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stddef.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_size_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_null.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_locale.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/newlib.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/config.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/strings.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/cdefs.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_types.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_locale.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/string.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/board.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stdbool.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stddef.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_header_macro.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_ptrdiff_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_size_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_wchar_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_max_align_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_offsetof.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/board_regs.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/include/stm32l4xx.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/include/stm32l476xx.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/core_cm4.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/cmsis_version.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/cmsis_compiler.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/cmsis_clang.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/arm_acle.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/./m-profile/cmsis_clang_m.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/arm_acle.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/m-profile/armv7m_mpu.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/include/system_stm32l4xx.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-env-changed=TARGET
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_thumbv7em-none-eabihf
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_thumbv7em_none_eabihf
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/sample.c
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/sample.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stdbool.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_default_types.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/_newlib_version.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_intsup.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_stdint.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_default_types.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/board.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stdbool.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stddef.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_header_macro.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_ptrdiff_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_size_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_wchar_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_null.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_max_align_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_offsetof.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-env-changed=TARGET
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_thumbv7em-none-eabihf
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_thumbv7em_none_eabihf
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/ota.c
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/ota.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stddef.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_header_macro.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_ptrdiff_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_size_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_wchar_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_null.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_max_align_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_offsetof.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_default_types.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/_newlib_version.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_intsup.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/features.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/sys/_stdint.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/machine/_default_types.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/board_regs.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/include/stm32l4xx.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/include/stm32l476xx.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/core_cm4.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/cmsis_version.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/cmsis_compiler.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/cmsis_clang.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/arm_acle.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/./m-profile/cmsis_clang_m.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/arm_acle.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/vendor/include/m-profile/armv7m_mpu.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/boards/l476rg/include/system_stm32l4xx.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/flash.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/stddef.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_header_macro.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_ptrdiff_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_size_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_wchar_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_max_align_t.h
+  cargo:rerun-if-changed=/Library/Developer/CommandLineTools/usr/lib/clang/16/include/__stddef_offsetof.h
+  cargo:rerun-if-changed=/Users/andy/.local/arm-gnu-toolchain/bin/../arm-none-eabi/include/stdint.h
+  cargo:rerun-if-changed=/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/src/bindings.rs
+  cargo:rerun-if-env-changed=CAIRN_V1_BINDGEN
+
+  --- stderr
+  src/ota.c: In function 'ota_handle':
+  src/ota.c:40:35: warning: comparison is always true due to limited range of data type [-Wtype-limits]
+     40 |             && ota_state.received <= STAGING_SIZE) {
+        |                                   ^~
+  clang diag: /Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys/../../v1/src/ota.c:40:35: warning: result of comparison of constant 131072 with expression of type 'uint16_t' (aka 'unsigned short') is always true [-Wtautological-constant-out-of-range-compare]
+
+  thread 'main' (466790) panicked at cairn-v1-sys/build.rs:151:5:
+  src/bindings.rs no longer matches V1's C, from line 44. Build with CAIRN_V1_BINDGEN=bless, read the diff, and commit it with the C change.
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
