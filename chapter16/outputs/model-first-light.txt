@@ -7,6 +7,8 @@ The datasheet rows assume all peripherals off and prefetch off; the
 kernel runs with flash prefetch on (FLASH_ACR read 0x00000700), V1
 with the reset value, prefetch off. Neither is counted here.
 
+Both blocks re-run 2026-12-19 on the Spark with the companion build.
+
 $ power-model currents.csv timeline-v1-first-light.txt 30
 power-model: MODELED, not measured
 timeline timeline-v1-first-light.txt, window 30 s
@@ -23,9 +25,9 @@ power-model: MODELED, not measured
 timeline timeline-v2-first-light.txt, window 30 s
 
 state           time s   share  uA
-run16            2.376   7.92%  2345 (calculated)
-sleep16         27.624  92.08%  865 (calculated)
+run16            2.339   7.80%  2345 (calculated)
+sleep16         27.661  92.20%  865 (calculated)
 event report: 2
 
-MCU average (what JP6 would read): 982.21 uA
-Board average, production board:   25575.51 uA
+MCU average (what JP6 would read): 980.38 uA
+Board average, production board:   25573.68 uA

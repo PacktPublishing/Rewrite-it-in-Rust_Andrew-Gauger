@@ -1,27 +1,33 @@
-2026-12-12. D1 once more, after the kernel's tasks moved to waiting on
-their interrupts: the default build (`cargo build --release`, no
-features), run with `probe-rs run --chip STM32L476RGTx --probe
-0483:374b:066BFF515076495067243653`. The gateway sent V1's image
-(objcopy of `build/l476rg/cairn-v1.elf`) with `cairn-gateway ota
-/dev/cu.usbmodem14403 v1.bin --chaos d1 --no-end`, waited 3 s, and read
+Re-run 2026-12-19 on the DGX Spark (aarch64 Linux, probe-rs 0.32.0
+attaching with --connect-under-reset, the gateway on the board's serial
+port), from the companion repository's chapter16, whose V1 has the
+2026-12-17 fixes: the 10 ms SHT40 wait and PA4's analog switch.
+
+D1 once more, after the kernel's tasks moved to waiting on their
+interrupts: the default build (`cargo build --release`, no features),
+run with `probe-rs run --chip STM32L476RGTx --probe
+0483:374b:066BFF515076495067243653 --connect-under-reset`. The gateway
+sent V1's image (objcopy of `build/l476rg/cairn-v1.elf`) with `cairn-
+gateway ota PORT cairn-v1.bin --chaos d1 --no-end`, waited 3 s, and read
 frames for 14 s. The kernel's defmt lines without its 10-second status
 lines or defmt's location suffix; probe-rs's own lines removed. This
-build's faulting PC is 0x08005202.
+build's faulting PC is 0x0800526a, the same build as d1-fault-dump.txt.
 
 --- the gateway
 chaos d1: the first message is 73 bytes
 write_addr will point at 0x08084000
-image 20144 bytes, 360 messages
+image 20160 bytes, 360 messages
 begin: staging erased
 cairn-gateway: no OK after chunk 0
-bytes: 32
-frame seq=1 t=20s temp=-45.00C rh=0.00% shock=1026mg flags=0x06 batt=1400mV fix_age=255 sats=0
-valid frames: 1
+bytes: 64
+frame seq=1 t=20s temp=21.57C rh=58.29% shock=936mg flags=0x04 batt=3240mV fix_age=255 sats=0
+frame seq=2 t=30s temp=21.55C rh=58.37% shock=1036mg flags=0x04 batt=3260mV fix_age=255 sats=0
+valid frames: 2
 
 --- the kernel
 [INFO ] cairn-kernel: V1's modules behind 6 MPU regions
 [ERROR] fence: radio wrote 0x20000400, in ota's region
-[ERROR]   pc=0x08005202 lr=0x080001f7 cfsr=0x00000082
+[ERROR]   pc=0x0800526a lr=0x080001f7 cfsr=0x00000082
 [ERROR]   radio: failed, abandoned, and fenced off
 [WARN ] radio: stopped. ota_state: write_addr=0x08080000 received=0 active=1
 [WARN ] radio: failure 1, restart in 2s

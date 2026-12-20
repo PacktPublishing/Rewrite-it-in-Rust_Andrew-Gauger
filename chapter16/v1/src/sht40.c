@@ -5,7 +5,7 @@
 
 #define ADDR          0x44u
 #define CMD_MEASURE   0xFDu
-#define MEASURE_MS    5u
+#define MEASURE_MS    10u  /* datasheet: 8.3 ms max */
 
 void sht40_read(int16_t *temp_cc, uint16_t *rh_cp)
 {

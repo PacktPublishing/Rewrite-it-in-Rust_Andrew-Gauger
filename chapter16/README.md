@@ -17,6 +17,15 @@ logs it, fences off the module that did it, and keeps running.
 
 ## The bench
 
+V1 here has the two fixes made while writing Chapter 17, the same
+V1 as `../chapter17/v1/`: the SHT40 gets 10 ms to measure (the
+datasheet's maximum is 8.3 ms), and on the L476 the board connects
+PA4 to the ADC. The kernel's image is the same size with them, and
+D1's faulting PC is the same. The captures in `outputs/` marked
+*re-run 2026-12-19* were taken again with this code; the few marked
+*pre-fix* still show the old -45 °C frames, and nothing the chapter
+prints depends on them.
+
 A NUCLEO-L476RG with the IIS2DLPC and the SHT40 on I2C1, wired as
 [`../part 3/BENCH.md`](../part%203/BENCH.md) shows for the F446RE: the
 two NUCLEO-64 boards share a pinout, and the firmware uses the same pins.

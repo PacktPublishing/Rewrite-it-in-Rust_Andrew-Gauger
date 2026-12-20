@@ -185,6 +185,7 @@ void adc_init(void)
 {
     RCC->AHB2ENR |= RCC_AHB2ENR_ADCEN;
     RCC->CCIPR |= RCC_CCIPR_ADCSEL;          /* clock from SYSCLK */
+    GPIOA->ASCR |= GPIO_ASCR_ASC4;           /* PA4 to the ADC (L47x) */
     ADC1->CR &= ~ADC_CR_DEEPPWD;
     ADC1->CR |= ADC_CR_ADVREGEN;
     delay_ms(1);                             /* regulator start-up */

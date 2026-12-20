@@ -1,19 +1,27 @@
-2026-12-12. power-model (part 3/power-model) on timeline-v2-wfi.txt:
-one 600 s cycle from t=50000 ms, inside the 656 s the capture covers,
-holding the cycle's one report (at about t=600000).
+Re-run 2026-12-19 on the DGX Spark (aarch64 Linux, probe-rs 0.32.0
+attaching with --connect-under-reset, the gateway on the board's serial
+port), from the companion repository's chapter16, whose V1 has the
+2026-12-17 fixes: the 10 ms SHT40 wait and PA4's analog switch.
+
+power-model (chapter16/power-model) on timeline-v2-wfi.txt: one 600 s
+cycle from t=50000 ms, inside the 656 s the capture covers, holding the
+cycle's one report (at about t=600017).
+
 MODELED, not measured: each state is charged at its DS10198 Rev 11 row
 in currents.csv, which assumes peripherals off and flash prefetch off.
 The board line adds the production board's always-on draw and the
-report's modem charge (calculated), not a GPS fix.
+report's modem charge (calculated), not a GPS fix. The 2026-12-12
+capture modeled 981.63 uA; the kernel changes since, not the SHT40's
+longer wait, account for most of the difference.
 
 $ power-model currents.csv timeline-v2-wfi.txt 600 --from 50000
 power-model: MODELED, not measured
 timeline timeline-v2-wfi.txt, window 600 s from t=50000
 
 state           time s   share  uA
-run16           47.283   7.88%  2345 (calculated)
-sleep16        552.717  92.12%  865 (calculated)
+run16           46.241   7.71%  2345 (calculated)
+sleep16        553.759  92.29%  865 (calculated)
 event report: 1
 
-MCU average (what JP6 would read): 981.63 uA
-Board average, production board:   1613.33 uA
+MCU average (what JP6 would read): 979.06 uA
+Board average, production board:   1610.76 uA

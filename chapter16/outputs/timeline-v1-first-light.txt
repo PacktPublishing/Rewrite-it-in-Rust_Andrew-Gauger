@@ -1,49 +1,53 @@
-2026-12-11. V1 built with `make TIMELINE=1` (part 3/v1), flashed and run
-with `probe-rs run --chip STM32L476RGTx build/l476rg-timeline/cairn-v1.elf`
-for about 30 s, reading RTT channel 0. Host timestamps and colour codes
-removed; the t= values are V1's own millis(). The bench's report
-interval is 10 s (REPORT_MS). The first check of the instrumentation, not
-the H5 capture, which waits on the reading interval.
+Re-run 2026-12-19 on the DGX Spark (aarch64 Linux, probe-rs 0.32.0
+attaching with --connect-under-reset, the gateway on the board's serial
+port), from the companion repository's chapter16, whose V1 has the
+2026-12-17 fixes: the 10 ms SHT40 wait and PA4's analog switch.
+
+V1 built with `make TIMELINE=1` (chapter16/v1), run with `probe-rs run
+--chip STM32L476RGTx --probe 0483:374b:066BFF515076495067243653
+--connect-under-reset build/l476rg-timeline/cairn-v1.elf` for 32 s,
+reading RTT channel 0. Host timestamps and colour codes removed; the t=
+values are V1's own millis(). The bench's report interval is 10 s
+(REPORT_MS). The first check of the instrumentation, not the H5 capture,
+which waits on the reading interval.
 
 t=3 state=run16
-t=1000 loops=83012
-t=2000 loops=83204
+t=1000 loops=83013
+t=2000 loops=83203
 t=3000 loops=83203
 t=4000 loops=83204
 t=5000 loops=83203
-t=6000 loops=83203
-t=7000 loops=83204
-t=8000 loops=83203
+t=6000 loops=83204
+t=7000 loops=83203
+t=8000 loops=83204
 t=9000 loops=83203
-t=10008 event=report
-t=10008 loops=83204
-t=11008 loops=83122
-t=12008 loops=83203
-t=13008 loops=83204
-t=14008 loops=83203
-t=15008 loops=83203
-t=16008 loops=83203
-t=17008 loops=83203
-t=18008 loops=83203
-t=19008 loops=83203
-t=20008 event=report
-t=20008 loops=82582
-t=21008 loops=83122
-t=22008 loops=83203
-t=23008 loops=83203
-t=24008 loops=83204
-t=25008 loops=83203
-t=26008 loops=83203
-t=27008 loops=83203
-t=28008 loops=83203
-t=29008 loops=83203
-t=30008 event=report
-t=30008 loops=82582
-t=31008 loops=83122
-t=32008 loops=83203
+t=10014 event=report
+t=10014 loops=83204
+t=11014 loops=83164
+t=12014 loops=83203
+t=13014 loops=83204
+t=14014 loops=83203
+t=15014 loops=83203
+t=16014 loops=83204
+t=17014 loops=83203
+t=18014 loops=83203
+t=19014 loops=83204
+t=20014 event=report
+t=20014 loops=82060
+t=21014 loops=83164
+t=22014 loops=83203
+t=23014 loops=83204
+t=24014 loops=83203
+t=25014 loops=83203
+t=26014 loops=83203
+t=27014 loops=83204
+t=28014 loops=83203
+t=29014 loops=83203
+t=30014 event=report
+t=30014 loops=82061
 
---- the same run, cairn-gateway frames /dev/cu.usbmodem14403 24
+--- the same run, cairn-gateway frames PORT 28
 bytes: 64
-frame seq=0 t=10s temp=-45.00C rh=0.00% shock=991mg flags=0x06 batt=160mV fix_age=255 sats=0
-frame seq=1 t=20s temp=-45.00C rh=0.00% shock=993mg flags=0x06 batt=160mV fix_age=255 sats=0
+frame seq=0 t=10s temp=21.55C rh=58.91% shock=936mg flags=0x04 batt=3260mV fix_age=255 sats=0
+frame seq=1 t=20s temp=21.53C rh=58.90% shock=935mg flags=0x04 batt=3260mV fix_age=255 sats=0
 valid frames: 2

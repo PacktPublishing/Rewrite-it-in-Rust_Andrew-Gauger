@@ -1,38 +1,42 @@
-2026-12-12. cairn-kernel (part 3/firmware) on the NUCLEO-L476RG, the
-default build (`cargo build --release`, no features), with V1's modules
-linked in unchanged (`make lib`). Two terminals: probe-rs streaming the
+Re-run 2026-12-19 on the DGX Spark (aarch64 Linux, probe-rs 0.32.0
+attaching with --connect-under-reset, the gateway on the board's serial
+port), from the companion repository's chapter16, whose V1 has the
+2026-12-17 fixes: the 10 ms SHT40 wait and PA4's analog switch.
+
+cairn-kernel (chapter16/firmware) on the NUCLEO-L476RG, the default
+build (`cargo build --release`, no features), with V1's modules linked
+in unchanged (`make lib`). Two terminals: probe-rs streaming the
 kernel's defmt log, and the gateway on the board's serial port. The
 gateway is the same one that bricked V1 (d1-update.txt, d1-brick.txt),
-sending the same 73-byte first message. Taken again for the circuit
-breaker: the radio comes back 2 s after the fault, so frames resume.
+sending the same 73-byte first message. The radio comes back 2 s after
+the fault, so frames resume. defmt's location suffix removed.
 
 --- the gateway: frames, then D1, then frames again
-$ cairn-gateway frames /dev/cu.usbmodem14403 22
-bytes: 64
-frame seq=0 t=10s temp=-45.00C rh=0.00% shock=1034mg flags=0x06 batt=1440mV fix_age=255 sats=0
-frame seq=1 t=20s temp=-45.00C rh=0.00% shock=1028mg flags=0x06 batt=1440mV fix_age=255 sats=0
-valid frames: 2
-$ cairn-gateway ota /dev/cu.usbmodem14403 cairn-v1.bin --chaos d1 --no-end
+$ cairn-gateway frames /dev/serial/by-id/...-if02 22
+bytes: 32
+frame seq=0 t=10s temp=21.56C rh=58.87% shock=935mg flags=0x04 batt=3260mV fix_age=255 sats=0
+valid frames: 1
+$ cairn-gateway ota /dev/serial/by-id/...-if02 cairn-v1.bin --chaos d1 --no-end
 chaos d1: the first message is 73 bytes
 write_addr will point at 0x08084000
-image 20112 bytes, 359 messages
+image 20160 bytes, 360 messages
 begin: staging erased
 cairn-gateway: no OK after chunk 0
-$ cairn-gateway frames /dev/cu.usbmodem14403 22
+$ cairn-gateway frames /dev/serial/by-id/...-if02 22
 bytes: 64
-frame seq=1 t=40s temp=-45.00C rh=0.00% shock=1028mg flags=0x06 batt=1380mV fix_age=255 sats=0
-frame seq=2 t=50s temp=-45.00C rh=0.00% shock=1026mg flags=0x06 batt=1440mV fix_age=255 sats=0
+frame seq=1 t=30s temp=21.54C rh=58.83% shock=935mg flags=0x04 batt=3260mV fix_age=255 sats=0
+frame seq=2 t=40s temp=21.57C rh=58.81% shock=936mg flags=0x04 batt=3260mV fix_age=255 sats=0
 valid frames: 2
 
 --- the kernel: probe-rs run --chip STM32L476RGTx cairn-kernel
 [INFO ] cairn-kernel: V1's modules behind 6 MPU regions
 [INFO ] up 10s: sensor=true gps=true radio=true power=true
-[INFO ] up 20s: sensor=true gps=true radio=true power=true
 [ERROR] fence: radio wrote 0x20000400, in ota's region
 [ERROR]   pc=0x0800526a lr=0x080001f7 cfsr=0x00000082
 [ERROR]   radio: failed, abandoned, and fenced off
 [WARN ] radio: stopped. ota_state: write_addr=0x08080000 received=0 active=1
 [WARN ] radio: failure 1, restart in 2s
+[INFO ] up 20s: sensor=true gps=true radio=false power=true
 [INFO ] radio: restarted
 [INFO ] up 30s: sensor=true gps=true radio=true power=true
 [INFO ] up 40s: sensor=true gps=true radio=true power=true
@@ -65,7 +69,6 @@ CFSR 0x82 is DACCVIOL (a data access the MPU refused) and MMARVALID
 (MMFAR holds its address). ota_state still holds what 'B' left, the
 staging area is erased and untouched, and the kernel runs on. The
 breaker restarts the radio after 2 s, zeroing the radio's region, and
-the frames come back. The first frame read after is seq=1 at t=40s:
-the counter is a static in radio.c, in the radio's region, so the
-restart zeroed it. seq=0 is not in the capture; the gateway was not
-reading yet.
+the frames come back. The first frame read after is seq=1 at t=30s: the
+counter is a static in radio.c, in the radio's region, so the restart
+zeroed it.

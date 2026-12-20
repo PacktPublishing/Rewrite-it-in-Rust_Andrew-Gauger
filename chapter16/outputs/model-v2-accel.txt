@@ -38,14 +38,17 @@ sleep16        290.132  96.71%  865 (calculated)
 MCU average (what JP6 would read): 913.68 uA
 Board average, production board:   930.98 uA
 
+The last block, timeline-v2-event.txt, re-run 2026-12-19 on the Spark
+with the companion build (866.36 uA on 2026-12-12, with one accel_wake
+in its window).
+
 $ power-model currents.csv timeline-v2-event.txt 300 --from 1000
 power-model: MODELED, not measured
 timeline timeline-v2-event.txt, window 300 s from t=1000
 
 state           time s   share  uA
-run16            0.276   0.09%  2345 (calculated)
-sleep16        299.724  99.91%  865 (calculated)
-event accel_wake: 1
+run16            0.311   0.10%  2345 (calculated)
+sleep16        299.689  99.90%  865 (calculated)
 
-MCU average (what JP6 would read): 866.36 uA
-Board average, production board:   883.66 uA
+MCU average (what JP6 would read): 866.53 uA
+Board average, production board:   883.83 uA

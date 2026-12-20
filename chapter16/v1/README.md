@@ -81,4 +81,4 @@ at a time.
 | D7 | Temperature arithmetic in `int16_t` wraps below -40 °C | `sample.c` |
 | D8 | No NMEA checksum, and `atof` on an empty field is 0: a lost fix reports 0° N, 0° E | `nmea.c` |
 | D9 | `strcpy` of each NMEA field into a 16-byte buffer | `nmea.c` |
-| D10 | The SHT40 gets 5 ms to measure; its datasheet allows up to 8.3 ms. A slow part NACKs, and the zeroed reading is -45 °C | `sht40.c` |
+| D10 | A failed SHT40 read is never noticed: `i2c_read`'s result is ignored and neither CRC-8 is checked. A NACK leaves the buffer zeroed, and the zeroed reading is -45 °C | `sht40.c` |

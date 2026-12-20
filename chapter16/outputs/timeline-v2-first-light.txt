@@ -1,94 +1,98 @@
-2026-12-11. cairn-kernel built with `cargo build --release --features
-timeline` (part 3/firmware), flashed and run with `probe-rs run --chip
-STM32L476RGTx target/thumbv7em-none-eabihf/release/cairn-kernel` for
-about 35 s, with `cairn-gateway frames` on the serial port at the same
-time. defmt lines as probe-rs printed them, colour codes and probe-rs's
-own start and exit lines removed. The t= values are the kernel's
-embassy-time clock, in milliseconds with microseconds after the point.
-Each second's wakes are logged as one run16 block at the start of that
-second (src/idle.rs); the second's lines come out when it ends, so an
-event can print before the state lines around it. The bench reports
-every 10 s (V1's REPORT_MS). The first check of the instrumentation,
-not the H5 capture.
+Re-run 2026-12-19 on the DGX Spark (aarch64 Linux, probe-rs 0.32.0
+attaching with --connect-under-reset, the gateway on the board's serial
+port), from the companion repository's chapter16, whose V1 has the
+2026-12-17 fixes: the 10 ms SHT40 wait and PA4's analog switch.
 
-[INFO ] cairn-kernel: V1's modules behind 6 MPU regions (cairn_kernel cairn-kernel/src/main.rs:79)
-[INFO ] t=0.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=80.162 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=1000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=1078.756 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=2000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=2078.652 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=3000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=3078.827 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=4000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=4078.663 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=5000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=5078.579 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=6000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=6077.837 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=7000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=7078.704 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=8000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=8078.852 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=9000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=9078.675 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=10009.863 event=report (cairn_kernel cairn-kernel/src/idle.rs:82)
-[INFO ] up 10s: sensor=true gps=true radio=true power=true (cairn_kernel cairn-kernel/src/main.rs:148)
-[INFO ] t=10000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=10087.344 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=11000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=11078.659 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=12000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=12078.710 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=13000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=13077.845 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=14000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=14078.645 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=15000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=15078.844 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=16000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=16078.663 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=17000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=17078.655 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=18000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=18078.762 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=19000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=19077.545 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=20010.048 event=report (cairn_kernel cairn-kernel/src/idle.rs:82)
-[INFO ] up 20s: sensor=true gps=true radio=true power=true (cairn_kernel cairn-kernel/src/main.rs:148)
-[INFO ] t=20000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=20087.336 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=21000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=21078.557 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=22000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=22078.581 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=23000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=23078.866 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=24000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=24078.654 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=25000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=25078.774 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=26000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=26077.534 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=27000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=27078.901 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=28000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=28078.717 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=29000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=29078.675 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=30009.679 event=report (cairn_kernel cairn-kernel/src/idle.rs:82)
-[INFO ] up 30s: sensor=true gps=true radio=true power=true (cairn_kernel cairn-kernel/src/main.rs:148)
-[INFO ] t=30000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=30087.382 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=31000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=31078.637 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=32000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=32078.694 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
-[INFO ] t=33000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:68)
-[INFO ] t=33077.932 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:69)
+cairn-kernel built with `cargo build --release --features timeline`
+(chapter16/firmware), run with `probe-rs run --chip STM32L476RGTx
+--probe 0483:374b:066BFF515076495067243653 --connect-under-reset` for 37
+s, with `cairn-gateway frames` on the serial port at the same time.
+defmt lines as probe-rs printed them, colour codes and probe-rs's own
+start and exit lines removed. The t= values are the kernel's embassy-
+time clock, in milliseconds with microseconds after the point. Each
+second's wakes are logged as one run16 block at the start of that second
+(src/idle.rs); the second's lines come out when it ends, so an event can
+print before the state lines around it. The bench reports every 10 s
+(V1's REPORT_MS). The first check of the instrumentation, not the H5
+capture. The gateway's first frame, seq=2 at t=30s, was still in the
+serial buffer from the V1 run before.
 
---- the same run, cairn-gateway frames /dev/cu.usbmodem14403
-bytes: 64
-frame seq=0 t=10s temp=-45.00C rh=0.00% shock=987mg flags=0x06 batt=1440mV fix_age=255 sats=0
-frame seq=1 t=20s temp=-45.00C rh=0.00% shock=989mg flags=0x06 batt=1280mV fix_age=255 sats=0
-valid frames: 2
+[INFO ] cairn-kernel: V1's modules behind 6 MPU regions (cairn_kernel cairn-kernel/src/main.rs:104)
+[INFO ] t=0.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=78.402 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=1000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=1076.853 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=2000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=2076.996 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=3000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=3077.019 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=4000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=4077.024 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=5000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=5077.030 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=6000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=6077.017 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=7000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=7077.028 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=8000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=8077.011 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=9000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=9077.024 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] up 10s: sensor=true gps=true radio=true power=true (cairn_kernel cairn-kernel/src/main.rs:221)
+[INFO ] t=10018.262 event=report (cairn_kernel cairn-kernel/src/idle.rs:265)
+[INFO ] t=10000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=10090.936 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=11000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=11077.019 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=12000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=12077.005 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=13000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=13077.026 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=14000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=14077.043 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=15000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=15077.051 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=16000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=16077.052 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=17000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=17077.005 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=18000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=18077.026 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=19000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=19076.999 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=20017.264 event=report (cairn_kernel cairn-kernel/src/idle.rs:265)
+[INFO ] up 20s: sensor=true gps=true radio=true power=true (cairn_kernel cairn-kernel/src/main.rs:221)
+[INFO ] t=20000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=20090.969 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=21000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=21076.075 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=22000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=22077.021 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=23000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=23077.030 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=24000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=24077.038 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=25000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=25077.031 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=26000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=26077.008 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=27000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=27077.013 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=28000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=28077.043 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=29000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=29077.024 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=30018.182 event=report (cairn_kernel cairn-kernel/src/idle.rs:265)
+[INFO ] up 30s: sensor=true gps=true radio=true power=true (cairn_kernel cairn-kernel/src/main.rs:221)
+[INFO ] t=30000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=30090.937 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+[INFO ] t=31000.000 state=run16 (cairn_kernel cairn-kernel/src/idle.rs:230)
+[INFO ] t=31077.018 state=sleep16 (cairn_kernel cairn-kernel/src/idle.rs:235)
+
+--- the same run, cairn-gateway frames PORT 33
+bytes: 128
+frame seq=2 t=30s temp=21.54C rh=58.92% shock=938mg flags=0x04 batt=3260mV fix_age=255 sats=0
+frame seq=0 t=10s temp=21.56C rh=58.90% shock=935mg flags=0x04 batt=3260mV fix_age=255 sats=0
+frame seq=1 t=20s temp=21.55C rh=58.90% shock=933mg flags=0x04 batt=3260mV fix_age=255 sats=0
+frame seq=2 t=30s temp=21.57C rh=58.91% shock=935mg flags=0x04 batt=3260mV fix_age=255 sats=0
+valid frames: 4

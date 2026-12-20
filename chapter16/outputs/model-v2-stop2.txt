@@ -8,6 +8,9 @@ for 5.5 s after each send, because USART2 cannot receive in Stop 2.
 The board line is the MCU plus the production board's always-on draw,
 and, in the second, three reports at the modem's calculated cost.
 
+The first block re-run 2026-12-19 on the Spark with the companion build
+(3.76 uA on 2026-12-12). The radio block is the 2026-12-12 capture.
+
 $ power-model currents.csv timeline-v2-stop2.txt 300 --from 1000
 power-model: MODELED, not measured
 timeline timeline-v2-stop2.txt, window 300 s from t=1000
@@ -16,7 +19,7 @@ state           time s   share  uA
 run16            0.268   0.09%  2345 (calculated)
 stop2_rtc      299.732  99.91%  1.67
 
-MCU average (what JP6 would read): 3.76 uA
+MCU average (what JP6 would read): 3.77 uA
 Board average, production board:   21.06 uA
 
 $ power-model currents.csv timeline-v2-stop2-radio.txt 30 --from 1000
