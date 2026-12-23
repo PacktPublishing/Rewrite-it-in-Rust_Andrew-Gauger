@@ -1,0 +1,13 @@
+# clippy 0.1.100. clippy-driver -W help, two parts. First the
+# clippy::restriction group's member list, split at commas and
+# filtered to the four lints H5 uses; then each lint's own line,
+# whose second column is its default level.
+clippy::indexing-slicing
+clippy::expect-used
+clippy::unwrap-used
+clippy::panic
+
+clippy::expect-used  allow    using `.expect()` on `Result` or `Option`, which might be better handled
+clippy::indexing-slicing  allow    indexing/slicing usage
+clippy::panic  allow    usage of the `panic!` macro
+clippy::unwrap-used  allow    using `.unwrap()` on `Result` or `Option`, which should at least get a better message using `expect()`

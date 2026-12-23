@@ -1,0 +1,11 @@
+# 2026-12-24 on the DGX Spark, at ch18-ownership. probe-rs download,
+# serial drained, reset, debug state cleared (DEMCR = 0,
+# DHCSR = 0xA05F0000; see README).
+# cairn-kernel --features drill. The same run as
+# panic-report-frame.txt; then probe-rs attach, which reads what the
+# second boot left in the RTT buffer (drill skipped: the last reset
+# left a record):
+[WARN ] last reset: panic at cairn-kernel/src/main.rs:146 (1 in a row): index out of bounds: the len is 64 but the index is 64 (cairn_kernel cairn-kernel/src/main.rs:103)
+[INFO ] cairn-kernel: V1's modules behind 6 MPU regions (cairn_kernel cairn-kernel/src/main.rs:112)
+[INFO ] up 10s: sensor=true gps=true radio=true power=true (cairn_kernel cairn-kernel/src/main.rs:259)
+[INFO ] up 20s: sensor=true gps=true radio=true power=true (cairn_kernel cairn-kernel/src/main.rs:259)

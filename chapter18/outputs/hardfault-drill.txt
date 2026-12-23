@@ -1,0 +1,21 @@
+# 2026-12-24 on the DGX Spark, at ch18-ownership. probe-rs download,
+# serial drained, reset, debug state cleared (DEMCR = 0,
+# DHCSR = 0xA05F0000; see README).
+# cairn-kernel --features drill-fault: cortex_m::asm::udf() at 25 s.
+$ cairn-gateway frames $PORT 65
+bytes: 224
+frame seq=0 t=10s temp=21.10C rh=54.91% shock=895mg flags=0x04 batt=3260mV fix_age=255 sats=0
+frame seq=1 t=20s temp=21.10C rh=54.91% shock=903mg flags=0x04 batt=3260mV fix_age=255 sats=0
+report device=0x00c41201 HardFault at pc=0x08001cde (1 in a row)
+frame seq=0 t=10s temp=21.10C rh=54.88% shock=895mg flags=0x04 batt=3260mV fix_age=255 sats=0
+frame seq=1 t=20s temp=21.11C rh=54.94% shock=894mg flags=0x04 batt=3260mV fix_age=255 sats=0
+frame seq=2 t=30s temp=21.09C rh=54.96% shock=895mg flags=0x04 batt=3240mV fix_age=255 sats=0
+frame seq=3 t=40s temp=21.10C rh=54.95% shock=901mg flags=0x04 batt=3260mV fix_age=255 sats=0
+valid frames: 6
+panic reports: 1
+# probe-rs attach
+[WARN ] last reset: HardFault at pc=0x08001cde (1 in a row) (cairn_kernel cairn-kernel/src/main.rs:103)
+[INFO ] cairn-kernel: V1's modules behind 6 MPU regions (cairn_kernel cairn-kernel/src/main.rs:112)
+$ arm-none-eabi-addr2line -fC -e cairn-kernel 0x08001cde
+cortex_m::asm::udf
+~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cortex-m-0.7.10/src/asm.rs:76

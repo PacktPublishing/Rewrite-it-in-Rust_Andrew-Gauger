@@ -1,0 +1,39 @@
+[package]
+name = "cairn-kernel"
+version = "0.1.0"
+edition = "2024"
+description = "Chapter 16: an Embassy kernel that runs V1's C modules, each behind its own MPU fence"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+cairn-v1-sys = { path = "../cairn-v1-sys" }
+cairn-wire = { path = "../cairn-wire" }
+embassy-executor = { version = "0.10", features = ["platform-cortex-m", "executor-thread", "defmt"] }
+# No `memory-x`: the kernel brings its own, with V1's regions in it.
+# With `stop2`, the timer pauses in Stop and the RTC, on the 32.768
+# kHz crystal, counts the time asleep. (embassy-stm32 0.6.0's
+# time-driver-lptim1 does not build for the L4.)
+embassy-stm32 = { version = "0.6", features = ["stm32l476rg", "time-driver-any", "defmt", "unstable-pac"] }
+embassy-time = { version = "0.5", features = ["defmt"] }
+embassy-sync = "0.8"
+cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7"
+critical-section = "1"
+defmt = "1"
+defmt-rtt = "1"
+heapless = "0.9"
+
+[features]
+# `t= state=` and `event=` lines for power-model (../power-model),
+# and V1's modules built with `make lib TIMELINE=1` for their hook.
+timeline = ["cairn-v1-sys/timeline"]
+# The idle loop enters Stop 2 (or Stop 1, or Sleep, whichever the
+# peripherals allow) through embassy-stm32's low_power::sleep.
+stop2 = ["embassy-stm32/low-power", "embassy-executor/executor-interrupt"]
+# Chapter 18: 25 s after boot, index byte 64 of a 64-byte buffer, the
+# 65th byte of D1. Only when the last reset left no panic record, so
+# the drill panics once, not on every boot.
+drill = []
+# The same, but an undefined instruction (`udf`, as panic-probe uses):
+# a UsageFault, which escalates to HardFault.
+drill-fault = ["drill"]

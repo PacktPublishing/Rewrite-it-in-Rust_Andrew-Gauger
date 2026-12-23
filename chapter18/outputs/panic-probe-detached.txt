@@ -1,0 +1,24 @@
+# 2026-12-20 on the DGX Spark. cairn-kernel at ch17-abi plus the drill
+# feature: panic-probe 1.0.0 (print-defmt), no HardFault handler. The
+# drill indexes rx_buf[64] 25 s after boot.
+# Debug state cleared first, so the board behaves as with no debugger:
+# probe-rs left DEMCR = 0x401 (VC_HARDERR | VC_CORERESET), which halts
+# the core on a HardFault instead of running its handler. So:
+#   probe-rs write b32 0xE000EDFC 0            (DEMCR: no vector catch)
+#   probe-rs write b32 0xE000EDF0 0xA05F0000   (DHCSR: debug off)
+# Serial drained first.
+$ cairn-gateway frames $PORT 75
+bytes: 64
+frame seq=0 t=10s temp=20.38C rh=55.98% shock=940mg flags=0x04 batt=3260mV fix_age=255 sats=0
+frame seq=1 t=20s temp=20.39C rh=56.01% shock=938mg flags=0x04 batt=3260mV fix_age=255 sats=0
+valid frames: 2
+# 75 s, two frames: none after the panic at 25 s, and no reset.
+# Then DHCSR (0xE000EDF0) read: 0x01010001, S_HALT clear, so the core is
+# running, not halted by the debugger. Halted and its PC read through
+# DCRSR/DCRDR: 0x08009978.
+$ arm-none-eabi-objdump -d --start-address=0x08009974 \
+    --stop-address=0x0800997a kernel-drill-probe.elf
+ 8009974:	b580      	push	{r7, lr}
+ 8009976:	466f      	mov	r7, sp
+ 8009978:	e7fe      	b.n	8009978 <HardFault_+0x4>
+# cortex-m-rt's default HardFault_, a branch to itself: V1's D4, while (1) {}.

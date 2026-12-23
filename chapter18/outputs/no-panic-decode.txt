@@ -1,0 +1,14 @@
+# 2026-12-20. rustc 1.100.1, no-panic 0.1.37, host x86_64-apple-darwin.
+# Release profile: lto = true, opt-level = "s". From part 3/firmware.
+$ cargo test --release -p cairn-wire --features no-panic \
+    --target x86_64-apple-darwin --test no_panic
+   Compiling cairn-wire v0.1.0 (/Users/andy/rewrite-it-rust/part 3/firmware/cairn-wire)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.40s
+     Running tests/no_panic.rs (target/x86_64-apple-darwin/release/build/cairn-wire/82159d115a62c48e/out/no_panic-82159d115a62c48e)
+
+running 2 tests
+test decode_links_without_a_panic_path ... ok
+test from_bytes_refuses_a_short_frame ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

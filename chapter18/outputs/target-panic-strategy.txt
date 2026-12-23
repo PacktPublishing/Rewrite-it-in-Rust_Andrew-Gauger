@@ -1,0 +1,2 @@
+$ rustc +nightly -Z unstable-options --print target-spec-json --target thumbv7em-none-eabihf | grep panic-strategy
+  "panic-strategy": "abort",

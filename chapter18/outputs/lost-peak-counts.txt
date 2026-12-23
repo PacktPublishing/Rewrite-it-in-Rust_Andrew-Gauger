@@ -1,0 +1,3 @@
+[INFO ] volatile: 200000 interrupts in 10 s at 20000 Hz; 199441 counted, 559 lost (lost_peak lost-peak/src/lib.rs:133)
+[INFO ] critical: 200000 interrupts in 10 s at 20000 Hz; 200000 counted, 0 lost (lost_peak lost-peak/src/lib.rs:133)
+[INFO ] atomic: 200000 interrupts in 10 s at 20000 Hz; 200000 counted, 0 lost (lost_peak lost-peak/src/lib.rs:133)

@@ -1,0 +1,2 @@
+[WARN ] byte 65 refused: rx_buf is full (locked src/bin/locked.rs:26)
+[INFO ] rx_buf holds 64 of 64 bytes (locked src/bin/locked.rs:36)

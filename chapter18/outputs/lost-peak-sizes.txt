@@ -1,0 +1,4 @@
+   text	   data	    bss	    dec	    hex	filename
+  11084	     56	   1140	  12280	   2ff8	lost-peak/target/thumbv7em-none-eabihf/release/volatile
+  11128	     56	   1140	  12324	   3024	lost-peak/target/thumbv7em-none-eabihf/release/critical
+  11128	     56	   1140	  12324	   3024	lost-peak/target/thumbv7em-none-eabihf/release/atomic

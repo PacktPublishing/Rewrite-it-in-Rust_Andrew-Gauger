@@ -1,0 +1,8 @@
+[package]
+name = "cairn-settings"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "The customer's settings, as the device accepts them"
+
+[dependencies]

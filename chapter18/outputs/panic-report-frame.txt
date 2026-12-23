@@ -1,0 +1,17 @@
+# 2026-12-24 on the DGX Spark, at ch18-ownership. probe-rs download,
+# serial drained, reset, debug state cleared (DEMCR = 0,
+# DHCSR = 0xA05F0000; see README).
+# cairn-kernel --features drill: rx_buf[64] at 25 s.
+$ cairn-gateway frames $PORT 65
+bytes: 224
+frame seq=0 t=10s temp=21.12C rh=54.84% shock=894mg flags=0x04 batt=3260mV fix_age=255 sats=0
+frame seq=1 t=20s temp=21.13C rh=54.88% shock=895mg flags=0x04 batt=3260mV fix_age=255 sats=0
+report device=0x00c41201 panic at rnel/src/main.rs:146 (1 in a row)
+frame seq=0 t=10s temp=21.12C rh=54.86% shock=895mg flags=0x04 batt=3260mV fix_age=255 sats=0
+frame seq=1 t=20s temp=21.12C rh=54.87% shock=892mg flags=0x04 batt=3260mV fix_age=255 sats=0
+frame seq=2 t=30s temp=21.10C rh=54.87% shock=895mg flags=0x04 batt=3260mV fix_age=255 sats=0
+frame seq=3 t=40s temp=21.12C rh=54.88% shock=915mg flags=0x04 batt=3240mV fix_age=255 sats=0
+valid frames: 6
+panic reports: 1
+# The panic at 25 s reset the board; the first bytes after the reset
+# are the 0xCB report, then readings from seq=0.

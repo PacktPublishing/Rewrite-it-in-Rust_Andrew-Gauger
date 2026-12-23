@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="446" viewBox="0 0 660 446" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>
+<rect width="660" height="446" fill="#fff"/>
+<text x="20.0" y="22.0" font-size="13" text-anchor="start" fill="#222" font-weight="bold">Before the reset</text>
+<rect x="20.0" y="34.0" width="190.0" height="84.0" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="30.0" y="53.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold">A panic, or a HardFault</text>
+<text x="30.0" y="69.0" font-size="11" text-anchor="start" fill="#52514e" font-family="Menlo, monospace">#[panic_handler]</text>
+<text x="30.0" y="85.0" font-size="11" text-anchor="start" fill="#52514e" font-family="Menlo, monospace">#[exception] HardFault</text>
+<text x="30.0" y="101.0" font-size="11" text-anchor="start" fill="#52514e">interrupts off</text>
+<rect x="235.0" y="34.0" width="190.0" height="84.0" fill="#ecebe8" stroke="#222" stroke-width="1"/>
+<text x="245.0" y="53.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold" font-family="Menlo, monospace">record()</text>
+<text x="245.0" y="69.0" font-size="11" text-anchor="start" fill="#52514e">164 bytes into PANIC,</text>
+<text x="245.0" y="85.0" font-size="11" text-anchor="start" fill="#52514e">256 B at 0x20000700</text>
+<text x="245.0" y="101.0" font-size="11" text-anchor="start" fill="#52514e">startup never zeroes it</text>
+<rect x="450.0" y="34.0" width="190.0" height="84.0" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="460.0" y="53.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold" font-family="Menlo, monospace">SCB::sys_reset()</text>
+<text x="460.0" y="69.0" font-size="11" text-anchor="start" fill="#52514e">the core restarts;</text>
+<text x="460.0" y="85.0" font-size="11" text-anchor="start" fill="#52514e">RAM keeps the record</text>
+<line x1="212" y1="76.0" x2="232" y2="76.0" stroke="#222" stroke-width="1.2" marker-end="url(#a)"/>
+<line x1="427" y1="76.0" x2="447" y2="76.0" stroke="#222" stroke-width="1.2" marker-end="url(#a)"/>
+<text x="20.0" y="160.0" font-size="13" text-anchor="start" fill="#222" font-weight="bold">After the reset</text>
+<polyline points="545.0,120 545.0,136 115.0,136 115.0,169" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="20.0" y="172.0" width="190.0" height="84.0" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="30.0" y="191.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold" font-family="Menlo, monospace">panic::take()</text>
+<text x="30.0" y="207.0" font-size="11" text-anchor="start" fill="#52514e">magic and check good:</text>
+<text x="30.0" y="223.0" font-size="11" text-anchor="start" fill="#52514e">a record, not power-up</text>
+<text x="30.0" y="239.0" font-size="11" text-anchor="start" fill="#52514e">RAM; then cleared</text>
+<rect x="235.0" y="172.0" width="190.0" height="84.0" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="245.0" y="191.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold">The defmt log</text>
+<text x="245.0" y="207.0" font-size="11" text-anchor="start" fill="#52514e" font-family="Menlo, monospace">last reset: ...</text>
+<text x="245.0" y="223.0" font-size="11" text-anchor="start" fill="#52514e">file, line, message</text>
+<text x="245.0" y="239.0" font-size="11" text-anchor="start" fill="#52514e">or the HardFault's pc</text>
+<rect x="450.0" y="172.0" width="190.0" height="84.0" fill="#ecebe8" stroke="#222" stroke-width="1"/>
+<text x="460.0" y="191.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold" font-family="Menlo, monospace">board::radio_send</text>
+<text x="460.0" y="207.0" font-size="11" text-anchor="start" fill="#52514e">one 32-byte frame,</text>
+<text x="460.0" y="223.0" font-size="11" text-anchor="start" fill="#52514e">magic 0xCB, once</text>
+<text x="460.0" y="239.0" font-size="11" text-anchor="start" fill="#52514e">per reset</text>
+<line x1="212" y1="214.0" x2="232" y2="214.0" stroke="#222" stroke-width="1.2" marker-end="url(#a)"/>
+<line x1="427" y1="214.0" x2="447" y2="214.0" stroke="#222" stroke-width="1.2" marker-end="url(#a)"/>
+<text x="20.0" y="306.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold">The report frame, 32 bytes</text>
+<rect x="20.0" y="316.0" width="19.4" height="30.0" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="29.7" y="335.0" font-size="11" text-anchor="middle" fill="#222">CB</text>
+<text x="22.0" y="359.0" font-size="9" text-anchor="start" fill="#52514e">0</text>
+<rect x="39.4" y="316.0" width="19.4" height="30.0" fill="#fff" stroke="#222" stroke-width="1"/>
+<line x1="49.1" y1="346.0" x2="49.1" y2="368.0" stroke="#8a8a86" stroke-width="0.8"/>
+<text x="49.1" y="379.0" font-size="11" text-anchor="middle" fill="#222">ver</text>
+<text x="41.4" y="359.0" font-size="9" text-anchor="start" fill="#52514e">1</text>
+<rect x="58.8" y="316.0" width="77.5" height="30.0" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="97.5" y="335.0" font-size="11" text-anchor="middle" fill="#222">device id</text>
+<text x="60.8" y="359.0" font-size="9" text-anchor="start" fill="#52514e">2</text>
+<rect x="136.2" y="316.0" width="19.4" height="30.0" fill="#ecebe8" stroke="#222" stroke-width="1"/>
+<line x1="145.9" y1="346.0" x2="145.9" y2="368.0" stroke="#8a8a86" stroke-width="0.8"/>
+<text x="148.9" y="379.0" font-size="11" text-anchor="end" fill="#222">kind</text>
+<text x="138.2" y="359.0" font-size="9" text-anchor="start" fill="#52514e">6</text>
+<rect x="155.6" y="316.0" width="19.4" height="30.0" fill="#fff" stroke="#222" stroke-width="1"/>
+<line x1="165.3" y1="346.0" x2="165.3" y2="368.0" stroke="#8a8a86" stroke-width="0.8"/>
+<text x="162.3" y="379.0" font-size="11" text-anchor="start" fill="#222">in a row</text>
+<text x="157.6" y="359.0" font-size="9" text-anchor="start" fill="#52514e">7</text>
+<rect x="175.0" y="316.0" width="38.8" height="30.0" fill="#ecebe8" stroke="#222" stroke-width="1"/>
+<text x="194.4" y="335.0" font-size="11" text-anchor="middle" fill="#222">line</text>
+<text x="177.0" y="359.0" font-size="9" text-anchor="start" fill="#52514e">8</text>
+<rect x="213.8" y="316.0" width="77.5" height="30.0" fill="#ecebe8" stroke="#222" stroke-width="1"/>
+<text x="252.5" y="335.0" font-size="11" text-anchor="middle" fill="#222">pc</text>
+<text x="215.8" y="359.0" font-size="9" text-anchor="start" fill="#52514e">10</text>
+<rect x="291.2" y="316.0" width="310.0" height="30.0" fill="#ecebe8" stroke="#222" stroke-width="1"/>
+<text x="446.2" y="335.0" font-size="11" text-anchor="middle" fill="#222">file, last 16 B</text>
+<text x="293.2" y="359.0" font-size="9" text-anchor="start" fill="#52514e">14</text>
+<rect x="601.2" y="316.0" width="38.8" height="30.0" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="620.6" y="335.0" font-size="11" text-anchor="middle" fill="#222">CRC</text>
+<text x="603.2" y="359.0" font-size="9" text-anchor="start" fill="#52514e">30</text>
+<text x="640.0" y="359.0" font-size="9" text-anchor="end" fill="#52514e">32</text>
+<text x="20.0" y="416.0" font-size="10" text-anchor="start" fill="#52514e" font-family="Menlo, monospace">$ cairn-gateway frames $PORT 65</text>
+<text x="20.0" y="432.0" font-size="10" text-anchor="start" fill="#222" font-family="Menlo, monospace">report device=0x00c41201 panic at rnel/src/main.rs:146 (1 in a row)</text>
+</svg>
