@@ -31,7 +31,7 @@ engineer all come before anyone orders boards.
 
 | Bench | Board | Why |
 |---|---|---|
-| NUCLEO-F446RE (STM32F446RE) | **STM32L476RGT6**, LQFP64 | Low-power part for a multi-year battery. Same package and the same pin functions the bench uses: I2C1 on PB8/PB9, USART2 on PA2/PA3, UART4 on PA0/PA1 (AF8), EXTI on PA8/PA9 (DS10198 Rev 11). The firmware changes its chip feature, not its pins |
+| NUCLEO-L476RG (STM32L476RG) | **STM32L476RGT6**, LQFP64 | The same chip as the bench since 2026-12-10, a low-power part for a multi-year battery. Same pins: I2C1 on PB8/PB9, USART2 on PA2/PA3, UART4 on PA0/PA1 (AF8), EXTI on PA8/PA9 (DS10198 Rev 11) |
 | STEVAL-MKI191V1 adapter | **IIS2DLPC** (U4), LGA-12 | Same sensor. SA0 is tied **high** (address **0x19**, not the bench's 0x18) so its internal pull-up draws nothing |
 | SHT40 breakout | **SHT40-AD1B** (U5), DFN-4 | Same sensor, address 0x44, near the board edge, away from the modem and regulator |
 | ST-LINK serial port (the radio stand-in) | **Quectel BG95-M3** (U2), LTE-M/NB-IoT | The real radio, still on USART2. Its I/O is 1.8 V, so the UART goes through a **TXB0104** (U7) |

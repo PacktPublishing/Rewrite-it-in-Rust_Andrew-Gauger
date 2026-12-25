@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="800" viewBox="0 0 1100 800" font-family="Helvetica, Arial, sans-serif">
+<rect width="1100" height="800" fill="white"/>
+<text x="550.0" y="30" font-size="18" text-anchor="middle" fill="#222" font-weight="bold">Hooking up the logic analyzer: interrupt latency, Chapter 18</text>
+<text x="550.0" y="52" font-size="12" text-anchor="middle" fill="#52514e">Leads go on the Nucleo's ST morpho header CN10 (male pins). UM1724 7.14: it can be probed by a logic analyzer.</text>
+<rect x="40" y="100" width="230" height="420" rx="6" fill="#f4f4f2" stroke="#222" stroke-width="1.5"/>
+<text x="155" y="126" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">USB logic analyzer</text>
+<text x="155" y="144" font-size="12" text-anchor="middle" fill="#52514e">8 channel, 24 MHz</text>
+<text x="155" y="160" font-size="11" text-anchor="middle" fill="#52514e">USB to the Spark (or the Mac)</text>
+<circle cx="270" cy="200" r="4.5" fill="#2e8b57"/>
+<text x="256" y="205" font-size="13" text-anchor="end" fill="#222" font-weight="bold">CH1</text>
+<text x="56" y="205" font-size="11" text-anchor="start" fill="#52514e">PulseView D0</text>
+<circle cx="270" cy="234" r="4.5" fill="#7b4fa0"/>
+<text x="256" y="239" font-size="13" text-anchor="end" fill="#222" font-weight="bold">CH2</text>
+<text x="56" y="239" font-size="11" text-anchor="start" fill="#52514e">PulseView D1</text>
+<circle cx="270" cy="268" r="4.5" fill="#d0661f"/>
+<text x="256" y="273" font-size="13" text-anchor="end" fill="#222" font-weight="bold">CH3</text>
+<text x="56" y="273" font-size="11" text-anchor="start" fill="#52514e">PulseView D2</text>
+<circle cx="270" cy="302" r="4.5" fill="#d99a00"/>
+<text x="256" y="307" font-size="13" text-anchor="end" fill="#222" font-weight="bold">CH4</text>
+<text x="56" y="307" font-size="11" text-anchor="start" fill="#52514e">PulseView D3</text>
+<circle cx="270" cy="336" r="4.5" fill="#2b6fb3"/>
+<text x="256" y="341" font-size="13" text-anchor="end" fill="#222" font-weight="bold">CH5</text>
+<text x="56" y="341" font-size="11" text-anchor="start" fill="#52514e">PulseView D4</text>
+<circle cx="270" cy="370" r="4.5" fill="#ccc"/>
+<text x="256" y="375" font-size="13" text-anchor="end" fill="#b5b3ae">CH6</text>
+<text x="56" y="375" font-size="11" text-anchor="start" fill="#b5b3ae">PulseView D5</text>
+<circle cx="270" cy="404" r="4.5" fill="#ccc"/>
+<text x="256" y="409" font-size="13" text-anchor="end" fill="#b5b3ae">CH7</text>
+<text x="56" y="409" font-size="11" text-anchor="start" fill="#b5b3ae">PulseView D6</text>
+<circle cx="270" cy="438" r="4.5" fill="#ccc"/>
+<text x="256" y="443" font-size="13" text-anchor="end" fill="#b5b3ae">CH8</text>
+<text x="56" y="443" font-size="11" text-anchor="start" fill="#b5b3ae">PulseView D7</text>
+<circle cx="270" cy="472" r="4.5" fill="#222"/>
+<text x="256" y="477" font-size="13" text-anchor="end" fill="#222" font-weight="bold">GND</text>
+<text x="155" y="508" font-size="11" text-anchor="middle" fill="#52514e">case labels vary: some say 0-7</text>
+<rect x="664" y="76" width="32" height="464" rx="4" fill="#e9e7e2" stroke="#52514e" stroke-width="1.5"/>
+<text x="680" y="68" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">CN10, odd pins</text>
+<rect x="674" y="86" width="12" height="12" fill="#fff" stroke="#52514e"/>
+<text x="704" y="96" font-size="10" text-anchor="start" fill="#b5b3ae">1</text>
+<rect x="674" y="110" width="12" height="12" fill="#d99a00" stroke="#52514e"/>
+<text x="704" y="120" font-size="10" text-anchor="start" fill="#222" font-weight="bold">3</text>
+<rect x="674" y="134" width="12" height="12" fill="#2b6fb3" stroke="#52514e"/>
+<text x="704" y="144" font-size="10" text-anchor="start" fill="#222" font-weight="bold">5</text>
+<rect x="674" y="158" width="12" height="12" fill="#fff" stroke="#52514e"/>
+<text x="704" y="168" font-size="10" text-anchor="start" fill="#b5b3ae">7</text>
+<rect x="674" y="182" width="12" height="12" fill="#222" stroke="#52514e"/>
+<text x="704" y="192" font-size="10" text-anchor="start" fill="#222" font-weight="bold">9</text>
+<rect x="674" y="206" width="12" height="12" fill="#fff" stroke="#52514e"/>
+<text x="704" y="216" font-size="10" text-anchor="start" fill="#b5b3ae">11</text>
+<rect x="674" y="230" width="12" height="12" fill="#fff" stroke="#52514e"/>
+<text x="704" y="240" font-size="10" text-anchor="start" fill="#b5b3ae">13</text>
+<rect x="674" y="254" width="12" height="12" fill="#fff" stroke="#52514e"/>
+<text x="704" y="264" font-size="10" text-anchor="start" fill="#b5b3ae">15</text>
+<rect x="674" y="278" width="12" height="12" fill="#fff" stroke="#52514e"/>
+<text x="704" y="288" font-size="10" text-anchor="start" fill="#b5b3ae">17</text>
+<rect x="674" y="302" width="12" height="12" fill="#fff" stroke="#52514e"/>
+<text x="704" y="312" font-size="10" text-anchor="start" fill="#b5b3ae">19</text>
+<rect x="674" y="326" width="12" height="12" fill="#fff" stroke="#52514e"/>
+<text x="704" y="336" font-size="10" text-anchor="start" fill="#b5b3ae">21</text>
+<rect x="674" y="350" width="12" height="12" fill="#2e8b57" stroke="#52514e"/>
+<text x="704" y="360" font-size="10" text-anchor="start" fill="#222" font-weight="bold">23</text>
+<rect x="674" y="374" width="12" height="12" fill="#fff" stroke="#52514e"/>
+<text x="704" y="384" font-size="10" text-anchor="start" fill="#b5b3ae">25</text>
+<rect x="674" y="398" width="12" height="12" fill="#d0661f" stroke="#52514e"/>
+<text x="704" y="408" font-size="10" text-anchor="start" fill="#222" font-weight="bold">27</text>
+<rect x="674" y="422" width="12" height="12" fill="#7b4fa0" stroke="#52514e"/>
+<text x="704" y="432" font-size="10" text-anchor="start" fill="#222" font-weight="bold">29</text>
+<rect x="674" y="446" width="12" height="12" fill="#fff" stroke="#52514e"/>
+<text x="704" y="456" font-size="10" text-anchor="start" fill="#b5b3ae">31</text>
+<rect x="674" y="470" width="12" height="12" fill="#fff" stroke="#52514e"/>
+<text x="704" y="480" font-size="10" text-anchor="start" fill="#b5b3ae">33</text>
+<rect x="674" y="494" width="12" height="12" fill="#fff" stroke="#52514e"/>
+<text x="704" y="504" font-size="10" text-anchor="start" fill="#b5b3ae">35</text>
+<rect x="674" y="518" width="12" height="12" fill="#fff" stroke="#52514e"/>
+<text x="704" y="528" font-size="10" text-anchor="start" fill="#b5b3ae">37</text>
+<text x="728" y="120" font-size="12" text-anchor="start" fill="#222" font-weight="bold">PB8</text>
+<text x="768" y="120" font-size="12" text-anchor="start" fill="#52514e" font-weight="bold">D15</text>
+<text x="804" y="120" font-size="12" text-anchor="start" fill="#52514e">I2C1_SCL (optional)</text>
+<text x="728" y="144" font-size="12" text-anchor="start" fill="#222" font-weight="bold">PB9</text>
+<text x="768" y="144" font-size="12" text-anchor="start" fill="#52514e" font-weight="bold">D14</text>
+<text x="804" y="144" font-size="12" text-anchor="start" fill="#52514e">I2C1_SDA (optional)</text>
+<text x="728" y="192" font-size="12" text-anchor="start" fill="#222" font-weight="bold">GND</text>
+<text x="768" y="192" font-size="12" text-anchor="start" fill="#52514e" font-weight="bold"></text>
+<text x="804" y="192" font-size="12" text-anchor="start" fill="#52514e">ground: clip this first</text>
+<text x="728" y="360" font-size="12" text-anchor="start" fill="#222" font-weight="bold">PA8</text>
+<text x="768" y="360" font-size="12" text-anchor="start" fill="#52514e" font-weight="bold">D7</text>
+<text x="804" y="360" font-size="12" text-anchor="start" fill="#52514e">EXTI8: the edge</text>
+<text x="728" y="408" font-size="12" text-anchor="start" fill="#222" font-weight="bold">PB4</text>
+<text x="768" y="408" font-size="12" text-anchor="start" fill="#52514e" font-weight="bold">D5</text>
+<text x="804" y="408" font-size="12" text-anchor="start" fill="#52514e">TIM3_CH1: the pulses (optional)</text>
+<text x="728" y="432" font-size="12" text-anchor="start" fill="#222" font-weight="bold">PB5</text>
+<text x="768" y="432" font-size="12" text-anchor="start" fill="#52514e" font-weight="bold">D4</text>
+<text x="804" y="432" font-size="12" text-anchor="start" fill="#52514e">the handler's marker pin</text>
+<polyline points="270,200 540,200 540,356 674,356" fill="none" stroke="#2e8b57" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="270,234 600,234 600,428 674,428" fill="none" stroke="#7b4fa0" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="270,268 570,268 570,404 674,404" fill="none" stroke="#d0661f" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="270,302 480,302 480,116 674,116" fill="none" stroke="#d99a00" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="270,336 450,336 450,140 674,140" fill="none" stroke="#2b6fb3" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="270,472 420,472 420,188 674,188" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<text x="728" y="528" font-size="11" text-anchor="start" fill="#52514e">NUCLEO-L476RG, right-hand morpho header</text>
+<rect x="40" y="560" width="1020" height="150" rx="6" fill="#fbf6ee" stroke="#c9b48a" stroke-width="1.5"/>
+<text x="60" y="584" font-size="13" text-anchor="start" fill="#222" font-weight="bold">For the pulse runs only: a jumper from D5 to D7 on the Arduino headers, through 1 kΩ</text>
+<circle cx="120" cy="640" r="4.5" fill="#d0661f"/>
+<text x="120" y="670" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">D5</text>
+<text x="120" y="686" font-size="11" text-anchor="middle" fill="#52514e">PB4  CN9-6</text>
+<polyline points="120,640 260,640" fill="none" stroke="#d0661f" stroke-width="3" stroke-linejoin="round"/>
+<rect x="260" y="630" width="50" height="20" rx="2" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="285" y="622" font-size="11" text-anchor="middle" fill="#222" font-weight="bold">1 kΩ</text>
+<polyline points="310,640 450,640" fill="none" stroke="#2e8b57" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="450" cy="640" r="4.5" fill="#2e8b57"/>
+<text x="450" y="670" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">D7</text>
+<text x="450" y="686" font-size="11" text-anchor="middle" fill="#52514e">PA8  CN9-8</text>
+<polyline points="450,640 560,640" fill="none" stroke="#2e8b57" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<text x="570" y="630" font-size="12" text-anchor="start" fill="#c0392b" font-weight="bold">INT1 (adapter pin 14): unplug its wire from D7</text>
+<text x="570" y="648" font-size="12" text-anchor="start" fill="#52514e">for the pulse runs. Two outputs on one pin fight;</text>
+<text x="570" y="666" font-size="12" text-anchor="start" fill="#52514e">the 1 kΩ limits it to 3.3 mA if one is forgotten.</text>
+<text x="570" y="684" font-size="12" text-anchor="start" fill="#52514e">Plug INT1 back for real shocks (tap the board).</text>
+<text x="40" y="764" font-size="11" text-anchor="start" fill="#52514e">Pins from UM1724 Rev 17, Tables 23 and 32; PB4 AF2 = TIM3_CH1 from DS10198 (PB4 is NJTRST after reset; the firmware sets AF2). Checked 2026-12-22.</text>
+<text x="40" y="782" font-size="11" text-anchor="start" fill="#52514e">Finding the pins: CN10's odd column carries the Arduino signals in order (CN10-3 = D15 ... CN10-37 = D0). Beep each lead's pin against its D7, D5, D4 twin.</text>
+</svg>

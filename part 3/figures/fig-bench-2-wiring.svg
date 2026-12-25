@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="510" viewBox="0 0 1000 510" font-family="Helvetica, Arial, sans-serif">
 <rect width="1000" height="510" fill="white"/>
-<text x="500.0" y="28" font-size="17" text-anchor="middle" fill="#222" font-weight="bold">Wiring the IIS2DLPC adapter to the NUCLEO-F446RE</text>
+<text x="500.0" y="28" font-size="17" text-anchor="middle" fill="#222" font-weight="bold">Wiring the IIS2DLPC adapter to the NUCLEO-L476RG</text>
 <text x="500.0" y="48" font-size="12" text-anchor="middle" fill="#52514e">Flags with the same name are one net: run each to the breadboard rail, and the rail to the Nucleo.</text>
 <rect x="80" y="290" width="500" height="90" rx="6" fill="#e9f1ea" stroke="#7c9a80" stroke-width="1.5"/>
 <text x="330" y="343" font-size="12" text-anchor="middle" fill="#52514e" font-weight="bold">STEVAL-MKI191V1 (IIS2DLPC), chip side up</text>
@@ -97,7 +97,7 @@
 <text x="80" y="476" font-size="12" text-anchor="start" fill="#52514e">CS (19) high selects I2C. SA0 (22) low sets the address to 0x18. INT2 (15, dashed) is optional: later, to D8 (PA9).</text>
 <text x="80" y="496" font-size="12" text-anchor="start" fill="#52514e">Wire colours are suggestions: red 3V3, black GND, blue SDA, yellow SCL, green INT1.</text>
 <rect x="760" y="80" width="210" height="360" rx="6" fill="#f4f4f2" stroke="#222" stroke-width="1.5"/>
-<text x="865" y="104" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">NUCLEO-F446RE</text>
+<text x="865" y="104" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">NUCLEO-L476RG</text>
 <circle cx="760" cy="130" r="4.5" fill="#2b6fb3"/>
 <text x="772" y="135" font-size="13" text-anchor="start" fill="#222" font-weight="bold">D14</text>
 <text x="810" y="135" font-size="11" text-anchor="start" fill="#52514e">PB9  I2C1_SDA  CN5-9</text>

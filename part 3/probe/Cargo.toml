@@ -18,3 +18,9 @@ panic-probe = { version = "1", features = ["print-defmt"] }
 [profile.release]
 debug = 2
 opt-level = "s"
+
+[features]
+# pin-finder: drive D7 push-pull too. Only with INT1 unplugged from
+# D7; the analyzer's inputs float high, which the pin's weak pulls
+# cannot overcome.
+drive-d7 = []

@@ -1,4 +1,4 @@
-//! First check for the Part III bench (part 3/BENCH.md).
+//! First check for the Part III bench: proves the wiring.
 //!
 //! I2C1 on PB8 (SCL, D15) and PB9 (SDA, D14) at 100 kHz:
 //! - IIS2DLPC: WHO_AM_I (0x0F) should read 0x44, at 0x18 (SA0 low).

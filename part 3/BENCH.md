@@ -13,8 +13,9 @@ Packt companion repository):
 
 | File | Document | What it settles |
 |---|---|---|
-| `DS10693-stm32f446re.pdf` | STM32F446xC/E datasheet, Rev 11 | Pin alternate functions (UART4 on PA0/PA1 is AF8), Sleep/Stop/Standby currents |
-| `RM0390-stm32f446-reference-manual.pdf` | STM32F446 reference manual | Registers: MPU, flash sectors, low-power modes, I2C, UART |
+| `DS10198-stm32l476rg.pdf` | STM32L476xx datasheet, Rev 11 | Pin alternate functions (UART4 on PA0/PA1 is AF8, I2C1 on PB8/PB9 is AF4), Sleep and Stop 2 currents, flash banks and pages, SRAM layout |
+| `rm0351-stm32l47xxx-stm32l48xxx-stm32l49xxx-and-stm32l4axxx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf` | STM32L4 reference manual, RM0351 Rev 11 | What works in each low-power mode (Table 23), Stop 2, flash pages and banks (Table 8), SRAM2 write protection, debug in Stop |
+| `pm0214-stm32-cortexm4-mcus-and-mpus-programming-manual-stmicroelectronics.pdf` | Cortex-M4 programming manual, PM0214 Rev 10 | The MPU (§4.2), privilege levels, fault status and fault address registers |
 | `UM1724-nucleo64-user-manual.pdf` | Nucleo-64 user manual, Rev 17 | Header pinout (Table 19), `JP6` current measurement, solder bridges |
 | `DS12249-iis2dlpc.pdf` | IIS2DLPC datasheet, Rev 4 | I²C address 0x18/0x19, `WHO_AM_I` 0x44, CS/SA0 internal pull-ups, current, temperature sensor accuracy |
 | `SHT4x-sensirion.pdf` | SHT4x datasheet, V7.3 (June 2026) | Address 0x44 (SHT40-AD1B), command 0xFD and its 8.3 ms max wait, CRC-8 (0x31, init 0xFF), conversion formulas, ±0.2 °C typ. |
@@ -25,7 +26,7 @@ The production board's parts (`pcb/`), downloaded 2026-12-02:
 
 | File | Document | Board part |
 |---|---|---|
-| `DS10198-stm32l476rg.pdf` | STM32L476xx datasheet, Rev 11 | U1, the MCU |
+| `DS10198-stm32l476rg.pdf` | STM32L476xx datasheet, Rev 11 | U1, the MCU (the same file as the bench's) |
 | `BG95-quectel-hardware-design-V1.3.pdf` | Quectel BG95 Series Hardware Design V1.3 | U2, the LTE-M modem |
 | `MAX-M10S-datasheet-UBX-20035208.pdf`, `MAX-M10S-integration-UBX-20053088.pdf` | u-blox MAX-M10S data sheet R02 and integration manual | U3, the GNSS receiver |
 | `TPS7A02-ti.pdf`, `TPS22917-ti.pdf`, `TXB0104-ti.pdf` | TI datasheets | U6 LDO, U8 load switch, U7 level shifter |
@@ -43,19 +44,22 @@ current one is on silabs.com if anything here is ever cited in print.
 
 | Part | Notes |
 |---|---|
-| NUCLEO-F446RE | STM32F446RE (Cortex-M4F, 180 MHz, 512 KB flash, 128 KB SRAM, MPU) with an on-board ST-LINK/V2-1. The ST-LINK also gives a USB virtual COM port on USART2 (PA2/PA3), the radio's stand-in |
+| NUCLEO-F446RE | The first bench board. On 2026-12-10 its ST-LINK dropped off USB and reconnected every few seconds, so nothing could be flashed. Cause not isolated (wiring short, cable, ST-LINK firmware, or the board). Replaced by the L476RG |
 | STEVAL-MKI191V1 | IIS2DLPC accelerometer and temperature sensor on a DIL24 adapter. Decoupling capacitors on board; **no I²C pull-ups** |
 | CP2102 USB-to-UART adapter (ordered 2026-12-01) | The GPS stand-in. `cairn-gateway --nmea` replays NMEA sentences out of it into the Nucleo's UART4. The chip's UART pins are 3.3 V logic (its datasheet); a 5V/3V3 jumper on a breakout usually switches only the power pin. Never connect its 5V or 3V3 pin to the Nucleo |
+| SHT40 sensor module, musrock (Amazon B0GV28HGR6) (on hand 2026-12-08) | The thermometer and hygrometer, in a black vented housing with 4 pins marked SHT4x. Sold as an SHT40 I²C module with Dupont wires. The listing title gives only "SHT40", so the address is unconfirmed: an -AD1B answers at 0x44, a -BD1B at 0x45, a -CD1B at 0x46. Check the pin order on the module before wiring (VIN, GND, SCL, SDA), and whether it carries its own pull-ups |
+| Solderless breadboard, 400 tie-points (on hand 2026-12-08) | The adapter straddles the centre channel like a DIP chip (rows 0.6" apart) |
+| USB Mini-B data cable (on hand 2026-12-08) | The Nucleo's ST-LINK |
+| Male-to-male jumper wires (on hand 2026-12-08) | Breadboard to the Nucleo's female Arduino headers |
+| 4.7 kΩ resistors, 2 (on hand 2026-12-08) | I²C pull-ups, SCL and SDA to 3V3. Bands: yellow, violet, red, gold |
 
 ### Needed for first light
 
-| Part | Qty | Notes |
-|---|---|---|
-| USB cable for the Nucleo's ST-LINK | 1 | Check the connector on your board revision (the MB1136 board has Mini-B). It must be a data cable, not charge-only |
-| Solderless breadboard, 400 or 830 tie-points | 1 | The adapter straddles the centre channel like a DIP chip (rows 0.6" apart) |
-| Male-to-male jumper wires | about 12 | Breadboard to the Nucleo's female Arduino headers. Red, black, blue, yellow, and green help (see the wiring figure) |
-| SHT40 breakout (Adafruit 4885, or any SHT40 board with 0.1" header pins) | 1 | The thermometer and hygrometer. Check the part number on the listing is SHT40-AD1B (address 0x44). Most breakouts carry their own 10 kΩ pull-ups; in parallel with ours that's about 3.2 kΩ, which is fine |
-| 4.7 kΩ resistor, 1/4 W, 5% carbon film | 2 | I²C pull-ups, SCL and SDA to 3V3. Bands: yellow, violet, red, gold. Anything from 2.2 kΩ to 10 kΩ works at 100 kHz on short wires. 1/2 W works too but its leads are thicker; 1/4 W is the better fit for a breadboard |
+| Part | Notes |
+|---|---|
+| NUCLEO-L476RG (ordered 2026-12-10) | STM32L476RG: Cortex-M4F, 80 MHz, 1 MB flash in two banks, 128 KB SRAM (96 KB + 32 KB), MPU, on-board ST-LINK/V2-1. The same chip as the production board. The ST-LINK also gives a USB virtual COM port on USART2 (PA2/PA3), the radio's stand-in. Confirm the part number on arrival |
+
+Everything else is on hand as of 2026-12-08.
 
 A resistor assortment kit (2.2 Ω to 1 MΩ, 28 values or similar) covers
 the pull-ups and anything later chapters need. Check that its value list
@@ -65,11 +69,29 @@ includes 4.7K.
 
 | Part | For | Notes |
 |---|---|---|
-| Multimeter with a µA range | Ch. 16 power budget | In series across Nucleo jumper `JP6` (IDD) to measure the MCU's current alone |
-| USB logic analyzer, 8 channel, 24 MHz | Ch. 18 interrupt latency | GPIO toggles before and after the `critical-section` port. Also decodes I²C, which helps when a read fails |
-| Second NUCLEO-F446RE | Ch. 20 bench | Old and new firmware side by side. Optional: one board flashed in turn also works (see "Open decisions" in `MISSION.md`) |
+| Nordic Power Profiler Kit II (PPK2) | Ch. 16 power budget | In series across Nucleo jumper `JP6` (IDD) to measure the MCU's current alone. Records 200 nA to 1 A at 100 kS/s and integrates charge over a window. A multimeter is the wrong tool (see "Measurement plan"). Check the price and the stock before buying |
+| USB logic analyzer, 8 channel, 24 MHz | Ch. 18 interrupt latency | Ordered 2026-12-20. GPIO toggles before and after the `critical-section` port. Also decodes I²C, which helps when a read fails |
+| Second NUCLEO-L476RG | Ch. 20 bench | Old and new firmware side by side. Optional: one board flashed in turn also works (see "Open decisions" in `MISSION.md`) |
 | X-NUCLEO-IKS02A1 shield | Ch. 20 bench | Carries an IIS2DLPC on board, so the second Nucleo needs no breadboard |
 | u-blox NEO-M8N GPS module | One authentic GPS capture | Optional. Plugs into the same UART4 pins as the CP2102. Needs sky view for a fix |
+
+**Background: the PPK2 was planned and is not in the parts budget.** The
+plan of 2026-12-01 listed a multimeter for the Chapter 16 current
+measurements. The measurement plan (below) replaced it with the PPK2,
+because a meter cannot add up a cycle. That makes the PPK2 a planned part
+that was never budgeted. No price is recorded here, so check it before
+anything is ordered. Until it is owned:
+- The three `JP6` captures wait, and nothing prints as measured. Every
+  figure in H5 stays "calculated from datasheets" and says so.
+- Ways to get the instrument without spending the parts budget are to
+  borrow one, or to use a lab's. Say in `outputs/README.md` whose it was.
+- A multimeter can still read the Stop 2 floor, which is steady, if its
+  range holds the 1.2 to 1.7 µA and its burden does not reset the MCU. It
+  cannot read a wake, so it cannot give the cycle average. Use it only for
+  the floor, and say that is all it measured.
+- The author chose none of these. The chapter models the current from a
+  measured timeline and datasheet currents. See "Without an instrument: the
+  timeline model".
 
 ## The adapter's pinout
 
@@ -83,7 +105,7 @@ pins 1 to 12, left to right, starting at VDD. The top row is pins 13 to
 
 ## Wiring
 
-![Wiring the adapter to the NUCLEO-F446RE](figures/fig-bench-2-wiring.png)
+![Wiring the adapter to the NUCLEO-L476RG](figures/fig-bench-2-wiring.png)
 
 | Adapter pin | Signal | Goes to | Nucleo header |
 |---|---|---|---|
@@ -131,21 +153,63 @@ Steps:
 ![The GPS stand-in: a CP2102 replaying NMEA into UART4](figures/fig-bench-3-gps.png)
 
 TX goes to RX: the CP2102's TXD drives the Nucleo's receive pin. UART4 is
-PA0 (TX) and PA1 (RX) on alternate function 8 (DS10693, AF table).
+PA0 (TX) and PA1 (RX) on alternate function 8 (DS10198, Table 18).
 
-Every Nucleo header position above is from UM1724 Rev 17, Table 19
-("ARDUINO connectors on NUCLEO-F446RE"), checked 2026-12-01.
+Every Nucleo header position above is from UM1724 Rev 17, Table 23
+("ARDUINO connectors on NUCLEO-L476RG"), checked 2026-12-10. The
+positions match the F446RE's, so the wiring does not change.
 
 ![Both sensors on one I2C bus](figures/fig-bench-4-i2c-bus.png)
 
+## First plug-in
+
+Plug in the bare board before wiring anything to it. The factory demo
+should blink the green LED, LD2, and the blue button changes the rate
+(UM1724 Rev 17, "Getting started"). A blinking LD2 is a healthy board.
+
+LD1, by the USB connector, is the ST-LINK's own status (UM1724, "LEDs").
+It should settle to solid red. Fast red blinking that never stops means
+USB setup is not finishing. `probe-rs list` should show one `STLink V2-1`.
+
 ## First check
 
-With the toolchain installed (`MISSION.md`, "Stage 0"), run a probe
-program that brings up I2C1 on PB8/PB9 at 100 kHz and reads register
+With the toolchain installed (`MISSION.md`, "Stage 0"), run
+`cargo run --release` in `probe/`. It brings up I2C1 on PB8/PB9 at 100 kHz and reads register
 `0x0F` (`WHO_AM_I`) from address `0x18`. DS12249 says it reads `0x44`.
 Then send `0x89` to the SHT40 at `0x44` and read its 6-byte serial
-number, checking both CRCs. Record both readings here once they have been
-taken.
+number, checking both CRCs.
+
+### Setup run, 2026-12-11
+
+Two tools were missing on the Mac, so the first run began with:
+
+```console
+rustup target add thumbv7em-none-eabihf
+brew install probe-rs-tools
+probe-rs list
+```
+
+`brew` installed probe-rs 0.32.0. `probe-rs list` showed one probe:
+
+```console
+[0]: STLink V2-1 -- 0483:374b:066BFF515076495067243653 (ST-LINK)
+```
+
+Then, from `probe/`, `cargo run --release` built the crate (1 m 24 s,
+cold) and flashed it through `probe-rs run --chip STM32L476RGTx`. The
+defmt output:
+
+```console
+[INFO ] bench probe: I2C1 on PB8/PB9
+[INFO ] IIS2DLPC at 0x18: WHO_AM_I = 0x44 OK
+[INFO ] SHT40 at 0x44: serial 0x0c847056, CRCs OK
+[INFO ] SHT40: 19.811554 °C, 60.41108 %RH
+[INFO ] done
+```
+
+Both sensors answered. The IIS2DLPC is at 0x18, so SA0 is at GND. The
+SHT40 is at 0x44, so it is the -AD1B part. The firmware does not exit
+on its own; Ctrl-C ends the `probe-rs run` session.
 
 If the read fails with a NACK, check in this order:
 1. The pull-ups are in, and on the right columns.
@@ -161,3 +225,243 @@ For the GPS line: `ls /dev/cu.usbserial-*` (or `cu.SLAB_USBtoUART`) shows
 the CP2102. Before any firmware reads UART4, loop its TXD to its RXD with
 one jumper and type into `screen /dev/cu.usbserial-XXXX 9600`. Echoed
 characters prove the adapter works.
+
+## Measuring current
+
+The datasheet figures the bench is checked against (DS10198 Rev 11,
+typical, 25 °C):
+
+| Mode | Current | Table |
+|---|---|---|
+| Sleep at 80 MHz, peripherals off | 2.96 mA | 42 |
+| Stop 2, RTC off, 3 V | 1.18 µA | 45 |
+| Stop 2, RTC on the 32.768 kHz crystal, 3 V | 1.67 µA | 45 |
+
+Remove the `JP6` jumper and put the meter in its place (UM1724, "JP6
+(IDD)"). The MCU is unpowered whenever neither is fitted.
+
+A Nucleo can read far above the datasheet. Check these before blaming the
+firmware:
+
+- **Debug in Stop mode.** `embassy-stm32` 0.6.0 keeps it on by default.
+  Set `config.enable_debug_during_sleep = false`. RTT logging stops
+  working during sleep.
+- **The ST-LINK's side of the board.** One user measured about 450 µA in
+  Stop 2 while feeding 3.3 V into CN6-4, and traced it to resistors on the
+  ST-LINK's side. Measuring at `JP6` with USB power avoids that path
+  ([ST Community, November 2025](https://community.st.com/t5/stm32-mcus-boards-and-hardware/nucleo-l476rg-higher-current-than-expected-in-stop2-mode/td-p/854059)).
+- **Running without USB.** Another user found the unpowered ST-LINK
+  interfering with reset, and removed solder bridge SB12
+  ([ST Community, September 2024](https://community.st.com/t5/stm32-mcus-products/measuring-ground-current-does-not-seem-to-match-datasheet-on/m-p/717044/highlight/true)).
+- **The sensor boards** are fed from 3V3, not through `JP6`, so they are
+  not in the reading. Current leaking into an MCU pin from them can be.
+
+Both forum reports are users' own diagnoses, not ST documentation.
+
+### Measurement plan
+
+**Why not a multimeter.** A meter's µA range is a resistor in series with
+the MCU. When the MCU wakes and draws milliamps, the drop across that
+resistor can starve it and reset it. A meter also shows one number a few
+times a second, so it cannot see a 2 ms wake or add up the charge over a
+10-minute cycle. The MCU sleeps at about 1.2 µA and wakes at milliamps.
+The chapter needs the average over a cycle, and that needs a recorder.
+
+**The instrument.** The Nordic Power Profiler Kit II measures 200 nA to
+1 A at 100 kS/s. In its ampere meter mode it sits in series with an
+external supply, which must be 0.8 to 5.0 V, and the supply's voltage
+passes through unchanged. Nordic's product page gives the resolution as
+100 nA to 1 mA depending on the range. Its user guide gives 0.2 µA. The
+two disagree, so confirm the accuracy at 1 to 2 µA before printing a Stop 2
+figure. Sources: [the product
+page](https://www.nordicsemi.com/Products/Development-hardware/Power-Profiler-Kit-2)
+and [the user
+guide](https://docs.nordicsemi.com/r/bundle/ug_ppk2/page/ug/ppk/ppk_user_guide_intro.html).
+Not read yet: the accuracy table. A Joulescope costs more and does the same
+job.
+
+**Wiring.** UM1724 §7.8 says to remove the `JP6` jumper and connect an
+ammeter, and that the MCU is not powered without one.
+1. Power the Nucleo from USB, as now. Leave `JP5` on U5V.
+2. Pull the `JP6` jumper. Find which pin faces the 3.3 V rail and which
+   faces the MCU with a continuity check. The 3V3 pin is CN6-4.
+3. PPK2 `VIN` to the rail-side pin. PPK2 `VOUT` to the MCU-side pin. PPK2
+   `GND` to any Nucleo GND.
+4. Set the PPK2 to ampere meter mode.
+5. Put the jumper back when you are done.
+
+Ampere meter mode keeps the MCU at the board's own 3.3 V, so no current
+flows into its pins from a mismatched supply. The sensor boards are fed from
+3V3 and sit outside the reading.
+
+**Trust the instrument first.** Before any firmware run, measure a 1 kΩ
+resistor across 3.3 V (3.3 mA). Then 100 kΩ (33 µA). If either reads more
+than a few percent off, stop and find out why.
+
+**Measure the pieces, then compute the cycle.** A 10-minute cycle at
+100 kS/s is 60 million samples, and the app may not hold it. So:
+1. **The floor.** Run V2 asleep in Stop 2 with the sensors idle and
+   `enable_debug_during_sleep = false`. Record 60 seconds. The average is
+   the floor.
+2. **One wake.** Capture a single sensor read and the radio window at full
+   rate. The charge in microamp-seconds is the app's integral.
+3. **The cycle.** Average current over 600 s is the floor plus the wake's
+   charge divided by 600 s. Print it as calculated from two measurements.
+4. **A check.** If the app can record a full 10 minutes, capture one cycle
+   and compare it with step 3.
+
+Do the same three states, V1's superloop, V2 in WFI, and V2 in Stop 2, at
+the same 10-minute interval. V1 never sleeps, so a 60-second capture is
+enough for it.
+
+**Record for each run.** The PPK2 app and firmware versions, the supply
+voltage, the firmware tag, the average current, the charge, the window
+length, and a screenshot or export of the trace. Each gets a row in
+`chapter16/outputs/README.md`.
+
+**Pitfalls that read high.**
+- Debug in Stop mode. The Nucleo reads far above the datasheet unless
+  `enable_debug_during_sleep` is false, and RTT stops working while it
+  sleeps. Read the log after the run.
+- The sensor straps. The IIS2DLPC's SA0 is tied low on the bench (address
+  0x18). Its internal pull-up draws about 115 to 160 µA from the 3V3 rail.
+  That is outside the `JP6` reading, so it does not show there. The
+  production board ties SA0 high (address 0x19) and draws nothing, per
+  `pcb/README.md`. The chapter's five-year budget assumes the board, so say
+  that the bench reading excludes it.
+- Floating pins. An unused GPIO left as a floating input can add
+  microamps. Set every unused pin to analog in the firmware before
+  measuring Stop 2.
+- The ST-LINK's side. See the forum reports above.
+
+### Without an instrument: the timeline model
+
+Decided 2026-12-11. The author does not buy the PPK2, and the bench has
+no modem or GPS receiver to switch on and off. The chapter models the
+current instead, and every figure says "modeled". It is not a
+measurement. The book's rule is real hardware only, and a modeled number
+printed as measured would break it.
+
+The model has two halves, and only one is a guess.
+1. **Measured on the bench.** The firmware logs a timeline over `defmt`
+   with a timestamp at each state change. States are Stop 2, awake, sensor
+   read, radio window, and GPS window. The awake time per cycle comes from
+   the real code on the real L476 (the SHT40's 8.3 ms wait, the I²C reads,
+   the task's own run time). Take timestamps from `embassy-time`, and
+   cycle counts from the DWT counter for anything under a millisecond.
+2. **Taken from datasheets.** A table gives the current in each state:
+   Stop 2 with the RTC at 1.67 µA, Run at 80 MHz at about 9 to 10 mA
+   (DS10198 Rev 11, the Run-mode tables; confirm the exact row before
+   printing), the SHT40's measure current, the modem's PSM floor and report
+   charge, and the GPS acquisition current. The table is a file in the
+   repository, and each row names its source.
+
+A host program reads the timeline, multiplies each interval by its
+current, and prints the charge and the average over the cycle. It is real
+code and its output is genuine, so it goes in `chapter16/outputs/`. Its
+first test is the datasheet itself: 600 s in Stop 2 alone must print 1.67 µA.
+
+**The radio and GPS windows are simulated.** The bench has neither. The
+firmware holds USART2 (the radio's stand-in) and UART4 (the GPS's) enabled
+for the window each takes in the datasheets, a report of about 5.5 s and a
+cold fix of 27 s, and logs the window in the timeline. The model charges
+the datasheet current for those windows. The window lengths come from
+Quectel and u-blox, and the MCU's own cost while it waits is the part the
+bench measures.
+
+**What the model leaves out, and the chapter says so.** It cannot see
+leakage, a floating pin, the ST-LINK's side of the board, the regulator at
+light load, or the supercapacitor's real leakage. A real ammeter would. The
+chapter says Cairn's lab would measure these, and that this chapter's
+numbers are the model they would check against.
+
+## The logic analyzer (Chapter 18)
+
+The 8-channel, 24 MHz USB analyzer measures interrupt latency: the time
+from an edge on PA8 (EXTI8, the accelerometer's INT1) to the first
+instruction of the handler, which sets PB5 high. The `mistakes/lost-peak`
+builds set PB5 at the top of `EXTI9_5` and clear it at the bottom, so
+the PB5 pulse is also the handler's run time.
+
+![The analyzer's leads on CN10, and the pulse jumper](figures/fig-bench-5-analyzer.png)
+
+The leads go on the ST morpho header CN10, whose male pins take the
+analyzer's female leads directly. UM1724 §7.14 says the morpho headers
+"can also be probed by an oscilloscope, logical analyzer, or
+voltmeter." Every pin below is in CN10's odd column (UM1724 Rev 17,
+Table 32).
+
+| Analyzer lead | PulseView | CN10 pin | STM32 pin | Arduino | What it shows |
+|---|---|---|---|---|---|
+| GND | | 9 | GND | | Ground. Clip it first |
+| CH1 | D0 | 23 | PA8 | D7 | EXTI8: the edge |
+| CH2 | D1 | 29 | PB5 | D4 | The handler's marker pin |
+| CH3 | D2 | 27 | PB4 | D5 | TIM3_CH1, the pulse train (optional) |
+| CH4 | D3 | 3 | PB8 | D15 | I2C1_SCL (optional, for I2C decoding) |
+| CH5 | D4 | 5 | PB9 | D14 | I2C1_SDA (optional) |
+
+Some analyzers label their leads 0 to 7, not 1 to 8. Go by order:
+the first lead is PulseView's D0.
+
+**Two ways to make the edge.**
+
+- **Real shocks.** Leave INT1 on D7 and tap the breadboard. Few edges,
+  irregular, and the real source.
+- **A pulse train.** The firmware runs TIM3_CH1 on PB4 (D5) as a square
+  wave. Unplug INT1's wire from D7, then jumper D5 to D7 through a
+  1 kΩ resistor on the breadboard. Two push-pull outputs on one pin
+  fight; the resistor limits that to 3.3 mA if INT1 is ever left in.
+  PB4 is NJTRST after reset (DS10198, alternate function table); the
+  firmware sets it to AF2, TIM3_CH1. probe-rs uses SWD, not JTAG, so
+  NJTRST is free.
+
+Steps:
+
+1. Unplug both USB cables.
+2. Find CN10: the male 2×19 header along the board's right-hand edge.
+   Pin 1 is hard to see, and it does not matter: CN10's odd pins carry
+   the Arduino signals in the same order (UM1724 Tables 23 and 32),
+   CN10-3 = D15, 5 = D14, 7 = AREF, 9 = GND, 11 = D13 ... 21 = D8,
+   23 = D7, 25 = D6, 27 = D5, 29 = D4 ... 37 = D0.
+3. Find each pin by its twin with a continuity beep: one probe in the
+   D7 socket, the other along CN10 until it beeps. That pin is CH1's
+   (CN10-23). The same from D4 for CH2 (CN10-29) and from D5 for CH3
+   (CN10-27). From D7 toward the D0 end the column runs D7, D6, D5,
+   D4, so CH1 and CH3 have one pin between them and CH3 and CH2 are
+   neighbours.
+4. Clip the analyzer's GND lead to any ground: CN10-9 (beep it against
+   the breadboard's − rail), a GND pin on CN6, or a jumper from the
+   − rail.
+5. CH1, CH2, and for the pulse runs CH3, on the pins found in step 3.
+   CH4 and CH5 on D15's and D14's twins (CN10-3, CN10-5) only to
+   decode I2C.
+6. For the pulse runs: INT1's wire off D7, and the D5–1 kΩ–D7 jumper
+   in. For real shocks, the reverse.
+7. Plug the Nucleo's USB into the Spark, then the analyzer's. Both
+   hosts share a ground through USB; the GND lead still goes on, so
+   the reference is at the board.
+
+**No continuity beep? Use the pin finder.** `probe/src/bin/pin-finder.rs`
+makes every Arduino pin from D2 to D13 pulse its own number of times
+(D4 four, D5 five, D7 seven), in bursts 20 ms apart. Put leads on a
+stretch of CN10, capture, count each lead's pulses: that is its pin.
+D7 is switched by its weak pulls unless built with
+`--features drive-d7` (INT1 unplugged first): this analyzer's inputs
+float high, and the pulls cannot pull a lead low against it. On
+2026-12-22 it put CH1 on D7 (7), CH2 on D4 (4), CH3 on D5 (5). Take the
+D5–D7 jumper out before running it.
+
+**Capture settings.** 24 MHz (one sample every 41.7 ns; at the
+firmware's 16 MHz HSI clock, one CPU cycle is 62.5 ns), trigger on
+D0's rising edge, then measure from D0's edge to D1's edge. If the
+analyzer drops samples over USB at 24 MHz with five channels, capture
+D0 and D1 alone. On the Spark, `sigrok-cli` runs headless:
+
+```
+sigrok-cli -d fx2lafw --config samplerate=24m -C D0,D1 \
+  --time 2s -t D0=r -o latency.sr
+```
+
+Open `latency.sr` in PulseView on the Mac to look at it.
+Most 24 MHz analyzers read 3.3 V logic as high; check yours against
+its listing before trusting a capture.
