@@ -1,0 +1,33 @@
+   Compiling cairn-v1-sys v0.1.0 (/Users/andy/rewrite-it-rust/part 3/firmware/cairn-v1-sys)
+   Compiling cairn-sample v0.1.0 (/Users/andy/rewrite-it-rust/part 3/firmware/cairn-sample)
+   Compiling cairn-kernel v0.1.0 (/Users/andy/rewrite-it-rust/part 3/firmware/cairn-kernel)
+error: linking with `rust-lld` failed: exit status: 1
+  |
+  = note:  "rust-lld" "-flavor" "gnu" "<1 object files omitted>" "--as-needed" "-Bstatic" "-lcairn_v1" "-lc_nano" "-lnosys" "<sysroot>/lib/rustlib/thumbv7em-none-eabihf/lib/libcompiler_builtins-*.rlib" "-L" "/Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-kernel/682cd4d9e6c77c7c/out/rustcPQqQfr/raw-dylibs" "-Bdynamic" "--eh-frame-hdr" "-z" "noexecstack" "-L" "/Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-kernel/15f63f5ca38fabbc/out" "-L" "/Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-v1-sys/36668b65268be949/out" "-L" "/Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cortex-m-rt/c9fcac9fde76d8c2/out" "-L" "/Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/defmt/76c7db9fccfa973c/out" "-L" "/Users/andy/.local/arm-gnu-toolchain/arm-none-eabi/lib/thumb/v7e-m+fp/hard" "-L" "/Users/andy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stm32-metapac-21.0.0/src/chips/stm32l476rg" "-o" "/Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-kernel/682cd4d9e6c77c7c/out/cairn_kernel" "--gc-sections" "--nmagic" "-Tlink.x" "-Tdefmt.x"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: rust-lld: error: duplicate symbol: sample_temp_cc
+          >>> defined at ffi.rs:6 (cairn-sample/src/ffi.rs:6)
+          >>>            /Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-kernel/682cd4d9e6c77c7c/out/cairn_kernel.cairn_kernel.2ee72557da2dd0dc-cgu.1.rcgu.o:(sample_temp_cc)
+          >>> defined at sample.c:22 (src/sample.c:22)
+          >>>            sample.o:(.text.sample_temp_cc+0x1) in archive /Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-v1-sys/36668b65268be949/out/libcairn_v1.a
+          
+          rust-lld: error: duplicate symbol: sample_accel
+          >>> defined at ffi.rs:13 (cairn-sample/src/ffi.rs:13)
+          >>>            /Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-kernel/682cd4d9e6c77c7c/out/cairn_kernel.cairn_kernel.2ee72557da2dd0dc-cgu.1.rcgu.o:(sample_accel)
+          >>> defined at sample.c:37 (src/sample.c:37)
+          >>>            sample.o:(.text.sample_accel+0x1) in archive /Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-v1-sys/36668b65268be949/out/libcairn_v1.a
+          
+          rust-lld: error: duplicate symbol: sample_take_peak
+          >>> defined at ffi.rs:19 (cairn-sample/src/ffi.rs:19)
+          >>>            /Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-kernel/682cd4d9e6c77c7c/out/cairn_kernel.cairn_kernel.2ee72557da2dd0dc-cgu.1.rcgu.o:(sample_take_peak)
+          >>> defined at sample.c:54 (src/sample.c:54)
+          >>>            sample.o:(.text.sample_take_peak+0x1) in archive /Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-v1-sys/36668b65268be949/out/libcairn_v1.a
+          
+          rust-lld: error: duplicate symbol: sample_take_shock
+          >>> defined at ffi.rs:24 (cairn-sample/src/ffi.rs:24)
+          >>>            /Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-kernel/682cd4d9e6c77c7c/out/cairn_kernel.cairn_kernel.2ee72557da2dd0dc-cgu.1.rcgu.o:(sample_take_shock)
+          >>> defined at sample.c:61 (src/sample.c:61)
+          >>>            sample.o:(.text.sample_take_shock+0x1) in archive /Users/andy/rewrite-it-rust/part 3/firmware/target/thumbv7em-none-eabihf/release/build/cairn-v1-sys/36668b65268be949/out/libcairn_v1.a
+          
+
+error: could not compile `cairn-kernel` (bin "cairn-kernel") due to 1 previous error

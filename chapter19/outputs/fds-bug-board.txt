@@ -1,0 +1,51 @@
+# 2026-12-26. Step 7 (polled, CHECKIN_MS=60000), flashed 20:38:16 over the
+# ACCEL_WAKE build; cairn-gateway capture beside probe-rs run to
+# 20:42:51. The author pulled the SHT40 module's own SDA wire and
+# put it back. seq 0 to 4 are the wake build's last readings.
+# The peaks from t=10 s read 13 to 284 mg at rest, not ~1,030: the
+# chip kept the wake build's high-pass path (the port's init did
+# not clear FDS; fixed after this run, cairn-accel's test
+# the_polled_build_clears_the_wake_builds_high_pass).
+
+$ probe-rs run --chip STM32L476RGTx kernel-step7-tap.elf
+[INFO ] cairn-kernel: V1's radio, power, ota behind 3 regions
+[INFO ] log: 7410 readings written, 5 unsent
+[WARN ] sht40: no reading: Bus
+[INFO ] log: a batch of 8
+[INFO ] log: a batch of 3
+[INFO ] log: a batch of 6
+[INFO ] log: a batch of 6
+[INFO ] log: page 225 erased in 22059 us
+[INFO ] log: a batch of 6
+
+$ cairn-gateway capture /dev/cu.usbmodem14303 frames.txt 270
+1: frame seq=0 t=2830s temp=21.06C rh=55.92% shock=0mg flags=0x04 batt=3240mV fix_age=255 sats=0
+2: frame seq=1 t=2840s temp=21.06C rh=55.78% shock=0mg flags=0x04 batt=3240mV fix_age=255 sats=0
+3: frame seq=2 t=2850s temp=21.07C rh=55.79% shock=0mg flags=0x04 batt=3240mV fix_age=255 sats=0
+4: frame seq=3 t=2860s temp=21.10C rh=55.95% shock=0mg flags=0x04 batt=3260mV fix_age=255 sats=0
+5: frame seq=4 t=2870s temp=21.15C rh=56.89% shock=0mg flags=0x04 batt=3260mV fix_age=255 sats=0
+6: frame seq=5 t=10s temp=21.28C rh=59.14% shock=91mg flags=0x04 batt=3260mV fix_age=255 sats=0
+7: frame seq=6 t=20s temp=21.44C rh=59.78% shock=76mg flags=0x04 batt=3260mV fix_age=255 sats=0
+8: frame seq=7 t=30s temp=--C rh=--% shock=284mg flags=0x0c batt=3280mV fix_age=255 sats=0
+9: frame seq=8 t=40s temp=21.76C rh=58.30% shock=81mg flags=0x04 batt=3260mV fix_age=255 sats=0
+10: frame seq=9 t=50s temp=21.88C rh=58.23% shock=39mg flags=0x04 batt=3240mV fix_age=255 sats=0
+11: frame seq=10 t=60s temp=21.97C rh=57.40% shock=25mg flags=0x04 batt=3240mV fix_age=255 sats=0
+12: frame seq=11 t=70s temp=22.09C rh=55.84% shock=1061mg flags=0x05 batt=3260mV fix_age=255 sats=0
+13: frame seq=12 t=80s temp=22.10C rh=54.37% shock=142mg flags=0x04 batt=3260mV fix_age=255 sats=0
+14: frame seq=13 t=90s temp=22.14C rh=54.78% shock=2400mg flags=0x05 batt=3260mV fix_age=255 sats=0
+15: frame seq=14 t=100s temp=22.13C rh=54.70% shock=13mg flags=0x04 batt=3260mV fix_age=255 sats=0
+16: frame seq=15 t=110s temp=22.10C rh=54.55% shock=15mg flags=0x04 batt=3240mV fix_age=255 sats=0
+17: frame seq=16 t=120s temp=22.09C rh=54.46% shock=21mg flags=0x04 batt=3260mV fix_age=255 sats=0
+18: frame seq=17 t=130s temp=22.07C rh=54.35% shock=17mg flags=0x04 batt=3260mV fix_age=255 sats=0
+19: frame seq=18 t=140s temp=22.04C rh=53.91% shock=21mg flags=0x04 batt=3240mV fix_age=255 sats=0
+20: frame seq=19 t=150s temp=22.01C rh=53.97% shock=19mg flags=0x04 batt=3260mV fix_age=255 sats=0
+21: frame seq=20 t=160s temp=21.99C rh=54.14% shock=23mg flags=0x04 batt=3240mV fix_age=255 sats=0
+22: frame seq=21 t=170s temp=21.97C rh=54.22% shock=19mg flags=0x04 batt=3260mV fix_age=255 sats=0
+23: frame seq=22 t=180s temp=21.96C rh=54.36% shock=15mg flags=0x04 batt=3240mV fix_age=255 sats=0
+24: frame seq=23 t=190s temp=21.95C rh=54.40% shock=23mg flags=0x04 batt=3260mV fix_age=255 sats=0
+25: frame seq=24 t=200s temp=21.94C rh=54.50% shock=15mg flags=0x04 batt=3260mV fix_age=255 sats=0
+26: frame seq=25 t=210s temp=21.92C rh=54.58% shock=21mg flags=0x04 batt=3240mV fix_age=255 sats=0
+27: frame seq=26 t=220s temp=21.89C rh=54.65% shock=15mg flags=0x04 batt=3260mV fix_age=255 sats=0
+28: frame seq=27 t=230s temp=21.91C rh=54.74% shock=21mg flags=0x04 batt=3260mV fix_age=255 sats=0
+29: frame seq=28 t=240s temp=21.88C rh=54.79% shock=19mg flags=0x04 batt=3260mV fix_age=255 sats=0
+capture: 29 frames to frames.txt

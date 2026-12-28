@@ -1,0 +1,16 @@
+[package]
+name = "cairn-nmea"
+version = "0.1.0"
+edition = "2024"
+description = "Chapter 19: V1's nmea.c in Rust. Checksums checked (D8), fields bounded (D9), no atof, no heap"
+license = "MIT OR Apache-2.0"
+
+[features]
+# V1's names and signatures, for the C that still calls them
+# (app.c) and for V1's host test.
+v1-abi = []
+
+[dependencies]
+# Host builds only: `#[no_panic]` proves nothing under
+# panic = "abort", which every bare-metal target uses.
+no-panic = { version = "0.1", optional = true }

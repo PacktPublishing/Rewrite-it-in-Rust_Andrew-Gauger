@@ -1,0 +1,9 @@
+[package]
+name = "cairn-gateway"
+version = "0.1.0"
+edition = "2021"
+description = "Host side of the Part III bench: frames in, updates out"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+serialport = { version = "4", default-features = false }

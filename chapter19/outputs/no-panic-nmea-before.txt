@@ -1,0 +1,27 @@
+# 2026-12-28. rustc 1.100.1, no-panic 0.1.37, host x86_64-apple-darwin.
+# Release profile: lto = true, opt-level = "s". From part 3/firmware.
+# #[no_panic] on cairn_nmea::parse and Assembler::push, the code
+# otherwise as at ch19-port.
+$ cargo test --release -p cairn-nmea --features no-panic \
+    --target x86_64-apple-darwin --test no_panic
+   Compiling cairn-nmea v0.1.0 (/Users/andy/rewrite-it-rust/part 3/firmware/cairn-nmea)
+error: linking with `cc` failed: exit status: 1
+  |
+  = note:  "cc" "<1 object files omitted>" "<sysroot>/lib/rustlib/x86_64-apple-darwin/lib/libcompiler_builtins-*.rlib" "-lSystem" "-lc" "-lm" "-arch" "x86_64" "-mmacosx-version-min=10.12.0" "-o" "/Users/andy/rewrite-it-rust/part 3/firmware/target/x86_64-apple-darwin/release/build/cairn-nmea/70f20135f7177b8d/out/no_panic-70f20135f7177b8d" "-Wl,-dead_strip" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: Undefined symbols for architecture x86_64:
+            "_
+          
+          ERROR[no-panic]: detected panic in function `parse`
+          ", referenced from:
+                __RNvXNvCscidzTUsn1PN_10cairn_nmea5parseNtB2_9___NoPanicNtNtNtCs6bRNnwLyIhE_4core3ops4drop4Drop4drop in no_panic-70f20135f7177b8d.no_panic.126281fda02798e5-cgu.0.rcgu.o
+            "_
+          
+          ERROR[no-panic]: detected panic in function `push`
+          ", referenced from:
+                __RNvXNvMs_CscidzTUsn1PN_10cairn_nmeaNtB7_9Assembler4pushNtB2_9___NoPanicNtNtNtCs6bRNnwLyIhE_4core3ops4drop4Drop4drop in no_panic-70f20135f7177b8d.no_panic.126281fda02798e5-cgu.0.rcgu.o
+          ld: symbol(s) not found for architecture x86_64
+          clang: error: linker command failed with exit code 1 (use -v to see invocation)
+          
+
+error: could not compile `cairn-nmea` (test "no_panic") due to 1 previous error

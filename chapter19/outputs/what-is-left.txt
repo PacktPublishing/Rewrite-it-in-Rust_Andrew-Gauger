@@ -1,0 +1,31 @@
+$ arm-none-eabi-size  # at ch18-ownership, then at ch19-port
+   text	   data	    bss	    dec	    hex	filename
+  45940	    600	   5004	  51544	   c958	cairn-kernel (ch18-ownership)
+  35440	    144	   2278	  37862	   93e6	cairn-kernel (ch19-port)
+
+$ wc -l v1/src/*.c   # all of V1
+     111 app.c
+      72 frame.c
+      74 iis2dlpc.c
+      26 main.c
+     112 nmea.c
+      47 ota.c
+      43 power.c
+      75 radio.c
+      29 ringlog.c
+     102 sample.c
+      32 sht40.c
+     131 timeline.c
+     854 total
+
+$ wc -l   # what the kernel still links
+      75 radio.c
+      43 power.c
+      47 ota.c
+     165 total
+
+$ arm-none-eabi-ar t v1/build/l476rg/libcairn_v1.a   # as V1 builds it
+app.o iis2dlpc.o sample.o nmea.o sht40.o frame.o ringlog.o radio.o power.o ota.o 
+
+$ arm-none-eabi-ar t $OUT_DIR/libcairn_v1.a   # the copy the kernel links
+radio.o power.o ota.o 

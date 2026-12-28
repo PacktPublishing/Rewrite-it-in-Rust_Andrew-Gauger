@@ -1,0 +1,18 @@
+# The ported modules as one host static library, with V1's names, so
+# V1's own test/host_test.c links against them unchanged. Host only:
+# outside the firmware workspace, built by run.sh for this computer.
+[package]
+name = "v1-host-test"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+cairn-nmea = { path = "../cairn-nmea", features = ["v1-abi"] }
+cairn-sample = { path = "../cairn-sample", features = ["v1-abi"] }
+
+[workspace]

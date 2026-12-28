@@ -1,0 +1,6 @@
++   0s t=  30s seq=  2 route        51.9545930   4.0492840 age= 0min sats= 8 flags=0x01
++ 950s t= 980s seq= 97 route        51.9430505   4.0868736 age=11min sats= 8 flags=0x04
++1010s t=1040s seq=103 route        51.9141911   4.1806176 age= 0min sats= 9 flags=0x00
++3358s t=3390s seq=338 route        51.8681461   4.4094440 age=11min sats=11 flags=0x04
++3418s t=3450s seq=344 route        51.8641918   4.5150208 age= 0min sats=10 flags=0x00
+360 frames over 3588 s

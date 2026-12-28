@@ -1,0 +1,44 @@
+diff --git a/part 3/firmware/cairn-nmea/src/lib.rs b/part 3/firmware/cairn-nmea/src/lib.rs
+index 8a4abe2..cd577ea 100644
+--- a/part 3/firmware/cairn-nmea/src/lib.rs	
++++ b/part 3/firmware/cairn-nmea/src/lib.rs	
+@@ -45,12 +45,18 @@ impl Assembler {
+ 
+     /// One byte. Returns a whole line, without its terminator, when
+     /// a CR or LF ends one.
++    #[cfg_attr(feature = "no-panic", no_panic::no_panic)]
+     pub fn push(&mut self, b: u8) -> Option<&[u8]> {
+         if b == b'\r' || b == b'\n' {
+             let (len, overflow) = (self.len, self.overflow);
+             self.len = 0;
+             self.overflow = false;
+-            return (len > 0 && !overflow).then(|| &self.buf[..len]);
++            if len == 0 || overflow {
++                return None;
++            }
++            // `get`, not `[..len]`: `len` is a field, so the compiler
++            // cannot see it stay under LINE_MAX, and keeps a panic.
++            return self.buf.get(..len);
+         }
+         if self.len < LINE_MAX - 1 {
+             self.buf[self.len] = b;
+@@ -114,6 +120,7 @@ fn checked(line: &[u8]) -> Result<&[u8], Refused> {
+ }
+ 
+ /// Parses one line, terminator removed.
++#[cfg_attr(feature = "no-panic", no_panic::no_panic)]
+ pub fn parse(line: &[u8]) -> Result<Sentence, Refused> {
+     let body = checked(line)?;
+     let mut f = body.split(|&b| b == b',');
+@@ -202,7 +209,10 @@ fn degrees_e7(s: &[u8], deg: usize, max_deg: u32) -> Option<i32> {
+     // minutes * 10^7 as an integer, then / 60.
+     let scale = 10u64.pow(frac.len() as u32);
+     let min_e7 = (u64::from(m) * scale + u64::from(f)) * 10_000_000;
+-    let e7 = u64::from(d) * 10_000_000 + min_e7 / (60 * scale);
++    // `checked_div`: `number` kept `frac` to 7 digits, but the
++    // compiler cannot see that `scale` is not zero: a panic path.
++    let min_deg_e7 = min_e7.checked_div(60 * scale)?;
++    let e7 = u64::from(d) * 10_000_000 + min_deg_e7;
+     i32::try_from(e7).ok()
+ }
+ 

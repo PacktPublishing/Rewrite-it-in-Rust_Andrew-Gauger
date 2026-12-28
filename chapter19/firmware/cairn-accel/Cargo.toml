@@ -1,0 +1,10 @@
+[package]
+name = "cairn-accel"
+version = "0.1.0"
+edition = "2024"
+description = "Chapter 19: the IIS2DLPC through ST's own driver, set up as V1's ACCEL_WAKE build set it"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+embedded-hal = "1"
+iis2dlpc-rs = { version = "=2.1.0", default-features = false, features = ["blocking"] }

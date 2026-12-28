@@ -1,0 +1,35 @@
+# ch19-port, CHECKIN_MS=60000. probe-rs run from 10:53:12 for 210 s.
+# The gateway listens 10:53:15-10:54:27 (the 60 s batch), is down
+# 10:54:27-10:55:27 (the 120 s batch), and listens 10:55:27-10:56:37
+# (the 180 s batch). radio.c writes each frame and waits for nothing.
+
+$ probe-rs run --chip STM32L476RGTx tag-60s.elf
+[INFO ] cairn-kernel: V1's radio, power, ota behind 3 regions
+[INFO ] log: 7923 readings written, 1 unsent
+[INFO ] log: a batch of 7
+[INFO ] log: a batch of 6
+[INFO ] log: a batch of 6
+[INFO ] log: page 225 erased in 22060 us
+
+$ cairn-gateway capture /dev/cu.usbmodem14303 a.txt 72   # 10:53:15
+capture: /dev/cu.usbmodem14303 -> a.txt
+1: frame seq=0 t=120s temp=20.97C rh=51.10% shock=1026mg flags=0x04 batt=3260mV fix_age=255 sats=0
+2: frame seq=1 t=10s temp=20.95C rh=51.07% shock=1028mg flags=0x04 batt=3260mV fix_age=255 sats=0
+3: frame seq=2 t=20s temp=20.96C rh=51.07% shock=1026mg flags=0x04 batt=3260mV fix_age=255 sats=0
+4: frame seq=3 t=30s temp=20.96C rh=51.02% shock=1028mg flags=0x04 batt=3240mV fix_age=255 sats=0
+5: frame seq=4 t=40s temp=20.94C rh=51.03% shock=1028mg flags=0x04 batt=3240mV fix_age=255 sats=0
+6: frame seq=5 t=50s temp=20.92C rh=50.99% shock=1028mg flags=0x04 batt=3260mV fix_age=255 sats=0
+7: frame seq=6 t=60s temp=20.89C rh=51.03% shock=1038mg flags=0x04 batt=3240mV fix_age=255 sats=0
+capture: 7 frames to a.txt
+
+# 10:54:27 to 10:55:27: nothing listening.
+
+$ cairn-gateway capture /dev/cu.usbmodem14303 c.txt 70   # 10:55:27
+capture: /dev/cu.usbmodem14303 -> c.txt
+1: frame seq=13 t=130s temp=20.78C rh=51.20% shock=1026mg flags=0x04 batt=3260mV fix_age=255 sats=0
+2: frame seq=14 t=140s temp=20.77C rh=51.22% shock=1024mg flags=0x04 batt=3240mV fix_age=255 sats=0
+3: frame seq=15 t=150s temp=20.76C rh=51.31% shock=1032mg flags=0x04 batt=3240mV fix_age=255 sats=0
+4: frame seq=16 t=160s temp=20.73C rh=51.28% shock=1028mg flags=0x04 batt=3260mV fix_age=255 sats=0
+5: frame seq=17 t=170s temp=20.69C rh=51.31% shock=1028mg flags=0x04 batt=3240mV fix_age=255 sats=0
+6: frame seq=18 t=180s temp=20.67C rh=51.37% shock=1026mg flags=0x04 batt=3240mV fix_age=255 sats=0
+capture: 6 frames to c.txt

@@ -1,0 +1,39 @@
+# Step 7, CHECKIN_MS=60000 (a reading every 10 s, a batch a minute).
+# probe-rs attach and cairn-gateway capture, 19:18:19 to 19:23:24;
+# uptime 20140 s at 19:18:22. The author tapped the board several
+# times. Peak at rest 1,024 to 1,063 mg. 3,997 mg is the +-4 g
+# range's end (8191 x 0.488 mg): those taps clipped. Flag 0x01 is
+# SHOCK, from INT1; 0x04 is GPS_STALE (no replay running).
+
+$ cairn-gateway capture /dev/cu.usbmodem14303 frames.txt 300
+1: frame seq=2012 t=20110s temp=20.21C rh=55.26% shock=1030mg flags=0x04 batt=3240mV fix_age=255 sats=0
+2: frame seq=2013 t=20120s temp=20.21C rh=55.57% shock=1024mg flags=0x04 batt=3240mV fix_age=255 sats=0
+3: frame seq=2014 t=20130s temp=20.23C rh=55.66% shock=1028mg flags=0x04 batt=3240mV fix_age=255 sats=0
+4: frame seq=2015 t=20140s temp=20.25C rh=55.53% shock=1063mg flags=0x04 batt=3240mV fix_age=255 sats=0
+5: frame seq=2016 t=20150s temp=20.28C rh=55.86% shock=1030mg flags=0x04 batt=3240mV fix_age=255 sats=0
+6: frame seq=2017 t=20160s temp=20.31C rh=57.82% shock=3997mg flags=0x05 batt=3240mV fix_age=255 sats=0
+7: frame seq=2018 t=20170s temp=20.36C rh=57.09% shock=3997mg flags=0x05 batt=3240mV fix_age=255 sats=0
+8: frame seq=2019 t=20180s temp=20.42C rh=58.05% shock=3997mg flags=0x05 batt=3240mV fix_age=255 sats=0
+9: frame seq=2020 t=20190s temp=20.43C rh=56.25% shock=1056mg flags=0x04 batt=3260mV fix_age=255 sats=0
+10: frame seq=2021 t=20200s temp=20.46C rh=55.68% shock=3997mg flags=0x05 batt=3240mV fix_age=255 sats=0
+11: frame seq=2022 t=20210s temp=20.48C rh=55.54% shock=3993mg flags=0x05 batt=3260mV fix_age=255 sats=0
+12: frame seq=2023 t=20220s temp=20.52C rh=55.34% shock=1030mg flags=0x04 batt=3240mV fix_age=255 sats=0
+13: frame seq=2024 t=20230s temp=20.53C rh=57.39% shock=3993mg flags=0x05 batt=3260mV fix_age=255 sats=0
+14: frame seq=2025 t=20240s temp=20.55C rh=55.50% shock=1026mg flags=0x04 batt=3240mV fix_age=255 sats=0
+15: frame seq=2026 t=20250s temp=20.59C rh=55.03% shock=1028mg flags=0x04 batt=3240mV fix_age=255 sats=0
+16: frame seq=2027 t=20260s temp=20.59C rh=54.96% shock=1028mg flags=0x04 batt=3240mV fix_age=255 sats=0
+17: frame seq=2028 t=20270s temp=20.59C rh=55.12% shock=1030mg flags=0x04 batt=3240mV fix_age=255 sats=0
+18: frame seq=2029 t=20280s temp=20.62C rh=55.16% shock=1030mg flags=0x04 batt=3240mV fix_age=255 sats=0
+19: frame seq=2030 t=20290s temp=20.65C rh=56.91% shock=1034mg flags=0x04 batt=3240mV fix_age=255 sats=0
+20: frame seq=2031 t=20300s temp=20.65C rh=56.63% shock=1040mg flags=0x04 batt=3240mV fix_age=255 sats=0
+21: frame seq=2032 t=20310s temp=20.67C rh=55.77% shock=1028mg flags=0x04 batt=3260mV fix_age=255 sats=0
+22: frame seq=2033 t=20320s temp=20.66C rh=55.23% shock=2141mg flags=0x05 batt=3240mV fix_age=255 sats=0
+23: frame seq=2034 t=20330s temp=20.69C rh=54.89% shock=1026mg flags=0x04 batt=3240mV fix_age=255 sats=0
+24: frame seq=2035 t=20340s temp=20.69C rh=54.83% shock=1026mg flags=0x04 batt=3260mV fix_age=255 sats=0
+25: frame seq=2036 t=20350s temp=20.66C rh=54.99% shock=1028mg flags=0x04 batt=3240mV fix_age=255 sats=0
+26: frame seq=2037 t=20360s temp=20.68C rh=55.04% shock=1028mg flags=0x04 batt=3260mV fix_age=255 sats=0
+27: frame seq=2038 t=20370s temp=20.64C rh=54.99% shock=1032mg flags=0x04 batt=3240mV fix_age=255 sats=0
+28: frame seq=2039 t=20380s temp=20.63C rh=54.87% shock=1028mg flags=0x04 batt=3240mV fix_age=255 sats=0
+29: frame seq=2040 t=20390s temp=20.62C rh=54.97% shock=1028mg flags=0x04 batt=3260mV fix_age=255 sats=0
+30: frame seq=2041 t=20400s temp=20.60C rh=55.03% shock=1028mg flags=0x04 batt=3240mV fix_age=255 sats=0
+capture: 30 frames to frames.txt

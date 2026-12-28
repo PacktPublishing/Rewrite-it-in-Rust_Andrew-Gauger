@@ -1,0 +1,9 @@
+[package]
+name = "cairn-log"
+version = "0.1.0"
+edition = "2024"
+description = "Chapter 19: V1's ringlog.c as a log in flash. Readings kept through a reset, sent in batches, a cursor written on each send"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+cairn-wire = { path = "../cairn-wire" }

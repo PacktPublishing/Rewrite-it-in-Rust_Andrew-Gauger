@@ -1,0 +1,61 @@
+# ch19-port, built with CHECKIN_MS=60000 (a batch a minute). The
+# gateway captures the VCP for 225 s from 10:49:27. Boot A at 10:49:28
+# (probe-rs run; the GPS hour had sent every reading), a reset at
+# 10:51:03 (probe-rs reset), boot B, attached until 10:53:08.
+
+$ probe-rs run --chip STM32L476RGTx tag-60s.elf  # boot A
+[INFO ] cairn-kernel: V1's radio, power, ota behind 3 regions
+[INFO ] log: 7902 readings written, 0 unsent
+[INFO ] up 10s: radio=true power=true
+[INFO ] up 20s: radio=true power=true
+[INFO ] up 30s: radio=true power=true
+[INFO ] log: page 93 erased in 22060 us
+[INFO ] up 40s: radio=true power=true
+[INFO ] up 50s: radio=true power=true
+[INFO ] log: a batch of 5
+[INFO ] up 60s: radio=true power=true
+[INFO ] up 70s: radio=true power=true
+[INFO ] up 80s: radio=true power=true
+[INFO ] up 90s: radio=true power=true
+
+$ probe-rs reset --chip STM32L476RGTx; probe-rs attach ...  # boot B
+[INFO ] cairn-kernel: V1's radio, power, ota behind 3 regions
+[INFO ] log: 7911 readings written, 3 unsent
+[INFO ] up 10s: radio=true power=true
+[INFO ] up 20s: radio=true power=true
+[INFO ] up 30s: radio=true power=true
+[INFO ] up 40s: radio=true power=true
+[INFO ] up 50s: radio=true power=true
+[INFO ] log: a batch of 8
+[INFO ] up 60s: radio=true power=true
+[INFO ] up 70s: radio=true power=true
+[INFO ] up 80s: radio=true power=true
+[INFO ] up 90s: radio=true power=true
+[INFO ] up 100s: radio=true power=true
+[INFO ] up 110s: radio=true power=true
+[INFO ] log: a batch of 5
+[INFO ] up 120s: radio=true power=true
+
+$ cairn-gateway capture /dev/cu.usbmodem14303 frames.txt 225
+capture: /dev/cu.usbmodem14303 -> frames.txt
+1: frame seq=0 t=10s temp=21.18C rh=51.10% shock=1034mg flags=0x04 batt=3260mV fix_age=255 sats=0
+2: frame seq=1 t=20s temp=21.18C rh=51.03% shock=1028mg flags=0x04 batt=3260mV fix_age=255 sats=0
+3: frame seq=2 t=30s temp=21.14C rh=51.00% shock=1030mg flags=0x04 batt=3260mV fix_age=255 sats=0
+4: frame seq=3 t=40s temp=21.13C rh=50.99% shock=1026mg flags=0x04 batt=3260mV fix_age=255 sats=0
+5: frame seq=4 t=50s temp=21.12C rh=51.06% shock=1028mg flags=0x04 batt=3260mV fix_age=255 sats=0
+6: frame seq=5 t=60s temp=21.12C rh=51.08% shock=1030mg flags=0x04 batt=3260mV fix_age=255 sats=0
+7: frame seq=0 t=70s temp=21.10C rh=51.08% shock=1024mg flags=0x04 batt=3240mV fix_age=255 sats=0
+8: frame seq=1 t=80s temp=21.08C rh=51.04% shock=1024mg flags=0x04 batt=3240mV fix_age=255 sats=0
+9: frame seq=2 t=90s temp=21.08C rh=51.10% shock=1028mg flags=0x04 batt=3260mV fix_age=255 sats=0
+10: frame seq=3 t=10s temp=21.08C rh=51.12% shock=1028mg flags=0x04 batt=3240mV fix_age=255 sats=0
+11: frame seq=4 t=20s temp=21.05C rh=51.13% shock=1028mg flags=0x04 batt=3240mV fix_age=255 sats=0
+12: frame seq=5 t=30s temp=21.06C rh=51.14% shock=1024mg flags=0x04 batt=3240mV fix_age=255 sats=0
+13: frame seq=6 t=40s temp=21.07C rh=51.13% shock=1028mg flags=0x04 batt=3260mV fix_age=255 sats=0
+14: frame seq=7 t=50s temp=21.05C rh=51.09% shock=1028mg flags=0x04 batt=3260mV fix_age=255 sats=0
+15: frame seq=8 t=60s temp=21.01C rh=51.10% shock=1026mg flags=0x04 batt=3260mV fix_age=255 sats=0
+16: frame seq=9 t=70s temp=20.98C rh=51.13% shock=1026mg flags=0x04 batt=3260mV fix_age=255 sats=0
+17: frame seq=10 t=80s temp=20.98C rh=51.15% shock=1026mg flags=0x04 batt=3240mV fix_age=255 sats=0
+18: frame seq=11 t=90s temp=20.98C rh=51.13% shock=1028mg flags=0x04 batt=3240mV fix_age=255 sats=0
+19: frame seq=12 t=100s temp=20.98C rh=51.11% shock=1026mg flags=0x04 batt=3260mV fix_age=255 sats=0
+20: frame seq=13 t=110s temp=20.98C rh=51.11% shock=1028mg flags=0x04 batt=3260mV fix_age=255 sats=0
+capture: 20 frames to frames.txt

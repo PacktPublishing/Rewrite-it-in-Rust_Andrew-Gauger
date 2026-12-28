@@ -1,0 +1,25 @@
+t=    0s lat=  0.0000000 lon=  0.0000000 sats=  0 ever=0 age=0s
+t=  600s lat= 51.9550098 lon=  4.0480206 sats=  7 ever=1 age=1s
+t= 1200s lat= 51.9549915 lon=  4.0480068 sats= 11 ever=1 age=1s
+t= 1800s lat= 51.9549998 lon=  4.0480083 sats= 10 ever=1 age=1s
+t= 2400s lat= 51.9549869 lon=  4.0480188 sats=  9 ever=1 age=1s
+t= 3000s lat= 51.9550066 lon=  4.0479898 sats=  8 ever=1 age=1s
+t= 3600s lat= 51.9550056 lon=  4.0479969 sats=  7 ever=1 age=1s
+t= 4200s lat= 51.9549889 lon=  4.0480061 sats= 11 ever=1 age=1s
+t= 4800s lat= 51.9549971 lon=  4.0479868 sats= 10 ever=1 age=1s
+t= 5400s lat= 51.9550096 lon=  4.0479813 sats=  9 ever=1 age=1s
+t= 6000s lat= 51.9550118 lon=  4.0479976 sats=  8 ever=1 age=1s
+t= 6600s lat= 51.9549978 lon=  4.0480139 sats=  7 ever=1 age=1s
+t= 7200s lat= 51.9550060 lon=  4.0480208 sats= 11 ever=1 age=1s
+t= 7800s lat= 51.9310269 lon=  4.1259046 sats= 10 ever=1 age=1s
+t= 8400s lat= 51.9070356 lon=  4.2038998 sats=  9 ever=1 age=1s
+t= 9000s lat= 51.8833861 lon=  4.2821418 sats=  8 ever=1 age=1s
+t= 9600s lat= 51.8697740 lon=  4.3658028 sats=  7 ever=1 age=1s
+t=10200s lat= 51.8665123 lon=  4.4527403 sats= 11 ever=1 age=1s
+t=10800s lat= 51.8560585 lon=  4.5348689 sats= 10 ever=1 age=1s
+t=11400s lat= 51.8559943 lon=  4.5349851 sats=  9 ever=1 age=1s
+t=12000s lat= 51.8560115 lon=  4.5349991 sats=  8 ever=1 age=1s
+t=12600s lat= 51.8559896 lon=  4.5349975 sats=  7 ever=1 age=1s
+t=13200s lat= 51.8560016 lon=  4.5350111 sats= 11 ever=1 age=1s
+t=13800s lat= 51.8560119 lon=  4.5349826 sats= 10 ever=1 age=1s
+t=14400s lat= 51.8560038 lon=  4.5349996 sats=  9 ever=1 age=1s

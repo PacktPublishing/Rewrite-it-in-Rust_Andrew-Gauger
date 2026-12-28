@@ -1,0 +1,15 @@
+# 2026-12-28. The same command after the two fixes in
+# no-panic-nmea.diff: get(..len) in push, checked_div in
+# degrees_e7, which parse calls.
+$ cargo test --release -p cairn-nmea --features no-panic \
+    --target x86_64-apple-darwin --test no_panic
+   Compiling cairn-nmea v0.1.0 (/Users/andy/rewrite-it-rust/part 3/firmware/cairn-nmea)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.57s
+     Running tests/no_panic.rs (target/x86_64-apple-darwin/release/build/cairn-nmea/70f20135f7177b8d/out/no_panic-70f20135f7177b8d)
+
+running 2 tests
+test push_links_without_a_panic_path ... ok
+test parse_links_without_a_panic_path ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

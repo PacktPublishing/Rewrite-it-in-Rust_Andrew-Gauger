@@ -1,0 +1,25 @@
+# ch19-port, CHECKIN_MS=60000 REPORT_MS=1013: a page every 86 s, and
+# each erase 13 ms x 85 later in the GPS second than the last.
+# cairn-gateway nmea replays nmea-route-24h.txt from 7200 s into
+# UART4, 11:04:04 to 11:21:04. A line that failed its checksum
+# would log a warning with UART4's overrun count. None did.
+
+$ probe-rs run --chip STM32L476RGTx tag-erase1013.elf
+[INFO ] cairn-kernel: V1's radio, power, ota behind 3 regions
+[INFO ] log: 8380 readings written, 17 unsent
+[INFO ] log: page 99 erased in 22060 us
+[INFO ] log: page 225 erased in 22060 us
+[INFO ] log: page 100 erased in 22060 us
+[INFO ] log: page 101 erased in 22060 us
+[INFO ] log: page 102 erased in 22059 us
+[INFO ] log: page 224 erased in 22060 us
+[INFO ] log: page 103 erased in 22060 us
+[INFO ] log: page 104 erased in 22060 us
+[INFO ] log: page 105 erased in 22059 us
+[INFO ] log: page 225 erased in 22059 us
+[INFO ] log: page 106 erased in 22059 us
+[INFO ] log: page 107 erased in 22059 us
+[INFO ] log: page 108 erased in 22059 us
+[INFO ] log: page 109 erased in 22060 us
+[INFO ] log: page 224 erased in 22060 us
+[INFO ] log: page 110 erased in 22059 us

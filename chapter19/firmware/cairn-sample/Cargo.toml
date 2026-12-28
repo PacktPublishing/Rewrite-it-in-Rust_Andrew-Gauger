@@ -1,0 +1,11 @@
+[package]
+name = "cairn-sample"
+version = "0.1.0"
+edition = "2024"
+description = "Chapter 19: V1's sample.c in Rust. The clamp (D7) and the peak shared with an interrupt (D2), on atomics"
+license = "MIT OR Apache-2.0"
+
+[features]
+# V1's function names and signatures, for the C that still calls
+# them (app.c) and for V1's host test.
+v1-abi = []

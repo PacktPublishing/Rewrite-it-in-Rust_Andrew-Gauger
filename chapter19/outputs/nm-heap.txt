@@ -1,0 +1,21 @@
+$ arm-none-eabi-nm -S --size-sort cairn-kernel | grep -E ' (malloc|_malloc_r|_free_r|_sbrk|_sbrk_r|_strtod_l|_Balloc|atof|strtod|strsep|strcpy|.*HEAP)$'
+# ch18-ownership
+08006088 00000006 T atof
+08008b42 0000000a T strsep
+08007618 00000010 T malloc
+08008d78 00000010 T strcpy
+08006c90 00000018 T strtod
+08008c8c 00000020 T _sbrk_r
+08002294 0000002a T _sbrk
+08006ca8 0000007c T _Balloc
+08007784 00000094 T _free_r
+0800766c 00000100 T _malloc_r
+20000a69 00000800 b _RNvNvNtCs8D6V2tCRikg_12cairn_kernel5board5__sbrk4HEAP
+080060d8 00000bb8 T _strtod_l
+# step 2: sample and nmea ported, _sbrk removed
+(none)
+
+$ arm-none-eabi-size
+   text	   data	    bss	    dec	    hex	filename
+  45940	    600	   5004	  51544	   c958	ch18-ownership
+  30900	    144	   2618	  33662	   837e	step 2

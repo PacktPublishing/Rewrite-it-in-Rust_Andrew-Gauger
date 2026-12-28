@@ -1,0 +1,6 @@
+ok    21.50 C reads 21.50 C
+ok    -45.00 C reads -45.00 C
+ok    D7: -51.00 C reads +125.00 C
+ok    a good fix parses
+ok    D8: a lost fix becomes a fresh fix at 0 N, 0 E
+ok    D9: a long field overwrites the last good fix

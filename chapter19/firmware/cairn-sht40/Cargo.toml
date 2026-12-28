@@ -1,0 +1,10 @@
+[package]
+name = "cairn-sht40"
+version = "0.1.0"
+edition = "2024"
+description = "Chapter 19: V1's sht40.c in Rust. The bus result and both CRC-8s checked (D10)"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+cairn-sample = { path = "../cairn-sample" }
+embedded-hal = "1"

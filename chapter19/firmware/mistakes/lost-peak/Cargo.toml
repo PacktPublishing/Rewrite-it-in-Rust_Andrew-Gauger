@@ -1,0 +1,29 @@
+# Chapter 18, H2: V1's D2 on the bench. One shock counter shared
+# between the EXTI9_5 interrupt and the main loop, three ways:
+# V1's volatile read-modify-write, a critical section, and atomics.
+# A stress test: TIM3 drives 20 kHz into PA8 through the D5-D7
+# jumper (BENCH.md), far faster than any shock. Not a workspace
+# member, like shared-buffer.
+[package]
+name = "lost-peak"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+# No time driver and no executor: their timer interrupts would add
+# their own latency to the one being measured.
+embassy-stm32 = { version = "0.6", features = ["stm32l476rg", "memory-x", "defmt", "unstable-pac"] }
+cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7"
+critical-section = "1"
+defmt = "1"
+defmt-rtt = "1"
+panic-probe = { version = "1", features = ["print-defmt"] }
+
+[profile.release]
+debug = 2
+lto = true
+opt-level = "s"
+
+[workspace]

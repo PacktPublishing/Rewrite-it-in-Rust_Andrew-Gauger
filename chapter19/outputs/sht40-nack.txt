@@ -1,0 +1,55 @@
+# The SHT40 module's SDA wire pulled, V1 then the port
+# (sht40-nack-v1.txt, sht40-nack-port.txt; shock and the
+# port's five earlier readings left out).
+
+V1
+seq=0 t=10s temp=20.62C rh=51.52% flags=0x04
+seq=1 t=20s temp=20.62C rh=51.09% flags=0x04
+seq=2 t=30s temp=20.64C rh=51.03% flags=0x04
+seq=3 t=40s temp=-45.00C rh=0.00% flags=0x04
+seq=4 t=50s temp=-45.00C rh=0.00% flags=0x04
+seq=5 t=60s temp=-45.00C rh=0.00% flags=0x04
+seq=6 t=70s temp=-45.00C rh=0.00% flags=0x04
+seq=7 t=80s temp=-45.00C rh=0.00% flags=0x04
+seq=8 t=90s temp=-45.00C rh=0.00% flags=0x04
+seq=9 t=100s temp=-45.00C rh=0.00% flags=0x04
+seq=10 t=110s temp=-45.00C rh=0.00% flags=0x05
+seq=11 t=120s temp=21.00C rh=65.91% flags=0x04
+seq=12 t=130s temp=21.22C rh=66.08% flags=0x04
+seq=13 t=140s temp=21.42C rh=55.41% flags=0x04
+seq=14 t=150s temp=21.46C rh=50.91% flags=0x04
+seq=15 t=160s temp=21.48C rh=50.31% flags=0x05
+seq=16 t=170s temp=21.44C rh=49.89% flags=0x04
+seq=17 t=180s temp=21.37C rh=49.89% flags=0x04
+seq=18 t=190s temp=21.32C rh=49.98% flags=0x04
+seq=19 t=200s temp=21.26C rh=49.84% flags=0x04
+seq=20 t=210s temp=21.23C rh=49.91% flags=0x04
+seq=21 t=220s temp=21.17C rh=49.89% flags=0x04
+seq=22 t=230s temp=21.18C rh=49.94% flags=0x04
+seq=23 t=240s temp=21.16C rh=49.97% flags=0x04
+
+The port
+seq=5 t=10s temp=21.01C rh=50.69% flags=0x04
+seq=6 t=20s temp=21.02C rh=50.42% flags=0x04
+seq=7 t=30s temp=20.99C rh=50.37% flags=0x04
+seq=8 t=40s temp=20.98C rh=50.34% flags=0x04
+seq=9 t=50s temp=20.93C rh=50.33% flags=0x04
+seq=10 t=60s temp=20.90C rh=50.42% flags=0x04
+seq=11 t=70s temp=20.89C rh=50.39% flags=0x04
+seq=12 t=80s temp=20.88C rh=50.48% flags=0x04
+seq=13 t=90s temp=20.91C rh=50.38% flags=0x04
+seq=14 t=100s temp=20.95C rh=50.34% flags=0x04
+seq=15 t=110s temp=21.00C rh=50.21% flags=0x04
+seq=16 t=120s temp=21.03C rh=50.20% flags=0x04
+seq=17 t=130s temp=21.05C rh=50.25% flags=0x04
+seq=18 t=140s temp=--C rh=--% flags=0x0c
+seq=19 t=150s temp=--C rh=--% flags=0x0c
+seq=20 t=160s temp=--C rh=--% flags=0x0c
+seq=21 t=170s temp=--C rh=--% flags=0x0c
+seq=22 t=180s temp=--C rh=--% flags=0x0c
+seq=23 t=190s temp=21.41C rh=51.76% flags=0x04
+seq=24 t=200s temp=21.54C rh=61.34% flags=0x04
+seq=25 t=210s temp=21.62C rh=51.63% flags=0x04
+seq=26 t=220s temp=21.64C rh=50.10% flags=0x04
+seq=27 t=230s temp=21.66C rh=49.74% flags=0x04
+seq=28 t=240s temp=21.66C rh=49.41% flags=0x04

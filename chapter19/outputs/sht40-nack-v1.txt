@@ -1,0 +1,33 @@
+# V1 (part 3/v1, make, 10 s reports; flashed with probe-rs download).
+# probe-rs reset, then cairn-gateway capture 09:28:33 to 09:32:33,
+# 2026-12-28. The author pulled the SHT40 module's own SDA wire
+# and put it back. sht40_read ignores the bus: its zeroed buffer
+# converts to -45.00 C and 0.00 %, with no flag. Shock readings
+# above rest are the author handling the board.
+
+$ cairn-gateway capture /dev/cu.usbmodem14303 frames.txt 240
+1: frame seq=0 t=10s temp=20.62C rh=51.52% shock=1510mg flags=0x04 batt=3240mV fix_age=255 sats=0
+2: frame seq=1 t=20s temp=20.62C rh=51.09% shock=1026mg flags=0x04 batt=3240mV fix_age=255 sats=0
+3: frame seq=2 t=30s temp=20.64C rh=51.03% shock=1032mg flags=0x04 batt=3240mV fix_age=255 sats=0
+4: frame seq=3 t=40s temp=-45.00C rh=0.00% shock=1124mg flags=0x04 batt=3240mV fix_age=255 sats=0
+5: frame seq=4 t=50s temp=-45.00C rh=0.00% shock=1061mg flags=0x04 batt=3240mV fix_age=255 sats=0
+6: frame seq=5 t=60s temp=-45.00C rh=0.00% shock=1028mg flags=0x04 batt=3240mV fix_age=255 sats=0
+7: frame seq=6 t=70s temp=-45.00C rh=0.00% shock=1028mg flags=0x04 batt=3260mV fix_age=255 sats=0
+8: frame seq=7 t=80s temp=-45.00C rh=0.00% shock=1026mg flags=0x04 batt=3240mV fix_age=255 sats=0
+9: frame seq=8 t=90s temp=-45.00C rh=0.00% shock=1024mg flags=0x04 batt=3240mV fix_age=255 sats=0
+10: frame seq=9 t=100s temp=-45.00C rh=0.00% shock=1026mg flags=0x04 batt=3240mV fix_age=255 sats=0
+11: frame seq=10 t=110s temp=-45.00C rh=0.00% shock=1581mg flags=0x05 batt=3240mV fix_age=255 sats=0
+12: frame seq=11 t=120s temp=21.00C rh=65.91% shock=1114mg flags=0x04 batt=3260mV fix_age=255 sats=0
+13: frame seq=12 t=130s temp=21.22C rh=66.08% shock=1169mg flags=0x04 batt=3260mV fix_age=255 sats=0
+14: frame seq=13 t=140s temp=21.42C rh=55.41% shock=1087mg flags=0x04 batt=3260mV fix_age=255 sats=0
+15: frame seq=14 t=150s temp=21.46C rh=50.91% shock=1649mg flags=0x04 batt=3260mV fix_age=255 sats=0
+16: frame seq=15 t=160s temp=21.48C rh=50.31% shock=3993mg flags=0x05 batt=3240mV fix_age=255 sats=0
+17: frame seq=16 t=170s temp=21.44C rh=49.89% shock=1028mg flags=0x04 batt=3260mV fix_age=255 sats=0
+18: frame seq=17 t=180s temp=21.37C rh=49.89% shock=1030mg flags=0x04 batt=3260mV fix_age=255 sats=0
+19: frame seq=18 t=190s temp=21.32C rh=49.98% shock=1143mg flags=0x04 batt=3240mV fix_age=255 sats=0
+20: frame seq=19 t=200s temp=21.26C rh=49.84% shock=1042mg flags=0x04 batt=3260mV fix_age=255 sats=0
+21: frame seq=20 t=210s temp=21.23C rh=49.91% shock=1024mg flags=0x04 batt=3260mV fix_age=255 sats=0
+22: frame seq=21 t=220s temp=21.17C rh=49.89% shock=1030mg flags=0x04 batt=3260mV fix_age=255 sats=0
+23: frame seq=22 t=230s temp=21.18C rh=49.94% shock=1032mg flags=0x04 batt=3260mV fix_age=255 sats=0
+24: frame seq=23 t=240s temp=21.16C rh=49.97% shock=1048mg flags=0x04 batt=3260mV fix_age=255 sats=0
+capture: 24 frames to frames.txt

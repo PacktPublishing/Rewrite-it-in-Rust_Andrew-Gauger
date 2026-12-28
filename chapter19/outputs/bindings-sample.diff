@@ -1,0 +1,16 @@
+diff --git a/part 3/firmware/cairn-v1-sys/src/bindings.rs b/part 3/firmware/cairn-v1-sys/src/bindings.rs
+index 8a5a4f6..cf4bc85 100644
+--- a/part 3/firmware/cairn-v1-sys/src/bindings.rs	
++++ b/part 3/firmware/cairn-v1-sys/src/bindings.rs	
+@@ -31,11 +31,6 @@ unsafe extern "C" {
+     pub fn UART4_IRQHandler();
+ }
+ 
+-// sample.c
+-unsafe extern "C" {
+-    pub fn EXTI9_5_IRQHandler();
+-}
+-
+ // ota.c
+ #[repr(C)]
+ #[derive(Debug, Copy, Clone)]
