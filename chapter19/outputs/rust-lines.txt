@@ -1,0 +1,22 @@
+# Lines of Rust, counted 2026-12-29 from git at each tag (tests
+# and host-only crates left out: tests.rs, tests/, v1-host-test,
+# mistakes/).
+
+== ch18-ownership: wc -l over each crate's src/*.rs
+  1512 cairn-kernel
+   185 cairn-settings
+    10 cairn-v1-sys
+   283 cairn-wire
+  1990 total (ch18-ownership; bindings.rs, generated, left out)
+
+== ch19-port: wc -l over each crate's src/*.rs
+   103 cairn-accel
+  1860 cairn-kernel
+   328 cairn-log
+   311 cairn-nmea
+   124 cairn-sample
+   185 cairn-settings
+    79 cairn-sht40
+    10 cairn-v1-sys
+   293 cairn-wire
+  3293 total (ch19-port; bindings.rs, generated, left out)

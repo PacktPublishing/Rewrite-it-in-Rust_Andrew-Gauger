@@ -1,0 +1,14 @@
+$ cargo test --release -p cairn-wire --target x86_64-apple-darwin \
+    captured_frames_round_trip -- --nocapture
+running 1 test
+296 captured frames round-trip
+test tests::captured_frames_round_trip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+$ cd ../captures && wc -l $(ls *.txt | grep -v "^nmea-")
+     144 ch19-24h.txt
+       7 test-kernel-10s.txt
+     144 v1-24h-600s.txt
+       1 v1-unwired-pa4.txt
+     296 total

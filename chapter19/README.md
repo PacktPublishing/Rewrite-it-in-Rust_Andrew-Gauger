@@ -15,6 +15,7 @@ modules are still C at the end: `radio`, `power`, and `ota`.
 | `gateway/` | `cairn-gateway`: reads and records frames, pushes updates, and generates and replays GPS logs (`nmea-gen`, `nmea`) |
 | `captures/` | Frames recorded off the bench, among them the port's 24-hour run (`ch19-24h.txt`), and two generated 24-hour GPS logs, one clean and one with V1's three GPS failures every hour. Its README says how each was made |
 | `outputs/` | Every capture the chapter quotes. Its README says how each was made |
+| `figures/` | The call graph at the end of the port (Figure 19.1): which way each call crosses, and the three regions left around the C. `python3 figures/make.py` redraws it from `firmware/` and `v1/`. It needs `rsvg-convert` or `resvg` |
 
 ## The bench
 

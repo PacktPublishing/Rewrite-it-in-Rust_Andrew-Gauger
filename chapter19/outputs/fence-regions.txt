@@ -1,0 +1,35 @@
+# The MPU regions around V1's C, at the two tags: each region's
+# base and size from src/fence.rs, and the bytes its sections
+# hold in the linked image. Built 2026-12-29 with the default
+# settings (ch18-ownership in a git worktree).
+
+== ch18-ownership: src/fence.rs
+name: "ringlog", base: 0x2000_0000, size: 512,
+name: "nmea", base: 0x2000_0200, size: 256,
+name: "sensor", base: 0x2000_0300, size: 32,
+name: "power", base: 0x2000_0320, size: 32,
+name: "radio", base: 0x2000_0380, size: 128,
+name: "ota", base: 0x2000_0400, size: 32,
+== ch18-ownership: arm-none-eabi-size -A, the .v1_ sections
+section              size        addr
+.v1_ringlog           392   536870912
+.v1_nmea              232   536871424
+.v1_sensor             14   536871680
+.v1_power               6   536871712
+.v1_rx_buf             64   536871872
+.v1_radio              28   536871808
+.v1_ota                12   536871936
+
+== ch19-port: src/fence.rs
+name: "power", base: 0x2000_0320, size: 32,
+name: "radio", base: 0x2000_0380, size: 128,
+name: "ota", base: 0x2000_0400, size: 32,
+== ch19-port: arm-none-eabi-size -A, the .v1_ sections
+section              size        addr
+.v1_power               6   536871712
+.v1_rx_buf             64   536871872
+.v1_radio              28   536871808
+.v1_ota                12   536871936
+
+# Totals: ch18-ownership 6 regions, 992 bytes fenced, 748 held;
+# ch19-port 3 regions, 192 bytes fenced, 110 held.
