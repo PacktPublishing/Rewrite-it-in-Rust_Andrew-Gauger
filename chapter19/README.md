@@ -13,7 +13,7 @@ modules are still C at the end: `radio`, `power`, and `ota`.
 | `firmware/` | `cairn-kernel`, which now runs `app.c`'s port (`src/app.rs`) and bridges `frame_pack` and `ringlog_pop` back to `radio.c` (`src/ported.rs`); the ports, `cairn-sample`, `cairn-nmea`, `cairn-sht40`, `cairn-accel` (ST's `iis2dlpc-rs` in place of V1's driver), and `cairn-log` (the readings in flash); `cairn-v1-sys`, whose `PORTED` list deletes each ported module from a copy of V1's archive; `cairn-wire`; `cairn-settings`. Keep `firmware/` and `v1/` side by side |
 | `firmware/v1-host-test/` | V1's own `test/host_test.c`, unchanged, run against V1's C and against the ports |
 | `gateway/` | `cairn-gateway`: reads and records frames, pushes updates, and generates and replays GPS logs (`nmea-gen`, `nmea`) |
-| `captures/` | Frames recorded off the bench, and two generated 24-hour GPS logs, one clean and one with V1's three GPS failures every hour. Its README says how each was made |
+| `captures/` | Frames recorded off the bench, among them the port's 24-hour run (`ch19-24h.txt`), and two generated 24-hour GPS logs, one clean and one with V1's three GPS failures every hour. Its README says how each was made |
 | `outputs/` | Every capture the chapter quotes. Its README says how each was made |
 
 ## The bench
