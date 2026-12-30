@@ -6,14 +6,15 @@
 # (initdb, pg_ctl, psql on PATH). Spins up a throwaway cluster in a temp
 # directory on port 55432 and tears it down at the end.
 #
-# Usage: chapter6/export-demo/run.sh [path/to/CairnSystems_History.accdb]
-# Default database: the canonical Part II copy in "part 2/" at the repo root.
-# output.txt was captured 2026-10-14 against the pre-operations database
-# (12 tables, 254,607 rows); re-run before Chapter 15 quotes it.
+# Usage: chapter6/export-demo/run.sh [path/to/database.accdb]
+# Default database: chapter6/CairnSystems1.accdb, the file Chapter 6
+# describes (15 tables, 264,440 rows; the same bytes as
+# "part 2/CairnSystems_History.accdb"). output.txt was captured
+# 2026-12-30 against it.
 
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
-DB="${1:-$HERE/../../part 2/CairnSystems_History.accdb}"
+DB="${1:-$HERE/../CairnSystems1.accdb}"
 D="$(mktemp -d /tmp/ch6pg.XXXXXX)"
 export PGHOST="$D" PGPORT=55432 PGDATABASE=cairn
 

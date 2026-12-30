@@ -14,7 +14,8 @@ Carla Mendes's September 2026 commission statement (ScreenshotHarness run
               then ties to even; DiscountPct, TaxRate and CommissionRate
               are Double columns in the Access file
 
-Usage: python3 -I chapter6/export-demo/rounding.py [path/to/CairnSystems_History.accdb]
+Usage: python3 -I chapter6/export-demo/rounding.py [path/to/database.accdb]
+Default database: chapter6/CairnSystems1.accdb.
 """
 import csv
 import subprocess
@@ -22,7 +23,7 @@ import sys
 from decimal import Decimal as D, ROUND_HALF_EVEN, ROUND_HALF_UP
 from pathlib import Path
 
-DB = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[2] / "part 2" / "CairnSystems_History.accdb")
+DB = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[1] / "CairnSystems1.accdb")
 
 
 def table(name):
